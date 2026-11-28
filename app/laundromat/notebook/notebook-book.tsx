@@ -303,11 +303,12 @@ export function NotebookBook(props: NotebookBookProps) {
   });
   const leafAngle = useTransform(turns.progress, (value) => value * -180);
 
+  const fallbackNumber = props.bookNumber ?? props.coverNumber;
   const notebook = useMemo(() => {
     const loaded =
       result?.kind === "online"
         ? result.notebook
-        : createOfflineNotebook({ number: props.coverNumber, config });
+        : createOfflineNotebook({ number: fallbackNumber, config });
     const entries = [...loaded.entries, ...localEntries];
     const linesUsed = getLinesUsed({
       linesUsed: loaded.linesUsed,
@@ -315,7 +316,7 @@ export function NotebookBook(props: NotebookBookProps) {
       entries,
     });
     return { ...loaded, entries, linesUsed };
-  }, [result, localEntries, props.coverNumber, config]);
+  }, [result, localEntries, fallbackNumber, config]);
 
   const bodyHeight =
     settings.height - settings.marginTop - settings.marginBottom;
