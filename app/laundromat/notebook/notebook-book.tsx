@@ -1862,28 +1862,16 @@ export function NotebookBook(props: NotebookBookProps) {
 @keyframes lm-riffle-back { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
 @keyframes lm-caret { 50% { opacity: 0; } }
 @keyframes lm-translating { 50% { opacity: 0.25; } }
-@keyframes lm-translation-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
-@media (forced-colors: none) {
-  .lm-translation-shimmer {
-    --lm-translation-ink: color-mix(in srgb, var(--lm-ink-pen) 85%, var(--lm-paper));
-    color: var(--lm-translation-ink);
-  }
-}
-@media (forced-colors: active) {
-  .lm-translation-shimmer {
-    text-decoration: underline dashed;
-    text-underline-offset: 0.16em;
-  }
+.lm-translation-pending {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.16em;
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @supports (background-clip: text) {
-    .lm-translation-shimmer {
-      background-image: linear-gradient(105deg, var(--lm-translation-ink) 40%, color-mix(in srgb, var(--lm-ink-pen) 72%, var(--lm-paper)) 50%, var(--lm-translation-ink) 60%);
-      background-size: 250% 100%;
-      background-clip: text;
-      color: transparent;
-      animation: lm-translation-shimmer 1.5s linear 3;
-    }
+  .lm-translation-pending {
+    text-decoration: none;
+    opacity: 0.4;
+    filter: blur(0.4px);
+    animation: lm-translating 1.1s ease-in-out infinite;
   }
 }
 @keyframes lm-trace { from { clip-path: inset(-40% 100% -40% -20%); } to { clip-path: inset(-40% -20% -40% -20%); } }

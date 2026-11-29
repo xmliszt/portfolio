@@ -629,9 +629,7 @@ function PageRowLine(props: PageRowLineProps) {
       }
       className={cn(
         "absolute overflow-visible",
-        row.translation.kind === "pending" &&
-          row.translation.source === "manual" &&
-          "opacity-40 blur-[0.4px] motion-safe:animate-[lm-translating_1.1s_ease-in-out_infinite]",
+        row.translation.kind === "pending" && "lm-translation-pending",
         isRevealing &&
           "[animation-fill-mode:both] motion-safe:[animation-name:lm-trace] motion-safe:[animation-timing-function:linear] motion-reduce:[animation-name:lm-fade-in]"
       )}
@@ -659,10 +657,7 @@ function PageRowLine(props: PageRowLineProps) {
         <span
           className={cn(
             textClassName,
-            isSelectable && "cursor-text select-text",
-            row.translation.kind === "pending" &&
-              row.translation.source === "auto" &&
-              "lm-translation-shimmer"
+            isSelectable && "cursor-text select-text"
           )}
           style={{ opacity: row.ink === "waiting" ? 0 : 1 }}
         >
