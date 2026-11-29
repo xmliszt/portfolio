@@ -1,6 +1,6 @@
 import {
   NOTEBOOK_SCRIPTS,
-  NotebookScript,
+  type NotebookScript,
 } from "@/lib/laundromat/supabase/notebook-types";
 
 /** Return `value` as a `NotebookScript`, or `"latin"` when it is not one. */

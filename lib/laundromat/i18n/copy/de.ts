@@ -784,6 +784,7 @@ export const de = {
     reported: "gemeldet",
     beKind: "Bitte seid freundlich zueinander.",
     chineseFont: "Chinesische Schrift",
+    entryHidden: "Eintrag ausgeblendet",
     reportRule: (o: { count: number }) =>
       `Eine Notiz, die ${o.count} Leute melden, wird endgültig entfernt.`,
     reportDialog: {

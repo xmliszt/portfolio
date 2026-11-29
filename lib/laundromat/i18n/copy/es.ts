@@ -777,6 +777,7 @@ export const es = {
     reported: "denunciada",
     beKind: "Por favor, sé amable con los demás.",
     chineseFont: "fuente china",
+    entryHidden: "Entrada oculta",
     reportRule: (o: { count: number }) =>
       `Una nota denunciada por ${o.count} personas se elimina para siempre.`,
     reportDialog: {

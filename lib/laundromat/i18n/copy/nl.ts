@@ -739,6 +739,7 @@ export const nl = {
     reported: "gemeld",
     beKind: "Wees alsjeblieft aardig voor elkaar.",
     chineseFont: "Chinees lettertype",
+    entryHidden: "Bijdrage verborgen",
     reportRule: (o: { count: number }) =>
       `Een notitie die door ${o.count} mensen is gemeld, wordt voorgoed verwijderd.`,
     reportDialog: {

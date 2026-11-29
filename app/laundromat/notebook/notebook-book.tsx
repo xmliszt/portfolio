@@ -34,15 +34,22 @@ import { getEntryLineCount } from "@/lib/laundromat/notebook/get-entry-line-coun
 import { getEntrySpreads } from "@/lib/laundromat/notebook/get-entry-spreads";
 import { getLinesUsed } from "@/lib/laundromat/notebook/get-lines-used";
 import { getLocaleScript } from "@/lib/laundromat/notebook/get-locale-script";
+import { getNotebookRedactions } from "@/lib/laundromat/notebook/get-notebook-redactions";
+import {
+  getPendingNotebookEntries,
+  type PendingNotebookEntry,
+} from "@/lib/laundromat/notebook/get-pending-notebook-entries";
 import { getRestingPlacedAt } from "@/lib/laundromat/notebook/get-resting-placed-at";
 import { getSpreadOfPage } from "@/lib/laundromat/notebook/get-spread-of-page";
 import { getWiggleKeyframes } from "@/lib/laundromat/notebook/get-wiggle-keyframes";
+import { hideNotebookEntry } from "@/lib/laundromat/notebook/hide-notebook-entry";
 import { isEntryHidden } from "@/lib/laundromat/notebook/is-entry-hidden";
 import { isRtlScript } from "@/lib/laundromat/notebook/is-rtl-script";
 import { keepTrailingSpace } from "@/lib/laundromat/notebook/keep-trailing-space";
 import type { FittedEntry } from "@/lib/laundromat/notebook/layout-page-rows";
 import { layoutPageRows } from "@/lib/laundromat/notebook/layout-page-rows";
 import { parseDoodleDrawing } from "@/lib/laundromat/notebook/parse-doodle-drawing";
+import type { NotebookView } from "@/lib/laundromat/notebook/to-notebook-view";
 import { wrapEntryLines } from "@/lib/laundromat/notebook/wrap-entry-lines";
 import { wrapEntryText } from "@/lib/laundromat/notebook/wrap-entry-text";
 import type { NotebookLock } from "@/lib/laundromat/realtime/notebook-lock";
@@ -57,11 +64,7 @@ import { cn } from "@/lib/utils";
 
 import { getPageRadius } from "./get-page-radius";
 import { HANDWRITING_FONT_FAMILIES } from "./handwriting-fonts";
-import type {
-  LeaveEntryResult,
-  NotebookResult,
-  NotebookView,
-} from "./notebook-actions";
+import type { LeaveEntryResult, NotebookResult } from "./notebook-actions";
 import {
   leaveDoodle,
   leaveEntry,
@@ -151,6 +154,8 @@ function createOfflineNotebook(options: {
     startedAt: new Date().toISOString(),
     filledAt: null,
     entries: [],
+    hiddenEntryIds: [],
+    redactions: [],
   };
 }
 
@@ -258,7 +263,7 @@ export function NotebookBook(props: NotebookBookProps) {
   const [isJumping, setIsJumping] = useState(false);
   const [isCurlUnsupported, setIsCurlUnsupported] = useState(false);
   const curlMode = props.pageCurl && !isCurlUnsupported ? "webgl" : "css";
-  const [localEntries, setLocalEntries] = useState<NotebookView["entries"]>([]);
+  const [localEntries, setLocalEntries] = useState<PendingNotebookEntry[]>([]);
   const [handoffDraft, setHandoffDraft] = useState<RemoteDraft>();
   const [isLifted, setIsLifted] = useState(false);
   const [isContentReady, setIsContentReady] = useState(false);
@@ -309,13 +314,30 @@ export function NotebookBook(props: NotebookBookProps) {
       result?.kind === "online"
         ? result.notebook
         : createOfflineNotebook({ number: fallbackNumber, config });
-    const entries = [...loaded.entries, ...localEntries];
+    const pendingEntries = getPendingNotebookEntries({
+      notebook: loaded,
+      pending: localEntries,
+    }).map(({ entry }) => entry);
+    const entries = [...loaded.entries, ...pendingEntries];
     const linesUsed = getLinesUsed({
       linesUsed: loaded.linesUsed,
       linesPerPage: loaded.linesPerPage,
       entries,
     });
-    return { ...loaded, entries, linesUsed };
+    const redactions =
+      pendingEntries.length === 0
+        ? loaded.redactions
+        : getNotebookRedactions({
+            linesPerPage: loaded.linesPerPage,
+            linesUsed,
+            visible: pendingEntries.map(({ page, lineStart, lineCount }) => ({
+              page,
+              row: lineStart - 1,
+              rowCount: lineCount,
+            })),
+            hidden: loaded.redactions,
+          });
+    return { ...loaded, entries, linesUsed, redactions };
   }, [result, localEntries, fallbackNumber, config]);
 
   const bodyHeight =
@@ -325,12 +347,13 @@ export function NotebookBook(props: NotebookBookProps) {
   const lastSpread = getSpreadOfPage(notebook.pageCount + 1);
   const inkedSpreads = useMemo(
     () =>
-      uniq(
-        notebook.entries.flatMap((entry) =>
+      uniq([
+        ...notebook.entries.flatMap((entry) =>
           getEntrySpreads({ ...entry, linesPerPage: notebook.linesPerPage })
-        )
-      ),
-    [notebook.entries, notebook.linesPerPage]
+        ),
+        ...notebook.redactions.map(({ page }) => getSpreadOfPage(page)),
+      ]),
+    [notebook.entries, notebook.linesPerPage, notebook.redactions]
   );
 
   const isPageKeysOn = phase === "open";
@@ -703,7 +726,7 @@ export function NotebookBook(props: NotebookBookProps) {
   function getPageSpec(page: number): PageSpec {
     const content = getPageContent(page);
     if (content.kind !== "paper") {
-      return { content, rows: [], doodles: [], pad: undefined };
+      return { content, rows: [], doodles: [], redactions: [], pad: undefined };
     }
     const doodles = storedDoodles.flatMap((entry): DoodleView[] =>
       entry.page === page
@@ -756,7 +779,14 @@ export function NotebookBook(props: NotebookBookProps) {
             });
       return [{ ...row, ...style, ink: getInkState(row), ...marks, markTone }];
     });
-    return { content, rows, doodles, pad };
+    const redactions = notebook.redactions
+      .filter((redaction) => redaction.page === page)
+      .map(({ row, rowCount }) => ({
+        row,
+        rowCount,
+        label: copy.notebook.entryHidden,
+      }));
+    return { content, rows, doodles, redactions, pad };
   }
 
   function getRemoteCaret(rows: RowView[]): RemoteCaret | undefined {
@@ -825,7 +855,15 @@ export function NotebookBook(props: NotebookBookProps) {
         return true;
       }
       setResult(next);
-      setLocalEntries([]);
+      setLocalEntries((entries) =>
+        next.kind === "online"
+          ? getPendingNotebookEntries({
+              notebook: next.notebook,
+              pending: entries,
+              completedRequest: request,
+            })
+          : []
+      );
       const entryPage = pendingEntryPageRef.current;
       pendingEntryPageRef.current = undefined;
       if (
@@ -996,11 +1034,21 @@ export function NotebookBook(props: NotebookBookProps) {
     const { linesPerPage, pageCount } = notebook;
     if (
       !fitsNotebook({ ...entry, linesPerPage, pageCount }) ||
+      notebook.hiddenEntryIds.includes(entry.id) ||
       notebook.entries.some((existing) => existing.id === entry.id)
     ) {
       return;
     }
-    setLocalEntries((entries) => [...entries, entry]);
+    const observedDuringRequest = loadRequestRef.current;
+    setLocalEntries((entries) => [
+      ...entries,
+      {
+        kind: "remote",
+        notebookNumber: remoteEntry.notebookNumber,
+        entry,
+        observedDuringRequest,
+      },
+    ]);
     const entrySpreads = getEntrySpreads({ ...entry, linesPerPage });
     const canReplay =
       !reducedMotion &&
@@ -1227,7 +1275,14 @@ export function NotebookBook(props: NotebookBookProps) {
       const isLatest = await reloadNotebook(undefined);
       if (isLatest) turns.setSpread(getSpreadOfPage(placed.entry.page));
     } else {
-      setLocalEntries((entries) => [...entries, placed.entry]);
+      setLocalEntries((entries) => [
+        ...entries,
+        {
+          kind: "saved",
+          notebookNumber: placed.notebookNumber,
+          entry: placed.entry,
+        },
+      ]);
     }
     const canReplay =
       !props.reducedMotion &&
@@ -1341,7 +1396,26 @@ export function NotebookBook(props: NotebookBookProps) {
   }) {
     setReportingEntryId(undefined);
     setReportedIds((ids) => [...ids, options.entryId]);
-    await reportNotebookEntry(options).catch(() => ({ kind: "offline" }));
+    const report = await reportNotebookEntry(options).catch(() => undefined);
+    if (report?.kind !== "reported" || !report.isHidden) return;
+    setResult((current) => {
+      if (
+        current?.kind !== "online" ||
+        current.notebook.number !== notebook.number
+      )
+        return current;
+      return {
+        ...current,
+        notebook: hideNotebookEntry({
+          notebook: current.notebook,
+          entryId: options.entryId,
+        }),
+      };
+    });
+    setLocalEntries((entries) =>
+      entries.filter(({ entry }) => entry.id !== options.entryId)
+    );
+    void reloadNotebook(props.bookNumber);
   }
 
   function readSelection(textarea: HTMLTextAreaElement) {
@@ -1472,6 +1546,7 @@ export function NotebookBook(props: NotebookBookProps) {
         pitch={pitch}
         rows={spec.rows}
         doodles={spec.doodles}
+        redactions={spec.redactions}
         pad={spec.pad}
         doodle={doodle}
         remoteCaret={getRemoteCaret(spec.rows)}
@@ -1754,6 +1829,7 @@ export function NotebookBook(props: NotebookBookProps) {
                   pitch={pitch}
                   rows={[]}
                   doodles={[]}
+                  redactions={[]}
                   pad={undefined}
                   doodle={doodle}
                   remoteCaret={undefined}

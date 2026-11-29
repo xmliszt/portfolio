@@ -725,6 +725,7 @@ export const zhHans = {
     reported: "已举报",
     beKind: "请彼此友善。",
     chineseFont: "中文字体",
+    entryHidden: "留言已隐藏",
     reportRule: (o: { count: number }) =>
       `被 ${o.count} 个人举报的留言会被永久移除。`,
     reportDialog: {

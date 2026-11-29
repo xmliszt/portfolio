@@ -2,10 +2,12 @@ import type { DoodleStroke } from "@/lib/laundromat/notebook/doodle-stroke";
 import { toStrokePath } from "@/lib/laundromat/notebook/to-stroke-path";
 import type { NotebookPage as NotebookPageSettings } from "@/lib/laundromat/scene-config";
 
+import { getRedactionBox } from "./get-redaction-box";
 import type {
   DoodleView,
   PadView,
   PageContent,
+  RedactionView,
   RowView,
 } from "./notebook-page";
 import { NOTEBOOK_PAGE_METRICS } from "./notebook-page-metrics";
@@ -25,6 +27,7 @@ export type PageSpec = {
   content: PageContent;
   rows: RowView[];
   doodles: DoodleView[];
+  redactions: RedactionView[];
   pad: PadView | undefined;
 };
 
@@ -359,6 +362,25 @@ export function paintPageTexture(options: PaintPageTextureOptions) {
       settings.width,
       1
     );
+  }
+
+  for (const { row, rowCount, label } of page.redactions) {
+    const { left, top, width, height } = getRedactionBox({
+      row,
+      rowCount,
+      pitch,
+      settings,
+    });
+    context.fillStyle = palette.inkPen;
+    context.globalAlpha = 0.15;
+    context.beginPath();
+    context.roundRect(left, top, width, height, 4);
+    context.fill();
+    context.globalAlpha = 1;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = `12px ${palette.monoFont}`;
+    context.fillText(label, left + width / 2, top + height / 2);
   }
 
   context.fillStyle = palette.inkPen;

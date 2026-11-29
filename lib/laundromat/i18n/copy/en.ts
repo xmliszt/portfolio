@@ -776,6 +776,7 @@ export const en = {
     reported: "reported",
     beKind: "Please be kind to each other.",
     chineseFont: "Chinese font",
+    entryHidden: "Entry hidden",
     reportRule: (o: { count: number }) =>
       `A note reported by ${o.count} people is removed for good.`,
     reportDialog: {

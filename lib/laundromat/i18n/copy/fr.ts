@@ -788,6 +788,7 @@ export const fr = {
     reported: "signalé",
     beKind: "Soyez gentils les uns avec les autres.",
     chineseFont: "police chinoise",
+    entryHidden: "Entrée masquée",
     reportRule: (o: { count: number }) =>
       `Une note signalée par ${o.count} personnes est retirée pour de bon.`,
     reportDialog: {

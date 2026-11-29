@@ -755,6 +755,7 @@ export const ja = {
     reported: "報告済み",
     beKind: "おたがいにやさしくね。",
     chineseFont: "中国語フォント",
+    entryHidden: "投稿は非表示です",
     reportRule: (o: { count: number }) =>
       `${o.count}人に報告されたメモは完全に削除されます。`,
     reportDialog: {
