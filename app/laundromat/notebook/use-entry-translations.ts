@@ -19,7 +19,7 @@ type Translation =
 
 export type ShownTranslation =
   | { kind: "original"; canTranslate: boolean }
-  | { kind: "pending" }
+  | { kind: "pending"; source: "manual" | "auto" }
   | {
       kind: "translated";
       body: string;
@@ -157,9 +157,10 @@ export function useEntryTranslations(options: {
       }
       if (!isWanted) return { kind: "original", canTranslate: true };
       if (translation?.kind === "pending") {
-        return choices[entryId] === "translated"
-          ? { kind: "pending" }
-          : { kind: "original", canTranslate: false };
+        return {
+          kind: "pending",
+          source: choices[entryId] === "translated" ? "manual" : "auto",
+        };
       }
       if (translation?.kind === "done" && translation.body !== undefined) {
         return {

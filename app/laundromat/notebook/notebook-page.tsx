@@ -32,7 +32,7 @@ export type PageContent =
 export type EntryTranslationView =
   | { kind: "none" }
   | { kind: "offer"; entryId: number }
-  | { kind: "pending"; entryId: number }
+  | { kind: "pending"; entryId: number; source: "manual" | "auto" }
   | {
       kind: "translated";
       entryId: number;
@@ -617,6 +617,7 @@ function PageRowLine(props: PageRowLineProps) {
       className={cn(
         "absolute overflow-visible",
         row.translation.kind === "pending" &&
+          row.translation.source === "manual" &&
           "opacity-40 blur-[0.4px] motion-safe:animate-[lm-translating_1.1s_ease-in-out_infinite]",
         isRevealing &&
           "[animation-fill-mode:both] motion-safe:[animation-name:lm-trace] motion-safe:[animation-timing-function:linear] motion-reduce:[animation-name:lm-fade-in]"
@@ -645,7 +646,10 @@ function PageRowLine(props: PageRowLineProps) {
         <span
           className={cn(
             textClassName,
-            isSelectable && "cursor-text select-text"
+            isSelectable && "cursor-text select-text",
+            row.translation.kind === "pending" &&
+              row.translation.source === "auto" &&
+              "lm-translation-shimmer"
           )}
           style={{ opacity: row.ink === "waiting" ? 0 : 1 }}
         >
@@ -733,6 +737,7 @@ function TranslationControl(props: TranslationControlProps) {
         </button>
       );
     case "pending":
+      if (translation.source === "auto") return null;
       return (
         <span
           role="status"
