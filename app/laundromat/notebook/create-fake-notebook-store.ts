@@ -3,14 +3,14 @@ import "server-only";
 import type { DoodleDrawing } from "@/lib/laundromat/notebook/doodle-stroke";
 import { getDoodlePlacement } from "@/lib/laundromat/notebook/get-doodle-placement";
 import { getDraftPlacement } from "@/lib/laundromat/notebook/get-draft-placement";
+import type { NotebookEntryView } from "@/lib/laundromat/notebook/to-notebook-entry-view";
+import type { NotebookView } from "@/lib/laundromat/notebook/to-notebook-view";
 import { sceneConfig } from "@/lib/laundromat/scene-config";
 import type { NotebookScript } from "@/lib/laundromat/supabase/notebook-types";
 
 import type {
   LeaveEntryResult,
-  NotebookEntryView,
   NotebookResult,
-  NotebookView,
   ShelfResult,
 } from "./notebook-actions";
 
@@ -125,6 +125,8 @@ function buildBook(number: number): NotebookView {
       ? new Date(startedAtMs + DAYS_PER_BOOK * DAY_MS).toISOString()
       : null,
     entries,
+    hiddenEntryIds: [],
+    redactions: [],
   };
 }
 

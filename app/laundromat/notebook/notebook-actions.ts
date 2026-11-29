@@ -14,6 +14,14 @@ import { MAX_TRANSLATED_ENTRIES } from "@/lib/laundromat/notebook/max-translated
 import { mergeEntryTranslations } from "@/lib/laundromat/notebook/merge-entry-translations";
 import { parseDoodleDrawing } from "@/lib/laundromat/notebook/parse-doodle-drawing";
 import { REPORT_REASON_MAX_CHARS } from "@/lib/laundromat/notebook/report-reason-max-chars";
+import {
+  type NotebookEntryView,
+  toNotebookEntryView,
+} from "@/lib/laundromat/notebook/to-notebook-entry-view";
+import {
+  type NotebookView,
+  toNotebookView,
+} from "@/lib/laundromat/notebook/to-notebook-view";
 import { translateNotes } from "@/lib/laundromat/notebook/translate-notes";
 import { sceneConfig } from "@/lib/laundromat/scene-config";
 import { appendDoodle } from "@/lib/laundromat/supabase/append-doodle";
@@ -28,13 +36,10 @@ import { getNotebookEntries } from "@/lib/laundromat/supabase/get-notebook-entri
 import { getVisibleTextEntries } from "@/lib/laundromat/supabase/get-visible-text-entries";
 import type {
   AppendEntryRejection,
-  Notebook,
-  NotebookEntry,
   NotebookScript,
 } from "@/lib/laundromat/supabase/notebook-types";
 import { reportEntry } from "@/lib/laundromat/supabase/report-entry";
 import { saveEntryTranslations } from "@/lib/laundromat/supabase/save-entry-translations";
-import { toNotebookScript } from "@/lib/laundromat/supabase/to-notebook-script";
 
 import { createFakeNotebookStore } from "./create-fake-notebook-store";
 
@@ -45,29 +50,6 @@ const devFakeNotebookStore =
   process.env.NODE_ENV === "development"
     ? createFakeNotebookStore()
     : undefined;
-
-export type NotebookEntryView = {
-  id: number;
-  page: number;
-  lineStart: number;
-  lineCount: number;
-  signOff: string | null;
-  script: NotebookScript;
-  createdAt: string;
-} & (
-  | { kind: "text"; body: string }
-  | { kind: "doodle"; drawing: DoodleDrawing | undefined }
-);
-
-export type NotebookView = {
-  number: number;
-  pageCount: number;
-  linesPerPage: number;
-  linesUsed: number;
-  startedAt: string;
-  filledAt: string | null;
-  entries: NotebookEntryView[];
-};
 
 export type ShelfBook = {
   number: number;
@@ -95,7 +77,9 @@ export type LeaveEntryResult =
   | { kind: "rejected"; reason: AppendEntryRejection }
   | { kind: "offline" };
 
-export type ReportEntryResult = { kind: "reported" } | { kind: "offline" };
+export type ReportEntryResult =
+  | { kind: "reported"; isHidden: boolean }
+  | { kind: "offline" };
 
 export type EntryTranslation = {
   entryId: number;
@@ -106,50 +90,6 @@ export type EntryTranslation = {
 export type TranslateEntriesResult =
   | { kind: "translated"; translations: EntryTranslation[] }
   | { kind: "offline" };
-
-function toEntryView(entry: NotebookEntry): NotebookEntryView {
-  const isHidden = entry.hidden_at !== null;
-  const base = {
-    id: entry.id,
-    page: entry.page,
-    lineStart: entry.line_start,
-    lineCount: entry.line_count,
-    signOff:
-      isHidden || entry.sign_off === null
-        ? null
-        : maskProfanity(entry.sign_off),
-    script: toNotebookScript(entry.script),
-    createdAt: entry.created_at,
-  };
-  if (entry.kind === "doodle") {
-    return {
-      ...base,
-      kind: "doodle",
-      drawing: isHidden ? undefined : parseDoodleDrawing(entry.drawing),
-    };
-  }
-  return {
-    ...base,
-    kind: "text",
-    body: isHidden ? "" : maskProfanity(entry.body),
-  };
-}
-
-function toNotebookView(options: {
-  notebook: Notebook;
-  entries: NotebookEntry[];
-}): NotebookView {
-  const { notebook } = options;
-  return {
-    number: notebook.number,
-    pageCount: notebook.page_count,
-    linesPerPage: notebook.lines_per_page,
-    linesUsed: notebook.lines_used,
-    startedAt: notebook.started_at,
-    filledAt: notebook.filled_at,
-    entries: options.entries.map(toEntryView),
-  };
-}
 
 async function readFakeNotebooks() {
   if (devFakeNotebookStore === undefined) return undefined;
@@ -186,7 +126,6 @@ export async function loadShelf(): Promise<ShelfResult> {
   }
 }
 
-/** Load notebook `number` with all its entries, or the current one when `number` is `undefined`; hidden text entries keep their place with an empty `body` and hidden doodles with an `undefined` `drawing`. */
 export async function loadNotebook(
   number: number | undefined
 ): Promise<NotebookResult> {
@@ -242,7 +181,7 @@ export async function leaveEntry(options: {
     if (error) throw error;
     return {
       kind: "placed",
-      entry: toEntryView(result.entry),
+      entry: toNotebookEntryView(result.entry),
       notebookNumber: notebook.number,
     };
   } catch {
@@ -287,7 +226,7 @@ export async function leaveDoodle(
     if (error) throw error;
     return {
       kind: "placed",
-      entry: toEntryView(result.entry),
+      entry: toNotebookEntryView(result.entry),
       notebookNumber: notebook.number,
     };
   } catch {
@@ -305,14 +244,24 @@ export async function reportNotebookEntry(options: {
     options.reason === undefined
       ? undefined
       : [...options.reason].slice(0, REPORT_REASON_MAX_CHARS).join("");
-  if ((await readFakeNotebooks()) !== undefined) return { kind: "reported" };
+  if ((await readFakeNotebooks()) !== undefined)
+    return { kind: "reported", isHidden: false };
   const client = createLaundromatServiceClient();
   const secret = process.env.LAUNDROMAT_VISITOR_SECRET;
   if (client === undefined || !secret) return { kind: "offline" };
   try {
     const { visitorId } = await readOrCreateVisitorCookieId(secret);
     await reportEntry({ client, entryId, visitorId, reason });
-    return { kind: "reported" };
+    const { data, error } = await client
+      .from("notebook_entries")
+      .select("hidden_at")
+      .eq("id", entryId)
+      .maybeSingle();
+    if (error) throw error;
+    return {
+      kind: "reported",
+      isHidden: data !== null && data.hidden_at !== null,
+    };
   } catch {
     return { kind: "offline" };
   }

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { DoodleInk } from "./doodle-ink";
 import { DoodlePad } from "./doodle-pad";
 import { getPageRadius } from "./get-page-radius";
+import { getRedactionBox } from "./get-redaction-box";
 import { InkedLine } from "./inked-line";
 import { NOTEBOOK_PAGE_METRICS } from "./notebook-page-metrics";
 import { TranslateGlyph } from "./translate-glyph";
@@ -61,6 +62,8 @@ export type DoodleView = {
   strokes: DoodleStroke[];
   ink: RowView["ink"];
 };
+
+export type RedactionView = { row: number; rowCount: number; label: string };
 
 export type PadView = {
   row: number;
@@ -111,6 +114,7 @@ type NotebookPageProps = {
   pitch: number;
   rows: RowView[];
   doodles: DoodleView[];
+  redactions: RedactionView[];
   pad: PadView | undefined;
   doodle: SceneConfig["notebook"]["doodle"];
   remoteCaret: RemoteCaret | undefined;
@@ -252,6 +256,15 @@ export function NotebookPage(props: NotebookPageProps) {
           />
         )
       )}
+      {props.redactions.map(({ row, rowCount, label }) => (
+        <div
+          key={row}
+          className="pointer-events-none absolute flex items-center justify-center rounded-sm border border-transparent bg-[var(--lm-ink-pen)]/15 font-[family-name:var(--lm-font-mono)] text-[12px] leading-none text-[var(--lm-ink-pen)] forced-colors:border-[CanvasText]"
+          style={getRedactionBox({ row, rowCount, pitch, settings })}
+        >
+          {label}
+        </div>
+      ))}
       {props.doodles.map((doodle) => (
         <div
           key={doodle.entryId}
@@ -616,9 +629,7 @@ function PageRowLine(props: PageRowLineProps) {
       }
       className={cn(
         "absolute overflow-visible",
-        row.translation.kind === "pending" &&
-          row.translation.source === "manual" &&
-          "opacity-40 blur-[0.4px] motion-safe:animate-[lm-translating_1.1s_ease-in-out_infinite]",
+        row.translation.kind === "pending" && "lm-translation-pending",
         isRevealing &&
           "[animation-fill-mode:both] motion-safe:[animation-name:lm-trace] motion-safe:[animation-timing-function:linear] motion-reduce:[animation-name:lm-fade-in]"
       )}
@@ -646,10 +657,7 @@ function PageRowLine(props: PageRowLineProps) {
         <span
           className={cn(
             textClassName,
-            isSelectable && "cursor-text select-text",
-            row.translation.kind === "pending" &&
-              row.translation.source === "auto" &&
-              "lm-translation-shimmer"
+            isSelectable && "cursor-text select-text"
           )}
           style={{ opacity: row.ink === "waiting" ? 0 : 1 }}
         >

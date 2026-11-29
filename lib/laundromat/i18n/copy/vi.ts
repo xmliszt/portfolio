@@ -760,6 +760,7 @@ export const vi = {
     reported: "đã báo cáo",
     beKind: "Hãy tử tế với nhau nhé.",
     chineseFont: "phông chữ tiếng Trung",
+    entryHidden: "Ghi chú đã bị ẩn",
     reportRule: (o: { count: number }) =>
       `Ghi chú bị ${o.count} người báo cáo sẽ bị xóa vĩnh viễn.`,
     reportDialog: {

@@ -773,6 +773,7 @@ export const id = {
     reported: "dilaporkan",
     beKind: "Tolong saling bersikap baik, ya.",
     chineseFont: "font Mandarin",
+    entryHidden: "Entri disembunyikan",
     reportRule: (o: { count: number }) =>
       `Catatan yang dilaporkan ${o.count} orang akan dihapus selamanya.`,
     reportDialog: {

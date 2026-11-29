@@ -728,6 +728,7 @@ export const tr = {
     reported: "bildirildi",
     beKind: "Lütfen birbirinize nazik olun.",
     chineseFont: "Çince yazı tipi",
+    entryHidden: "Not gizlendi",
     reportRule: (o: { count: number }) =>
       `${o.count} kişi tarafından bildirilen not kalıcı olarak kaldırılır.`,
     reportDialog: {

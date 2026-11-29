@@ -783,6 +783,7 @@ export const it = {
     reported: "segnalato",
     beKind: "Siate gentili gli uni con gli altri.",
     chineseFont: "font cinese",
+    entryHidden: "Voce nascosta",
     reportRule: (o: { count: number }) =>
       `Una nota segnalata da ${o.count} persone viene rimossa per sempre.`,
     reportDialog: {

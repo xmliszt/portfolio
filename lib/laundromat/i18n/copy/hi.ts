@@ -773,6 +773,7 @@ export const hi = {
     reported: "रिपोर्ट हो गया",
     beKind: "कृपया एक-दूसरे के साथ प्यार से पेश आओ।",
     chineseFont: "चीनी फ़ॉन्ट",
+    entryHidden: "प्रविष्टि छिपाई गई",
     reportRule: (o: { count: number }) =>
       `जिस नोट को ${o.count} लोग रिपोर्ट करें, वह हमेशा के लिए हटा दिया जाता है।`,
     reportDialog: {
