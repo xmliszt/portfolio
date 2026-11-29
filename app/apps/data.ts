@@ -1,3 +1,4 @@
+import { ROOMKIT_APP } from "@/lib/apps/sibling-apps";
 import { LAUNDROMAT_ORIGIN } from "@/lib/laundromat/hosts";
 import { PAWS_ORIGIN } from "@/lib/paws/paws-hosts";
 
@@ -212,18 +213,6 @@ export type AppsListEntry = {
   href: string;
 };
 
-const roomkitEntry: AppsListEntry = {
-  id: "roomkit",
-  name: "Roomkit",
-  subtitle: "Turn room photos into editable 3D layouts on Mac",
-  icon: {
-    light: "/apps/roomkit-icon.png",
-    dark: "/apps/roomkit-icon.png",
-    alt: "",
-  },
-  href: "https://www.roomkit.space/",
-};
-
 const pawsEntry: AppsListEntry = {
   id: "paws",
   name: "Paws",
@@ -303,7 +292,7 @@ export function getAppsListEntries(): AppsListEntry[] {
     icon: app.icon,
     href: `/apps/${app.id}`,
   }));
-  return [roomkitEntry, pawsEntry, laundromatEntry, ...iosApps, ...webApps];
+  return [ROOMKIT_APP, pawsEntry, laundromatEntry, ...iosApps, ...webApps];
 }
 
 export function getAppById(id: string): AppData | undefined {

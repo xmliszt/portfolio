@@ -3,7 +3,20 @@ import { PAWS_ORIGIN } from "@/lib/paws/paws-hosts";
 
 const PORTFOLIO_ORIGIN = `https://${PORTFOLIO_HOSTNAMES[0]}`;
 
+export const ROOMKIT_APP = {
+  id: "roomkit",
+  name: "Roomkit",
+  subtitle: "Turn room photos into editable 3D layouts on Mac",
+  icon: {
+    light: "/apps/roomkit-icon.png",
+    dark: "/apps/roomkit-icon.png",
+    alt: "",
+  },
+  href: "https://www.roomkit.space/",
+} as const;
+
 export const SIBLING_APPS = [
+  ROOMKIT_APP,
   {
     id: "paws",
     name: "Paws",
