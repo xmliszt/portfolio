@@ -12,5 +12,3 @@ create table "laundro_cafe"."tips" (
 alter table "laundro_cafe"."tips" enable row level security;
 
 revoke all on table "laundro_cafe"."tips" from "anon", "authenticated";
-
-grant all on table laundro_cafe.tips to service_role;

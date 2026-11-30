@@ -12,4 +12,3 @@ create table "command_center"."campaigns" (
 
 alter table "command_center"."campaigns" enable row level security;
 revoke all on table "command_center"."campaigns" from public, "anon", "authenticated";
-grant all on table "command_center"."campaigns" to "service_role";

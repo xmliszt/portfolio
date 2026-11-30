@@ -14,5 +14,3 @@ alter table "portfolio"."hobby_item_groups" add constraint "hobby_item_groups_ho
 alter table "portfolio"."hobby_item_groups" add constraint "hobby_item_groups_item_kind_check" check ("item_kind" = any (array['film'::text, 'book'::text]));
 create index "hobby_item_groups_hobby_slug_sort_order_idx" on "portfolio"."hobby_item_groups" using btree ("hobby_slug", "sort_order");
 alter table "portfolio"."hobby_item_groups" enable row level security;
-
-grant all on table "portfolio"."hobby_item_groups" to "anon", "authenticated", "service_role";

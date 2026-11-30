@@ -15,5 +15,3 @@ alter table "laundro_cafe"."book_note_translations" add constraint "book_note_tr
 alter table "laundro_cafe"."book_note_translations" add constraint "book_note_translations_source_language_check" check (char_length("source_language") between 2 and 16);
 
 alter table "laundro_cafe"."book_note_translations" enable row level security;
-
-grant all on table "laundro_cafe"."book_note_translations" to "service_role";

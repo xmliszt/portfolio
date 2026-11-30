@@ -9,4 +9,3 @@ create table "command_center"."integrations" (
 
 alter table "command_center"."integrations" enable row level security;
 revoke all on table "command_center"."integrations" from public, "anon", "authenticated";
-grant all on table "command_center"."integrations" to "service_role";

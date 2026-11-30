@@ -37,5 +37,3 @@ create index "books_most_loved_idx" on "laundro_cafe"."books" using btree ("vote
 create index "books_newest_idx" on "laundro_cafe"."books" using btree ("created_at" desc) where "visible_note_count" > 0;
 
 alter table "laundro_cafe"."books" enable row level security;
-
-grant all on table "laundro_cafe"."books" to "service_role";

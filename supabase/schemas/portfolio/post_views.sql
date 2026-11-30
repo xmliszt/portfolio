@@ -5,5 +5,3 @@ create table "portfolio"."post_views" (
 
 alter table "portfolio"."post_views" add constraint "post_views_pkey" primary key ("slug");
 alter table "portfolio"."post_views" enable row level security;
-
-grant all on table "portfolio"."post_views" to "anon", "authenticated", "service_role";

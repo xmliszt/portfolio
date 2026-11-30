@@ -5,4 +5,3 @@ create table "command_center"."telegram_updates" (
 
 alter table "command_center"."telegram_updates" enable row level security;
 revoke all on table "command_center"."telegram_updates" from public, "anon", "authenticated";
-grant all on table "command_center"."telegram_updates" to "service_role";

@@ -1,8 +1,9 @@
 \set ON_ERROR_STOP on
+begin;
 create role reporting_cutover_fixture;
 alter default privileges for role reporting_cutover_fixture grant select on tables to authenticated;
-set role postgres;
-\ir ../operations/data_api_cutover.sql
+set local role postgres;
+\ir ../migrations/20261130141222_retire_legacy_app_data_api_grants.sql
 reset role;
 
 do $$
@@ -18,3 +19,4 @@ end;
 $$;
 alter default privileges for role reporting_cutover_fixture revoke select on tables from authenticated;
 drop role reporting_cutover_fixture;
+commit;

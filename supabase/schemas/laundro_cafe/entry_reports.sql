@@ -12,8 +12,6 @@ alter table "laundro_cafe"."entry_reports" add constraint "entry_reports_entry_i
 alter table "laundro_cafe"."entry_reports" add constraint "entry_reports_reason_check" check (char_length("reason") between 1 and 280);
 alter table "laundro_cafe"."entry_reports" enable row level security;
 
-grant all on table "laundro_cafe"."entry_reports" to "service_role";
-
 create trigger "entry_reports_count"
   after insert or delete on "laundro_cafe"."entry_reports"
   for each row execute function "laundro_cafe"."count_entry_report"();

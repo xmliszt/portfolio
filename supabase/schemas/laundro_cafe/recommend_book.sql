@@ -108,4 +108,3 @@ end;
 $$;
 
 revoke execute on function "laundro_cafe"."recommend_book"(uuid, text, text, text, text, text, integer, text, text, text, text) from public, "anon", "authenticated";
-grant execute on function "laundro_cafe"."recommend_book"(uuid, text, text, text, text, text, integer, text, text, text, text) to "service_role";

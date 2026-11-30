@@ -12,4 +12,3 @@ create index "room_members_last_seen_at_idx" on "paws"."room_members" ("last_see
 
 alter table "paws"."room_members" enable row level security;
 revoke all on table "paws"."room_members" from public, "anon", "authenticated";
-grant all on table "paws"."room_members" to "service_role";

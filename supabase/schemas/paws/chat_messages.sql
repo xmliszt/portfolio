@@ -10,4 +10,3 @@ create index "chat_messages_user_id_created_at_idx" on "paws"."chat_messages" ("
 
 alter table "paws"."chat_messages" enable row level security;
 revoke all on table "paws"."chat_messages" from public, "anon", "authenticated";
-grant all on table "paws"."chat_messages" to "service_role";
