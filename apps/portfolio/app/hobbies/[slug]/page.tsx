@@ -12,12 +12,14 @@ import { HobbyItemSections } from "./hobby-item-sections";
 import { hobbies } from "#site/content";
 
 export const revalidate = 3600;
+export const dynamic = "force-static";
 
 type HobbyProps = {
   params: Promise<{ slug: string }>;
 };
 
 const STRUCTURED_HOBBY_SLUGS = new Set(["films", "reading"]);
+const DATABASE_HOBBY_SLUGS = new Set([...STRUCTURED_HOBBY_SLUGS, "photography"]);
 
 function getHobbyBySlug(slug: string) {
   return hobbies.find((hobby) => hobby.slug === slug);
@@ -40,9 +42,9 @@ export async function generateMetadata(props: HobbyProps): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-  return hobbies.map((hobby) => ({
-    slug: hobby.slug,
-  }));
+  return hobbies
+    .filter((hobby) => !DATABASE_HOBBY_SLUGS.has(hobby.slug))
+    .map((hobby) => ({ slug: hobby.slug }));
 }
 
 export default async function HobbyPage(props: HobbyProps) {
