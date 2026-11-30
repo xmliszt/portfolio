@@ -6,10 +6,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const film = resolve(process.argv.find(a => a.startsWith('--film='))?.slice('--film='.length) ?? '.');
-const repo = fileURLToPath(new URL('../../..', import.meta.url));
 const { entries } = await import(pathToFileURL(resolve(film, 'build.config.mjs')).href);
 
-const common = { bundle: true, absWorkingDir: film, tsconfig: resolve(repo, 'tsconfig.json'), logLevel: 'warning' };
+const common = { bundle: true, absWorkingDir: film, tsconfig: fileURLToPath(new URL('../tsconfig.json', import.meta.url)), logLevel: 'warning' };
 for (const { entry, outfile, platform, plugins } of entries) {
   await build({
     ...common,

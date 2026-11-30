@@ -1,0 +1,14 @@
+{
+  "name": "@portfolio/shared",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./create-app-database": "./create-app-database.ts",
+    "./get-convex-hull": "./get-convex-hull.ts",
+    "./origins": "./origins.ts"
+  },
+  "dependencies": {
+    "postgres": "3.4.9",
+    "server-only": "0.0.1"
+  }
+}

@@ -19,7 +19,7 @@
 **/public/worker-*.js.map
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 
@@ -27,7 +27,8 @@
 /coverage
 
 # next.js
-/.next/
+.next/
+/apps/*/out/
 /out/
 
 # production
