@@ -18,8 +18,6 @@ create index "book_notes_book_id_created_at_idx" on "laundro_cafe"."book_notes" 
 
 alter table "laundro_cafe"."book_notes" enable row level security;
 
-grant all on table "laundro_cafe"."book_notes" to "service_role";
-
 create trigger "book_notes_count_visible"
   after insert or delete or update of "hidden_at", "book_id" on "laundro_cafe"."book_notes"
   for each row execute function "laundro_cafe"."count_visible_book_notes"();

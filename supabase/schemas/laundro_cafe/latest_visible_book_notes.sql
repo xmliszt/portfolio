@@ -12,4 +12,3 @@ as $$
 $$;
 
 revoke execute on function "laundro_cafe"."latest_visible_book_notes"(bigint[]) from public, "anon", "authenticated";
-grant execute on function "laundro_cafe"."latest_visible_book_notes"(bigint[]) to "service_role";

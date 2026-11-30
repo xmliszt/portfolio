@@ -8,4 +8,3 @@ create table "paws"."cats" (
 
 alter table "paws"."cats" enable row level security;
 revoke all on table "paws"."cats" from public, "anon", "authenticated";
-grant all on table "paws"."cats" to "service_role";

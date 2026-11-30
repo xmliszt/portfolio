@@ -16,5 +16,3 @@ comment on column "laundro_cafe"."entry_translations"."body" is 'null when the e
 alter table "laundro_cafe"."entry_translations" enable row level security;
 
 revoke all on table "laundro_cafe"."entry_translations" from "anon", "authenticated";
-
-grant all on table "laundro_cafe"."entry_translations" to "service_role";

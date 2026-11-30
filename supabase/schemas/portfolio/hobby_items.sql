@@ -18,5 +18,3 @@ alter table "portfolio"."hobby_items" add constraint "hobby_items_group_id_fkey"
 alter table "portfolio"."hobby_items" validate constraint "hobby_items_group_id_fkey";
 create index "hobby_items_group_id_sort_order_idx" on "portfolio"."hobby_items" using btree ("group_id", "sort_order");
 alter table "portfolio"."hobby_items" enable row level security;
-
-grant all on table "portfolio"."hobby_items" to "anon", "authenticated", "service_role";

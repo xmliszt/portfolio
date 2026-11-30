@@ -35,4 +35,3 @@ end;
 $$;
 
 revoke execute on function "command_center"."reschedule_post"(uuid, timestamptz, text) from public, "anon", "authenticated";
-grant execute on function "command_center"."reschedule_post"(uuid, timestamptz, text) to "service_role";

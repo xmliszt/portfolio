@@ -17,9 +17,6 @@ alter table "laundro_cafe"."notebooks" add constraint "notebooks_lines_used_chec
 create unique index "notebooks_single_current_idx" on "laundro_cafe"."notebooks" using btree ((true)) where "filled_at" is null;
 alter table "laundro_cafe"."notebooks" enable row level security;
 
-grant all on table "laundro_cafe"."notebooks" to "service_role";
-grant select on table "laundro_cafe"."notebooks" to "anon", "authenticated";
-
 create policy "Notebooks are readable by everyone"
   on "laundro_cafe"."notebooks"
   for select

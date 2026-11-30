@@ -11,8 +11,6 @@ create index "book_votes_visitor_id_idx" on "laundro_cafe"."book_votes" using bt
 
 alter table "laundro_cafe"."book_votes" enable row level security;
 
-grant all on table "laundro_cafe"."book_votes" to "service_role";
-
 create trigger "book_votes_count"
   after insert or delete on "laundro_cafe"."book_votes"
   for each row execute function "laundro_cafe"."count_book_vote"();

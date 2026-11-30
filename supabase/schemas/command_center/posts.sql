@@ -33,4 +33,3 @@ create index "posts_parent_post_id_idx" on "command_center"."posts" ("parent_pos
 
 alter table "command_center"."posts" enable row level security;
 revoke all on table "command_center"."posts" from public, "anon", "authenticated";
-grant all on table "command_center"."posts" to "service_role";

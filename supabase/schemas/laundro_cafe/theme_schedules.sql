@@ -15,4 +15,3 @@ create table "laundro_cafe"."theme_schedules" (
 
 alter table "laundro_cafe"."theme_schedules" enable row level security;
 revoke all on table "laundro_cafe"."theme_schedules" from public, "anon", "authenticated";
-grant select, insert, update, delete on table "laundro_cafe"."theme_schedules" to "service_role";

@@ -7,5 +7,3 @@ create table "portfolio"."ratings" (
 
 alter table "portfolio"."ratings" add constraint "ratings_pkey" primary key ("id");
 alter table "portfolio"."ratings" enable row level security;
-
-grant all on table "portfolio"."ratings" to "anon", "authenticated", "service_role";

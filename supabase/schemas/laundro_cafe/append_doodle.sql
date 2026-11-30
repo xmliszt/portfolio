@@ -104,4 +104,3 @@ end;
 $$;
 
 revoke execute on function "laundro_cafe"."append_doodle"(uuid, jsonb, integer) from public, "anon", "authenticated";
-grant execute on function "laundro_cafe"."append_doodle"(uuid, jsonb, integer) to "service_role";

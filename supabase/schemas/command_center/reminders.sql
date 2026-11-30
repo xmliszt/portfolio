@@ -15,4 +15,3 @@ create index "reminders_telegram_message_id_idx" on "command_center"."reminders"
 
 alter table "command_center"."reminders" enable row level security;
 revoke all on table "command_center"."reminders" from public, "anon", "authenticated";
-grant all on table "command_center"."reminders" to "service_role";

@@ -33,7 +33,7 @@ The apps share one Supabase project and use one declarative Postgres schema per 
 - `supabase/schemas/paws/` — cats, room membership, and chat delivery tracking.
 - `supabase/schemas/command_center/` — planning, publishing, reminders, and integrations.
 
-Each deployed app uses a server-only `APP_DATABASE_URL` and its own Postgres role through the Supabase transaction pooler. Use a separate password for each role and separate databases for Preview and Production. See [App database access](supabase/operations/runtime_roles.md) for role setup, local verification, and the Data API cutover.
+Each deployed app uses a server-only `APP_DATABASE_URL` and its own Postgres role. Command Center uses Supabase's session pooler. The other apps use its transaction pooler. Use a separate password for each role and separate databases for Preview and Production. See [App database access](supabase/operations/runtime_roles.md) for role setup, local verification, and the Data API cutover.
 
 When schema changes are made:
 

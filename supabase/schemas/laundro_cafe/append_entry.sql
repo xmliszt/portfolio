@@ -108,4 +108,3 @@ end;
 $$;
 
 revoke execute on function "laundro_cafe"."append_entry"(uuid, text, text, text, integer) from public, "anon", "authenticated";
-grant execute on function "laundro_cafe"."append_entry"(uuid, text, text, text, integer) to "service_role";

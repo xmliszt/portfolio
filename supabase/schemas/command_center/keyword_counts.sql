@@ -9,4 +9,3 @@ create table "command_center"."keyword_counts" (
 
 alter table "command_center"."keyword_counts" enable row level security;
 revoke all on table "command_center"."keyword_counts" from public, "anon", "authenticated";
-grant all on table "command_center"."keyword_counts" to "service_role";

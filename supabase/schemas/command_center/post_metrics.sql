@@ -17,4 +17,3 @@ create index "post_metrics_post_id_captured_at_idx" on "command_center"."post_me
 
 alter table "command_center"."post_metrics" enable row level security;
 revoke all on table "command_center"."post_metrics" from public, "anon", "authenticated";
-grant all on table "command_center"."post_metrics" to "service_role";

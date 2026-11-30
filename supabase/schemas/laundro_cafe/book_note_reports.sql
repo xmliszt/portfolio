@@ -13,8 +13,6 @@ alter table "laundro_cafe"."book_note_reports" add constraint "book_note_reports
 
 alter table "laundro_cafe"."book_note_reports" enable row level security;
 
-grant all on table "laundro_cafe"."book_note_reports" to "service_role";
-
 create trigger "book_note_reports_count"
   after insert or delete on "laundro_cafe"."book_note_reports"
   for each row execute function "laundro_cafe"."count_book_note_report"();

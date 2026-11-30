@@ -14,4 +14,3 @@ create index "visits_visited_on_idx" on "laundro_cafe"."visits" ("visited_on");
 
 alter table "laundro_cafe"."visits" enable row level security;
 revoke all on table "laundro_cafe"."visits" from public, "anon", "authenticated";
-grant select, insert, update, delete on table "laundro_cafe"."visits" to "service_role";

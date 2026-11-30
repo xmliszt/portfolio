@@ -45,4 +45,3 @@ end;
 $$;
 
 revoke all on function laundro_cafe.spend_tip(text, uuid, text) from public, anon, authenticated;
-grant execute on function laundro_cafe.spend_tip(text, uuid, text) to service_role;

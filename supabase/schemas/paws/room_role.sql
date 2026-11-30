@@ -16,4 +16,4 @@ as $$
 $$;
 
 revoke execute on function "paws"."room_role"(text) from public, "anon";
-grant execute on function "paws"."room_role"(text) to "authenticated", "service_role";
+grant execute on function "paws"."room_role"(text) to "authenticated";

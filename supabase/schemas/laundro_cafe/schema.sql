@@ -1,3 +1,5 @@
 create schema "laundro_cafe";
 
-grant usage on schema "laundro_cafe" to "anon", "authenticated", "service_role";
+alter default privileges for role postgres in schema "laundro_cafe" revoke all on tables from service_role;
+alter default privileges for role postgres in schema "laundro_cafe" revoke all on sequences from service_role;
+alter default privileges for role postgres in schema "laundro_cafe" revoke all on functions from service_role;

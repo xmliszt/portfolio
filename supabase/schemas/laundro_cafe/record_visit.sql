@@ -33,4 +33,3 @@ as $$
 $$;
 
 revoke execute on function "laundro_cafe"."record_visit"(uuid, text, text, text, uuid) from public, "anon", "authenticated";
-grant execute on function "laundro_cafe"."record_visit"(uuid, text, text, text, uuid) to "service_role";

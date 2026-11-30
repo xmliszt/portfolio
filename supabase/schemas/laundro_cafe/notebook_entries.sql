@@ -30,22 +30,6 @@ create index "notebook_entries_notebook_id_page_line_start_idx" on "laundro_cafe
 create index "notebook_entries_report_count_idx" on "laundro_cafe"."notebook_entries" using btree ("report_count" desc) where "report_count" > 0;
 alter table "laundro_cafe"."notebook_entries" enable row level security;
 
-grant all on table "laundro_cafe"."notebook_entries" to "service_role";
-grant select (
-  "id",
-  "notebook_id",
-  "page",
-  "line_start",
-  "line_count",
-  "kind",
-  "body",
-  "drawing",
-  "sign_off",
-  "script",
-  "created_at",
-  "hidden_at"
-) on table "laundro_cafe"."notebook_entries" to "anon", "authenticated";
-
 create policy "Visible notebook entries are readable by everyone"
   on "laundro_cafe"."notebook_entries"
   for select

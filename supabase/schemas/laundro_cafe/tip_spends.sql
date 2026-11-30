@@ -10,4 +10,3 @@ create index "tip_spends_tip_number_idx" on "laundro_cafe"."tip_spends" ("tip_nu
 alter table "laundro_cafe"."tip_spends" enable row level security;
 
 revoke all on table "laundro_cafe"."tip_spends" from "anon", "authenticated";
-grant select, insert on table "laundro_cafe"."tip_spends" to "service_role";
