@@ -12,7 +12,7 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 | --- | --- |
 | Database | `APP_DATABASE_URL` for the Command Center PostgreSQL role |
 | Supabase Auth and Storage | `SUPABASE_DB_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
-| Owner access | `CC_OWNER_EMAIL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` |
+| Owner access | `CC_OWNER_EMAIL` and the Supabase Google provider |
 | Scheduled jobs and webhook setup | `CC_CRON_SECRET` |
 | Telegram | `CC_TELEGRAM_BOT_TOKEN`, `CC_TELEGRAM_CHAT_ID`, `CC_TELEGRAM_WEBHOOK_SECRET` |
 | Threads | `CC_THREADS_APP_ID`, `CC_THREADS_APP_SECRET` |
@@ -21,9 +21,9 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 
 ## Auth and Storage
 
-- Configure Turnstile in Supabase Auth. Set the matching public site key and allow each hostname where the owner signs in.
+- Enable the Google provider in Supabase Auth. Allow the exact Command Center URL ending in `/api/cc/auth/google` for each deployment where the owner signs in.
 - Set the server-managed `app_metadata.cc_storage_owner` flag on the existing owner. The app checks the verified Auth email against `CC_OWNER_EMAIL` and uses the owner's JWT to list assets and create signed upload, view, and download URLs for the private `command-center-assets` bucket. The browser uploads using the signed token. Sign in again after the owner metadata changes.
-- Give the dedicated job account server-managed `app_metadata.cc_storage_worker = true` and read-only access to the same bucket. Sign the account in once through Supabase Auth with Turnstile and seed its refresh token privately in the singleton `command_center.storage_worker_session` row with `id = true`. The app refreshes and rotates the session under a row lock when a job needs media. Scheduled X and Bluesky publishing download files, scheduled Threads publishing signs media URLs, and Telegram reminders sign download links.
+- Give the dedicated job account server-managed `app_metadata.cc_storage_worker = true` and read-only access to the same bucket. Sign the account in once through Supabase Auth and seed its refresh token privately in the singleton `command_center.storage_worker_session` row with `id = true`. The app refreshes and rotates the session under a row lock when a job needs media. Scheduled X and Bluesky publishing download files, scheduled Threads publishing signs media URLs, and Telegram reminders sign download links.
 - The app uses `APP_DATABASE_URL` directly for the following operations and executes `command_center.reschedule_post`.
 
 | Table in `command_center` | Client operations |

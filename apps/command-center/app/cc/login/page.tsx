@@ -6,11 +6,14 @@ import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+type LoginPageProps = { searchParams: Promise<{ error?: string | string[] }> };
+
+export default async function LoginPage(props: LoginPageProps) {
   if ((await getCcOwner()) !== undefined) redirect("/");
+  const { error } = await props.searchParams;
   return (
     <main className="flex min-h-full items-center justify-center p-3">
-      <LoginForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+      <LoginForm failed={error === "google"} />
     </main>
   );
 }
