@@ -1,21 +1,39 @@
 import "server-only";
 
 import { createAppDatabase } from "@portfolio/shared/create-app-database";
+import { after } from "next/server";
+import { cache } from "react";
 
-let database: ReturnType<typeof createAppDatabase> | undefined;
+let database:
+  | { sql: ReturnType<typeof createAppDatabase>; activeUses: number }
+  | undefined;
 
-export function getCcDatabase() {
-  if (database !== undefined) return database;
+export const getCcDatabase = cache(function getCcDatabase() {
+  const current = database ?? { sql: createCcDatabase(), activeUses: 0 };
+  after(() => {
+    current.activeUses -= 1;
+    if (current.activeUses > 0) return;
+    database = undefined;
+    return current.sql.end({ timeout: 1 });
+  });
+  current.activeUses += 1;
+  database = current;
+  return current.sql;
+});
 
-  const url = process.env.APP_DATABASE_URL;
-  if (!url) throw new Error("APP_DATABASE_URL is required.");
+function createCcDatabase() {
+  const connectionString = process.env.APP_DATABASE_URL;
+  if (!connectionString) throw new Error("APP_DATABASE_URL is required.");
 
-  const sql = createAppDatabase(url);
+  const url = new URL(connectionString);
+  if (url.hostname.endsWith(".pooler.supabase.com") && url.port === "6543") {
+    url.port = "5432";
+  }
+  const sql = createAppDatabase(url.href);
   sql.options.fetch_types = true;
   sql.options.parsers[1082] = (value: string) => value;
   sql.options.parsers[1184] = (value: string) =>
     value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
   sql.options.parsers[20] = (value: string) => Number(value);
-  database = sql;
   return sql;
 }
