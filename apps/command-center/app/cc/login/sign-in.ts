@@ -24,6 +24,9 @@ export async function signIn(
     };
   }
   const supabase = await createCcAuthClient();
+  if (!supabase) {
+    return { kind: "error", message: "Sign-in is unavailable." };
+  }
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,

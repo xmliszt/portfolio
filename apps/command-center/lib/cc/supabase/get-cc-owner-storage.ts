@@ -7,6 +7,7 @@ import { createCcAuthClient } from "./create-cc-auth-client";
 
 export async function getCcOwnerStorage() {
   const supabase = await createCcAuthClient();
+  if (!supabase) throw new Error("Command Center storage is unavailable.");
   const { data, error } = await supabase.auth.getUser();
   if (error || !isCcOwnerEmail(data.user?.email)) {
     throw new Error("Command Center owner access is required.");

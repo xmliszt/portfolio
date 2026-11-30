@@ -1,5 +1,6 @@
-import { ROOMKIT_APP } from "@/lib/apps/sibling-apps";
 import { LAUNDROMAT_ORIGIN, PAWS_ORIGIN } from "@portfolio/shared/origins";
+
+import { ROOMKIT_APP } from "@/lib/apps/sibling-apps";
 
 export type AppIcon = {
   light: string;

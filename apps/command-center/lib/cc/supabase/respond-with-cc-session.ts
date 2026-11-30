@@ -7,24 +7,25 @@ import { getCcRequestOrigin } from "@/lib/cc/get-cc-request-origin";
 type SessionCookie = { name: string; value: string; options: CookieOptions };
 
 export async function respondWithCcSession(request: NextRequest) {
+  const url = process.env.SUPABASE_DB_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const refreshed: SessionCookie[] = [];
-  const supabase = createServerClient(
-    process.env.SUPABASE_DB_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (cookiesToSet: SessionCookie[]) => {
-          cookiesToSet.forEach((cookie) => {
-            request.cookies.set(cookie.name, cookie.value);
-            refreshed.push(cookie);
-          });
-        },
-      },
-    }
-  );
-  const { data } = await supabase.auth.getUser();
-  const isOwner = isCcOwnerEmail(data.user?.email);
+  const supabase =
+    url && anonKey
+      ? createServerClient(url, anonKey, {
+          cookies: {
+            getAll: () => request.cookies.getAll(),
+            setAll: (cookiesToSet: SessionCookie[]) => {
+              cookiesToSet.forEach((cookie) => {
+                request.cookies.set(cookie.name, cookie.value);
+                refreshed.push(cookie);
+              });
+            },
+          },
+        })
+      : undefined;
+  const auth = await supabase?.auth.getUser();
+  const isOwner = isCcOwnerEmail(auth?.data.user?.email);
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login" || pathname === "/cc/login";
 
