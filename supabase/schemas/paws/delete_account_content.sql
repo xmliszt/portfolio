@@ -1,8 +1,12 @@
-create function paws.delete_account_content(user_id uuid)
+create or replace function paws.delete_account_content(user_id uuid)
 returns void
-language sql security invoker
+language sql volatile strict security definer
 set search_path = ''
 as $$
+  select paws.lock_account($1);
+  insert into paws.revoked_sessions(fingerprint)
+    select sha256(uuid_send(s.id)) from auth.sessions s where s.user_id = $1
+    on conflict (fingerprint) do nothing;
   select paws.delete_chat_broadcasts($1);
   delete from paws.chat_messages m where m.user_id = $1;
   delete from paws.room_joins j where j.user_id = $1;

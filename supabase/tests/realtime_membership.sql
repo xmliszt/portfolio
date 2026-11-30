@@ -5,6 +5,7 @@ set local plpgsql.check_asserts = on;
 insert into auth.users(id) values (gen_random_uuid()) returning id as member \gset
 insert into paws.room_members(room_id,user_id,role) values ('test-room',:'member','watcher');
 select set_config('request.jwt.claim.sub',:'member',true);
+select set_config('request.jwt.claims',jsonb_build_object('sub',:'member','session_id',gen_random_uuid())::text,true);
 set local role authenticated;
 do $$
 begin

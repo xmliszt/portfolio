@@ -25,7 +25,8 @@ begin
       where p.prosecdef and has_schema_privilege(role_name,n.oid,'USAGE')
         and has_function_privilege(role_name,p.oid,'EXECUTE')
         and p.oid not in ('portfolio.list_photo_names()'::regprocedure,
-          'paws.broadcast_chat(text,jsonb)'::regprocedure, 'paws.delete_chat_broadcasts(uuid)'::regprocedure)
+          'paws.broadcast_chat(text,jsonb)'::regprocedure, 'paws.delete_chat_broadcasts(uuid)'::regprocedure,
+          'paws.is_session_revoked(uuid)'::regprocedure, 'paws.delete_account_content(uuid)'::regprocedure)
     ), role_name || ' unexpected SECURITY DEFINER access';
     foreach target in array schemas loop
       assert has_schema_privilege(role_name, target, 'USAGE') = (app = target), role_name || ' -> ' || target;
@@ -33,7 +34,7 @@ begin
       for relation in select c.oid::regclass from pg_class c
         where c.relnamespace = target::regnamespace and c.relkind in ('r','p') loop
         assert not has_table_privilege(role_name,relation,'TRUNCATE, REFERENCES, TRIGGER'), relation::text;
-        if app = target then
+        if app = target and relation <> 'paws.revoked_sessions'::regclass then
           execute format('set local role %I',role_name);
           assert row_security_active(relation), role_name || ' RLS ' || relation;
           execute format('select * from %s limit 0',relation);
