@@ -16,14 +16,17 @@ export async function DELETE(request: Request) {
   if (user === undefined || user.isAnonymous)
     return respond({ kind: "signInRequired" }, 401);
   try {
-    await withPawsSession({
+    const deleted = await withPawsSession({
       user,
       work: async (transaction) => {
         await transaction`select paws.delete_account_content(${user.userId}::uuid)`;
+        return true;
       },
     });
+    return deleted
+      ? respond({ kind: "deleted" }, 200)
+      : respond({ kind: "signInRequired" }, 401);
   } catch {
     return respond({ kind: "failed" }, 500);
   }
-  return respond({ kind: "deleted" }, 200);
 }

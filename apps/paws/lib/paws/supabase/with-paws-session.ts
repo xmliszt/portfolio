@@ -16,7 +16,10 @@ export async function withPawsSession<T>(options: {
   return sql.begin("isolation level read committed", async (transaction) => {
     await transaction`select paws.lock_account(${options.user.userId}::uuid)`;
     const rows = await transaction<{ revoked: boolean }[]>`
-      select paws.is_session_revoked(${options.user.sessionId}::uuid) as revoked
+      select paws.is_session_revoked(
+        ${options.user.userId}::uuid,
+        ${options.user.sessionId}::uuid
+      ) as revoked
     `;
     if (rows.at(0)?.revoked !== false) return undefined;
     return options.work(transaction);

@@ -98,9 +98,14 @@ const nextConfig = {
     ];
   },
   async rewrites() {
+    if (process.env.VERCEL_ENV !== "production") return [];
+
     return [
       {
         source: "/api/tips/webhook",
+        has: [
+          { type: "header", key: "host", value: "(?:www\\.)?liyuxuan\\.dev" },
+        ],
         destination: "https://laundro.cafe/api/tips/webhook",
       },
     ];

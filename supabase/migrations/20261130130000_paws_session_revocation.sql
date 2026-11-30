@@ -16,18 +16,23 @@ $$;
 revoke all on function paws.lock_account(uuid) from public, anon, authenticated, service_role;
 grant execute on function paws.lock_account(uuid) to paws_app;
 
-create function paws.is_session_revoked(session_id uuid)
+create function paws.is_session_revoked(user_id uuid, session_id uuid)
 returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select $1 is null or exists (
-    select from paws.revoked_sessions where fingerprint = sha256(uuid_send($1))
+  select not exists (
+    select from auth.sessions s
+    where s.user_id = $1 and s.id = $2
+      and (s.not_after is null or s.not_after > statement_timestamp())
+      and not exists (
+        select from paws.revoked_sessions where fingerprint = sha256(uuid_send(s.id))
+      )
   );
 $$;
 
-revoke all on function paws.is_session_revoked(uuid) from public, anon, authenticated, service_role;
-grant execute on function paws.is_session_revoked(uuid) to paws_app;
+revoke all on function paws.is_session_revoked(uuid, uuid) from public, anon, authenticated, service_role;
+grant execute on function paws.is_session_revoked(uuid, uuid) to paws_app;
 
 create or replace function paws.delete_account_content(user_id uuid)
 returns void
@@ -60,7 +65,7 @@ as $$
   where p_topic like 'paws:room:%'
     and m.room_id = substr(p_topic, char_length('paws:room:') + 1)
     and m.user_id = (select auth.uid())
-    and not (select paws.is_session_revoked((auth.jwt() ->> 'session_id')::uuid))
+    and not (select paws.is_session_revoked(auth.uid(), (auth.jwt() ->> 'session_id')::uuid))
     and m.last_seen_at > now() - interval '90 seconds';
 $$;
 
@@ -79,7 +84,7 @@ begin
   perform realtime.send(message || jsonb_build_object('broadcastId', broadcast_id), 'chat', chat_topic, true);
   if not exists (
     select from realtime.messages m
-    where m.inserted_at = transaction_timestamp()::timestamp and m.topic = chat_topic
+    where m.topic = chat_topic
       and m.private is true and m.extension = 'broadcast' and m.event = 'chat'
       and m.payload ->> 'broadcastId' = broadcast_id::text
   ) then

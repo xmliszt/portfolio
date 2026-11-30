@@ -13,7 +13,7 @@ begin
   perform realtime.send(message || jsonb_build_object('broadcastId', broadcast_id), 'chat', chat_topic, true);
   if not exists (
     select from realtime.messages m
-    where m.inserted_at = transaction_timestamp()::timestamp and m.topic = chat_topic
+    where m.topic = chat_topic
       and m.private is true and m.extension = 'broadcast' and m.event = 'chat'
       and m.payload ->> 'broadcastId' = broadcast_id::text
   ) then

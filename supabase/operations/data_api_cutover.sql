@@ -28,8 +28,12 @@ begin
     ) or exists (
       select from pg_default_acl d
       cross join lateral aclexplode(d.defaclacl) a
-      where (d.defaclnamespace = 0 or d.defaclnamespace in
-        ('portfolio'::regnamespace,'laundro_cafe'::regnamespace,'paws'::regnamespace,'command_center'::regnamespace))
+      where exists (
+        select from pg_namespace n
+        where n.nspname in ('portfolio','laundro_cafe','paws','command_center')
+          and (d.defaclnamespace = n.oid or
+            (d.defaclnamespace = 0 and has_schema_privilege(d.defaclrole,n.oid,'CREATE')))
+      )
         and d.defaclobjtype in ('r','S','f')
         and a.grantee = api_role::regrole
     ) or exists (

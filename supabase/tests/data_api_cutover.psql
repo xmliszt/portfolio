@@ -1,0 +1,20 @@
+\set ON_ERROR_STOP on
+create role reporting_cutover_fixture;
+alter default privileges for role reporting_cutover_fixture grant select on tables to authenticated;
+set role postgres;
+\ir ../operations/data_api_cutover.sql
+reset role;
+
+do $$
+begin
+  if not exists (
+    select from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+    where d.defaclrole = 'reporting_cutover_fixture'::regrole and d.defaclnamespace = 0
+      and a.grantee = 'authenticated'::regrole and a.privilege_type = 'SELECT'
+  ) then
+    raise exception 'Cutover removed the reporting default grant';
+  end if;
+end;
+$$;
+alter default privileges for role reporting_cutover_fixture revoke select on tables from authenticated;
+drop role reporting_cutover_fixture;

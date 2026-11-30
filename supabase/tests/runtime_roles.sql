@@ -26,7 +26,7 @@ begin
         and has_function_privilege(role_name,p.oid,'EXECUTE')
         and p.oid not in ('portfolio.list_photo_names()'::regprocedure,
           'paws.broadcast_chat(text,jsonb)'::regprocedure, 'paws.delete_chat_broadcasts(uuid)'::regprocedure,
-          'paws.is_session_revoked(uuid)'::regprocedure, 'paws.delete_account_content(uuid)'::regprocedure)
+          'paws.is_session_revoked(uuid, uuid)'::regprocedure, 'paws.delete_account_content(uuid)'::regprocedure)
     ), role_name || ' unexpected SECURITY DEFINER access';
     foreach target in array schemas loop
       assert has_schema_privilege(role_name, target, 'USAGE') = (app = target), role_name || ' -> ' || target;

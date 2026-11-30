@@ -1,6 +1,7 @@
 \set ON_ERROR_STOP on
 begin;
 set local plpgsql.check_asserts = on;
+set local time zone 'UTC';
 
 do $$
 begin
@@ -22,12 +23,19 @@ insert into laundro_cafe.visits(visitor_id,visited_on,locale) select id,current_
 insert into realtime.messages(topic,extension,event,private,payload)
 select 'laundromat:room','broadcast','chat',true,jsonb_build_object('userId',id) from deletion_fixture;
 
+alter table realtime.messages alter column inserted_at set default now(), alter column updated_at set default now();
 set local role paws_app;
 insert into paws.cats(user_id,look,voice) select id,'{}','{}' from deletion_fixture;
 insert into paws.chat_messages(user_id,room_id) select id,'test-room' from deletion_fixture;
 insert into paws.room_joins(user_id) select id from deletion_fixture;
 insert into paws.room_members(user_id,room_id,role) select id,'test-room','player' from deletion_fixture;
-select paws.broadcast_chat('test-room',jsonb_build_object('userId',id,'text','fixture','id',id)) from deletion_fixture;
+select paws.broadcast_chat('test-room',jsonb_build_object('userId',id,'text','fixture','id',id)) from deletion_fixture where target;
+reset role;
+alter table realtime.messages
+  alter column inserted_at set default timezone('utc', clock_timestamp()),
+  alter column updated_at set default timezone('utc', clock_timestamp());
+set local role paws_app;
+select paws.broadcast_chat('test-room',jsonb_build_object('userId',id,'text','fixture','id',id)) from deletion_fixture where not target;
 reset role;
 
 create function pg_temp.reject_chat_fixture() returns trigger language plpgsql as $$
@@ -59,13 +67,16 @@ begin
     where m.topic='paws:chat:test-room' and m.event='chat' and m.private and m.extension='broadcast'
       and m.payload->>'id'=f.id::text and m.payload ? 'broadcastId') = 2,
     'Expected two private Paws chat broadcasts';
+  assert (select bool_and((m.inserted_at = transaction_timestamp()::timestamp) = f.target)
+    from realtime.messages m join deletion_fixture f on m.payload->>'userId'=f.id::text
+    where m.topic='paws:chat:test-room'), 'Exercise transaction and wall-clock timestamp defaults';
   assert (select array_agg(relname::text order by relname) from pg_class
     where relnamespace='paws'::regnamespace and relkind in ('r','p')) =
     array['cats','chat_messages','revoked_sessions','room_joins','room_members'], 'Audit the new Paws table before account deletion';
   assert not exists (select from pg_roles r where rolname in
     ('anon','authenticated','service_role','portfolio_app','command_center_app','laundro_cafe_app')
     and (has_function_privilege(r.oid,'paws.delete_account_content(uuid)','EXECUTE')
-      or has_function_privilege(r.oid,'paws.is_session_revoked(uuid)','EXECUTE')
+      or has_function_privilege(r.oid,'paws.is_session_revoked(uuid, uuid)','EXECUTE')
       or has_function_privilege(r.oid,'paws.lock_account(uuid)','EXECUTE'))), 'Account and session function ACLs';
 end;
 $$;
@@ -75,7 +86,7 @@ select paws.delete_account_content(id) from deletion_fixture where target;
 select paws.delete_account_content(id) from deletion_fixture where target;
 do $$
 begin
-  assert (select bool_and(paws.is_session_revoked(s.id) = f.target)
+  assert (select bool_and(paws.is_session_revoked(s.user_id, s.id) = f.target)
     from session_fixture s join deletion_fixture f on s.user_id=f.id), 'Revoke only the deleted account sessions';
 end;
 $$;
@@ -113,7 +124,7 @@ insert into auth.sessions(id,user_id) select gen_random_uuid(),id from deletion_
   returning id as new_session,user_id as member \gset
 set local role paws_app;
 insert into paws.room_members(room_id,user_id,role)
-select 'test-room',:'member','player' where not paws.is_session_revoked(:'new_session');
+select 'test-room',:'member','player' where not paws.is_session_revoked(:'member', :'new_session');
 reset role;
 select set_config('request.jwt.claims',jsonb_build_object('sub',:'member','session_id',id)::text,true)
   from session_fixture where user_id=:'member' limit 1;
