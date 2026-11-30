@@ -45,12 +45,14 @@ test("allows OAuth redirects only on Command Center and its deployment hosts", (
   };
   changeEnv("NODE_ENV", "production");
   changeEnv("VERCEL_URL", "command-center-build.vercel.app");
+  changeEnv("VERCEL_BRANCH_URL", "command-center-branch.vercel.app");
   changeEnv("VERCEL_PROJECT_PRODUCTION_URL", "command-center.vercel.app");
 
   const nextUrl = new URL("https://localhost:3000/api/cc/auth/google");
   for (const host of [
     "cc.liyuxuan.dev",
     "command-center-build.vercel.app",
+    "command-center-branch.vercel.app",
     "command-center.vercel.app",
   ]) {
     assert.equal(

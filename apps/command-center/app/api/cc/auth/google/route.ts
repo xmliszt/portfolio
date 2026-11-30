@@ -35,7 +35,14 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   if (!code) return redirectTo(failure);
 
-  const supabase = await createCcAuthClient();
+  const success = redirectTo(new URL("/", origin));
+  const supabase = await createCcAuthClient({
+    setSessionCookies(cookiesToSet) {
+      for (const cookie of cookiesToSet) {
+        success.cookies.set(cookie.name, cookie.value, cookie.options);
+      }
+    },
+  });
   if (!supabase) return redirectTo(failure);
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   const owner = data.user;
@@ -45,8 +52,7 @@ export async function GET(request: NextRequest) {
     isCcOwnerEmail(owner.email) &&
     owner.app_metadata.cc_storage_owner === true
   ) {
-    return redirectTo(new URL("/", origin));
+    return success;
   }
-  if (data.session) await supabase.auth.signOut({ scope: "local" });
   return redirectTo(failure);
 }
