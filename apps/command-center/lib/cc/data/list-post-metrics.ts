@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 
 /** Return every metric row for the given posts, oldest first. */
 export async function listPostMetrics(options: { postIds: string[] }) {

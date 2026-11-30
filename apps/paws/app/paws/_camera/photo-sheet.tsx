@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getNoteFontScale } from "@portfolio/instant-camera/get-note-font-scale";
+import { getPolaroidMetrics } from "@portfolio/instant-camera/get-polaroid-metrics";
+import { INSTANT_CAMERA } from "@portfolio/instant-camera/instant-camera-config";
+import { SHARE_TARGET_ICON_PATHS } from "@portfolio/instant-camera/share-target-icon-paths";
+import { SHARE_TARGETS } from "@portfolio/instant-camera/share-targets";
+import { splitGraphemes } from "@portfolio/instant-camera/split-graphemes";
+import { usePolaroidShare } from "@portfolio/instant-camera/use-polaroid-share";
+import { useViewportSize } from "@portfolio/instant-camera/use-viewport-size";
+import type { ViewfinderOrientation } from "@portfolio/instant-camera/viewfinder-frame";
+import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { usePawsCopy } from "@/app/paws/_i18n/use-paws-copy";
 import { FOCUS_RING_CLASS } from "@/app/paws/_ui/focus-ring-class";
-import { SHARE_TARGET_ICON_PATHS } from "@/components/instant-camera/share-target-icon-paths";
-import { usePolaroidShare } from "@/components/instant-camera/use-polaroid-share";
-import { useViewportSize } from "@/components/instant-camera/use-viewport-size";
-import { getNoteFontScale } from "@/lib/laundromat/instant-camera/get-note-font-scale";
-import { getPolaroidMetrics } from "@/lib/laundromat/instant-camera/get-polaroid-metrics";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
-import { SHARE_TARGETS } from "@/lib/laundromat/instant-camera/share-targets";
-import { splitGraphemes } from "@/lib/laundromat/instant-camera/split-graphemes";
-import type { ViewfinderOrientation } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 import { fillCopy } from "@/lib/paws/maker/fill-copy";
-import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 import { RISO } from "@/lib/paws/riso-inks";
 import { cn } from "@/lib/utils";
 

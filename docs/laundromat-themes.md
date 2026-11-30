@@ -16,7 +16,7 @@ Preferences synchronize across tabs. Unrecognized saved IDs use Seasonal. Storag
 
 ## Annual schedules
 
-Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS and service-role access only. The application uses its existing Supabase server credentials. There is no public write endpoint.
+Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS. The app reads schedules as `laundro_cafe_app` through `APP_DATABASE_URL`. Administrators manage schedules through SQL.
 
 The following migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
 

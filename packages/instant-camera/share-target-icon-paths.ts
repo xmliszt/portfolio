@@ -1,4 +1,4 @@
-import type { ShareTargetId } from "@/lib/laundromat/instant-camera/share-targets";
+import type { ShareTargetId } from "./share-targets";
 
 /** 24 × 24 SVG path data of each platform's mark, from Simple Icons (CC0). */
 export const SHARE_TARGET_ICON_PATHS = {

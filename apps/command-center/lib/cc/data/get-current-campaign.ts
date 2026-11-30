@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 
 /** Return the campaign with the latest `starts_at` among those whose `ended_at` is null, else the one with the latest `ended_at`, or `undefined` when there is none. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { ViewportSize } from "@/lib/laundromat/instant-camera/viewfinder-frame";
+import type { ViewportSize } from "./viewfinder-frame";
 
 /** Return the window's inner size, kept current on resize, or `undefined` before the first effect runs. */
 export function useViewportSize() {

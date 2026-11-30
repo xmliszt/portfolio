@@ -1,8 +1,8 @@
 import "server-only";
 
-import { pickReplyTarget } from "@/lib/cc/pick-reply-target";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
+import { pickReplyTarget } from "@/lib/cc/pick-reply-target";
 import { toOriginalPost } from "@/lib/cc/to-original-post";
 
 import type { PostRow } from "./cc-rows";

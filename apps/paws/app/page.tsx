@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 
+import { PawsCopyProvider } from "@/app/paws/_i18n/paws-copy-provider";
+import { PawsRoom } from "@/app/paws/_room/paws-room";
+import { PawsSessionProvider } from "@/app/paws/_session/paws-session-provider";
 import { resolveLaundromatLocale } from "@/lib/laundromat/i18n/resolve-laundromat-locale";
 import { getVisitorLocation } from "@/lib/laundromat/weather/get-visitor-location";
 import { getPawsShareMetadata } from "@/lib/paws/get-paws-share-metadata";
@@ -9,10 +12,6 @@ import { PAWS_SEO } from "@/lib/paws/paws-seo";
 import { CAT_CARD } from "@/lib/paws/share/cat-card";
 import { decodeCatLook } from "@/lib/paws/share/decode-cat-look";
 import { getCatCardPath } from "@/lib/paws/share/get-cat-card-path";
-
-import { PawsCopyProvider } from "@/app/paws/_i18n/paws-copy-provider";
-import { PawsRoom } from "@/app/paws/_room/paws-room";
-import { PawsSessionProvider } from "@/app/paws/_session/paws-session-provider";
 
 type PawsPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

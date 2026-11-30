@@ -1,6 +1,7 @@
 @import "tailwindcss/index.css" source(none);
 @source ".";
 @source "../components";
+@source "../../../packages/instant-camera/viewfinder.tsx";
 @source "../lib";
 @plugin "tailwindcss-animate";
 

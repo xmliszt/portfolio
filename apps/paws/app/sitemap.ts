@@ -1,7 +1,7 @@
+import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 import type { MetadataRoute } from "next";
 
 import { PAWS_LEGAL_PAGES } from "@/lib/paws/legal/paws-legal-pages";
-import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

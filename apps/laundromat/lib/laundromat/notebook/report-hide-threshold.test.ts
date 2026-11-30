@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readSupabaseSql } from "@/lib/laundromat/testing/read-supabase-sql";
+
 import { REPORT_HIDE_THRESHOLD } from "./report-hide-threshold";
 
 const SQL_FILES = [

@@ -3,8 +3,8 @@ import "server-only";
 import { signAssetUrls } from "@/lib/cc/data/sign-asset-urls";
 import type { PublishMedia } from "@/lib/cc/publish-media";
 import type { PublishResult } from "@/lib/cc/publish-result";
-import { wait } from "@/lib/cc/wait";
 import type { GetCcAssetStorage } from "@/lib/cc/supabase/cc-asset-storage";
+import { wait } from "@/lib/cc/wait";
 
 import { callThreadsApi } from "./call-threads-api";
 import { THREADS_GRAPH_ORIGIN } from "./threads-api";

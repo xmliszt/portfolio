@@ -1,7 +1,7 @@
 import { getPawsDatabase } from "@/lib/paws/get-paws-database";
 import { ROOM_LIMITS } from "@/lib/paws/room-limits";
-import { readRoomMembers } from "@/lib/paws/rooms/read-room-members";
 import { parseRoomRequest } from "@/lib/paws/rooms/parse-room-request";
+import { readRoomMembers } from "@/lib/paws/rooms/read-room-members";
 import type { HeartbeatResponse } from "@/lib/paws/rooms/room-api-types";
 import { ROOM_TIMING } from "@/lib/paws/rooms/room-timing";
 import { shouldWatcherMove } from "@/lib/paws/rooms/should-watcher-move";

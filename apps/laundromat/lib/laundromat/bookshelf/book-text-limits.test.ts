@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readSupabaseSql } from "@/lib/laundromat/testing/read-supabase-sql";
 import { REPORT_HIDE_THRESHOLD } from "@/lib/laundromat/notebook/report-hide-threshold";
+import { readSupabaseSql } from "@/lib/laundromat/testing/read-supabase-sql";
 
 import { BOOK_TEXT_LIMITS } from "./book-text-limits";
 

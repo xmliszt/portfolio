@@ -1,9 +1,9 @@
 import { Gowun_Batang, IBM_Plex_Mono } from "next/font/google";
 
 import { getCursorCss } from "@/lib/laundromat/get-cursor-css";
+import { getDaylitTokenCss } from "@/lib/laundromat/get-daylit-token-css";
 import { LAUNDROMAT_ORIGIN } from "@/lib/laundromat/hosts";
 import { sceneConfig } from "@/lib/laundromat/scene-config";
-import { getDaylitTokenCss } from "@/lib/laundromat/get-daylit-token-css";
 import { toCssVariables } from "@/lib/laundromat/to-css-variables";
 import { cn } from "@/lib/utils";
 

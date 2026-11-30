@@ -1,8 +1,8 @@
+import { getConvexHull } from "@portfolio/shared/get-convex-hull";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { clipConvexPolygon } from "./clip-convex-polygon";
-import { getConvexHull } from "@portfolio/shared/get-convex-hull";
 
 const square = [
   { x: 0, y: 0 },

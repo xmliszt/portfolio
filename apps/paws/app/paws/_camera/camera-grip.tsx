@@ -1,8 +1,9 @@
 "use client";
 
+import type { ViewfinderOrientation } from "@portfolio/instant-camera/viewfinder-frame";
+
 import { usePawsCopy } from "@/app/paws/_i18n/use-paws-copy";
 import { FOCUS_RING_CLASS } from "@/app/paws/_ui/focus-ring-class";
-import type { ViewfinderOrientation } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 import { cn } from "@/lib/utils";
 
 const GRIP_BUTTON_CLASS = cn(

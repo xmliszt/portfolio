@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ViewfinderFrame } from "@portfolio/instant-camera/viewfinder-frame";
 import { clamp, isEqual } from "lodash";
 import { AnimatePresence } from "motion/react";
 
@@ -17,7 +18,6 @@ import {
 } from "@/app/paws/_ui/paws-onboarding";
 import { ReturnFocusContext } from "@/app/paws/_ui/return-focus-context";
 import { RisoButton } from "@/app/paws/_ui/riso-button";
-import type { ViewfinderFrame } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 import type { SavedCat } from "@/lib/paws/cat-api-types";
 import { COAT_INKS } from "@/lib/paws/cat-look";
 import { getRevealSteps } from "@/lib/paws/chat/get-reveal-steps";

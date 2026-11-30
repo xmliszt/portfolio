@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pickPolaroidTiltDeg } from "@portfolio/instant-camera/pick-polaroid-tilt-deg";
+import { useViewfinderFrame } from "@portfolio/instant-camera/use-viewfinder-frame";
+import { Viewfinder } from "@portfolio/instant-camera/viewfinder";
+import type { ViewfinderFrame } from "@portfolio/instant-camera/viewfinder-frame";
 import {
   AnimatePresence,
   motion,
@@ -10,10 +14,6 @@ import {
 
 import { usePawsCopy } from "@/app/paws/_i18n/use-paws-copy";
 import { useUiSound } from "@/app/paws/_room/use-ui-sound";
-import { useViewfinderFrame } from "@/components/instant-camera/use-viewfinder-frame";
-import { Viewfinder } from "@/components/instant-camera/viewfinder";
-import { pickPolaroidTiltDeg } from "@/lib/laundromat/instant-camera/pick-polaroid-tilt-deg";
-import type { ViewfinderFrame } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 import { cn } from "@/lib/utils";
 
 import { CameraGrip } from "./camera-grip";

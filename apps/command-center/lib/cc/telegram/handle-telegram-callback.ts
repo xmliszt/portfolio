@@ -1,8 +1,8 @@
 import "server-only";
 
+import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { revalidatePath } from "next/cache";
 
-import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { markPostSkipped } from "@/lib/cc/data/mark-post-skipped";
 
 import { callTelegramMethod } from "./call-telegram-method";

@@ -6,11 +6,12 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node --import ./lib/laundromat/testing/register-ts-resolution.mjs --test \"lib/laundromat/**/*.test.ts\"",
+    "test": "node --import ./lib/laundromat/testing/register-ts-resolution.mjs --test \"lib/laundromat/**/*.test.ts\" \"../../packages/instant-camera/*.test.ts\"",
     "sounds:generate": "node --env-file-if-exists=.env --import ./lib/laundromat/testing/register-ts-resolution.mjs scripts/generate-laundromat-sounds.mts"
   },
   "dependencies": {
     "@lisse/react": "^0.4.0",
+    "@portfolio/instant-camera": "0.1.0",
     "@portfolio/shared": "*",
     "@stripe/react-stripe-js": "7.0.0",
     "@stripe/stripe-js": "10.0.0",

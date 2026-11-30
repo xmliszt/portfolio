@@ -1,0 +1,27 @@
+{
+  "name": "@portfolio/instant-camera",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./detect-script": "./detect-script.ts",
+    "./get-note-font-scale": "./get-note-font-scale.ts",
+    "./get-polaroid-metrics": "./get-polaroid-metrics.ts",
+    "./instant-camera-config": "./instant-camera-config.ts",
+    "./pick-polaroid-tilt-deg": "./pick-polaroid-tilt-deg.ts",
+    "./share-target-icon-paths": "./share-target-icon-paths.ts",
+    "./share-targets": "./share-targets.ts",
+    "./split-graphemes": "./split-graphemes.ts",
+    "./use-polaroid-share": "./use-polaroid-share.ts",
+    "./use-viewfinder-frame": "./use-viewfinder-frame.ts",
+    "./use-viewport-size": "./use-viewport-size.ts",
+    "./viewfinder": "./viewfinder.tsx",
+    "./viewfinder-frame": "./viewfinder-frame.ts"
+  },
+  "dependencies": {
+    "lodash": "^4.18.1"
+  },
+  "peerDependencies": {
+    "motion": "^12.23.26",
+    "react": "^18.3.1"
+  }
+}

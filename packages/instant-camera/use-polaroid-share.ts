@@ -2,22 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { getShareIntentUrl } from "@/lib/laundromat/instant-camera/get-share-intent-url";
-import { MASTODON_SERVER_STORAGE_KEY } from "@/lib/laundromat/instant-camera/mastodon-server-storage-key";
-import { normalizeMastodonServer } from "@/lib/laundromat/instant-camera/normalize-mastodon-server";
-import type {
-  ShareStep,
-  ShareTargetId,
-} from "@/lib/laundromat/instant-camera/share-targets";
-import { SHARE_TARGETS } from "@/lib/laundromat/instant-camera/share-targets";
-import type { ViewfinderOrientation } from "@/lib/laundromat/instant-camera/viewfinder-frame";
-
 import { canShareImageFiles } from "./can-share-image-files";
 import { convertToJpeg } from "./convert-to-jpeg";
 import { copyImageToClipboard } from "./copy-image-to-clipboard";
+import { getShareIntentUrl } from "./get-share-intent-url";
+import { MASTODON_SERVER_STORAGE_KEY } from "./mastodon-server-storage-key";
+import { normalizeMastodonServer } from "./normalize-mastodon-server";
 import { renderPolaroidBlob } from "./render-polaroid-blob";
 import { saveBlobAsFile } from "./save-blob-as-file";
 import { SHARE_TARGET_ICON_PATHS } from "./share-target-icon-paths";
+import type {
+  ShareStep,
+  ShareTargetId,
+} from "./share-targets";
+import { SHARE_TARGETS } from "./share-targets";
+import type { ViewfinderOrientation } from "./viewfinder-frame";
 
 const PRERENDER_DELAY_MS = 400;
 const TOAST_MS = 2600;

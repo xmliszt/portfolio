@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { getCcOwner } from "@/lib/cc/auth/get-cc-owner";
-import { getCcRequestOrigin } from "@/lib/cc/get-cc-request-origin";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
+import { getCcRequestOrigin } from "@/lib/cc/get-cc-request-origin";
 import { exchangeThreadsCode } from "@/lib/cc/threads/exchange-threads-code";
 import { getThreadsApp } from "@/lib/cc/threads/get-threads-app";
 import {

@@ -1,4 +1,5 @@
 import { PAWS_ORIGIN } from "@portfolio/shared/origins";
+
 import { PAWS_SEO } from "@/lib/paws/paws-seo";
 
 /** Render the structured data that describes Paws as a free web app by Li Yuxuan. */

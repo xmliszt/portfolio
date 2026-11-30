@@ -2,13 +2,13 @@ import "server-only";
 
 import keyBy from "lodash/keyBy.js";
 
+import type { CcRow } from "@/lib/cc/data/cc-rows";
 import { saveMetricEntry } from "@/lib/cc/data/save-metric-entry";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
+import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { matchThreadsPosts } from "@/lib/cc/match-threads-posts";
 import { pickSyncCheckpoint } from "@/lib/cc/pick-sync-checkpoint";
 import type { MetricCheckpoint } from "@/lib/cc/stats-types";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
-import type { CcRow } from "@/lib/cc/data/cc-rows";
-import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { toThreadsMetricValues } from "@/lib/cc/to-threads-metric-values";
 
 import { fetchThreadsInsights } from "./fetch-threads-insights";

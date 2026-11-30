@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 
-import { clampViewfinder } from "@/lib/laundromat/instant-camera/clamp-viewfinder";
-import { getStartingViewfinder } from "@/lib/laundromat/instant-camera/get-starting-viewfinder";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
-import { scaleViewfinder } from "@/lib/laundromat/instant-camera/scale-viewfinder";
-import { sizeViewfinder } from "@/lib/laundromat/instant-camera/size-viewfinder";
-import { turnViewfinder } from "@/lib/laundromat/instant-camera/turn-viewfinder";
+import { clampViewfinder } from "./clamp-viewfinder";
+import { getStartingViewfinder } from "./get-starting-viewfinder";
+import { INSTANT_CAMERA } from "./instant-camera-config";
+import { scaleViewfinder } from "./scale-viewfinder";
+import { sizeViewfinder } from "./size-viewfinder";
+import { turnViewfinder } from "./turn-viewfinder";
+import { useViewportSize } from "./use-viewport-size";
 import type {
   ViewfinderFrame,
   ViewfinderOrientation,
-} from "@/lib/laundromat/instant-camera/viewfinder-frame";
-
-import { useViewportSize } from "./use-viewport-size";
+} from "./viewfinder-frame";
 
 const KEY_STEP_PX = 10;
 const KEY_STEP_LARGE_PX = 40;

@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { LaundromatSql } from "@/lib/laundromat/supabase/get-laundromat-database";
-
 import { getTokenUsage } from "@/lib/laundromat/tip/get-token-usage";
 
 /** Return the coin whose token hash is `tokenHash` with its token's `uses`, how many are left and when it was last spent if it was, or `undefined` when no tip has it; throws on a database error. */

@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 
 const REPLY_WINDOW_MS = 2 * 60 * 60_000;
 

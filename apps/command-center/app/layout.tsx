@@ -1,17 +1,17 @@
+import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { Analytics } from "@vercel/analytics/next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 
-import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { CC_THEME_COOKIE } from "@/lib/cc/theme/cc-theme";
 import { parseThemePreference } from "@/lib/cc/theme/parse-theme-preference";
 import { resolveTheme } from "@/lib/cc/theme/resolve-theme";
 import { cn } from "@/lib/utils";
 
-import { RegisterServiceWorker } from "./register-service-worker";
 import { CcThemeRoot } from "./cc/_ui/cc-theme-root";
+import { RegisterServiceWorker } from "./register-service-worker";
 
 import "./globals.css";
 

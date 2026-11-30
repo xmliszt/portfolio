@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { INSTANT_CAMERA } from "@portfolio/instant-camera/instant-camera-config";
+import { pickPolaroidTiltDeg } from "@portfolio/instant-camera/pick-polaroid-tilt-deg";
+import { useViewfinderFrame } from "@portfolio/instant-camera/use-viewfinder-frame";
+import { Viewfinder } from "@portfolio/instant-camera/viewfinder";
 import {
   AnimatePresence,
   motion,
@@ -11,10 +15,6 @@ import {
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
 import { useRenderQuality } from "@/app/laundromat/settings/use-render-quality";
 import { useSoundBoard } from "@/app/laundromat/sound/use-sound-board";
-import { useViewfinderFrame } from "@/components/instant-camera/use-viewfinder-frame";
-import { Viewfinder } from "@/components/instant-camera/viewfinder";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
-import { pickPolaroidTiltDeg } from "@/lib/laundromat/instant-camera/pick-polaroid-tilt-deg";
 import { cn } from "@/lib/utils";
 
 import { CameraGrip } from "./camera-grip";

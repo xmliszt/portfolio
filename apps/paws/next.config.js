@@ -1,6 +1,6 @@
 module.exports = {
   reactStrictMode: true,
-  transpilePackages: ["@portfolio/shared"],
+  transpilePackages: ["@portfolio/instant-camera", "@portfolio/shared"],
   serverExternalPackages: ["@napi-rs/canvas"],
   async redirects() {
     return [

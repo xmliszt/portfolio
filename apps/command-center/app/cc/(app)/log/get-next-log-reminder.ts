@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 
 /** Return the earliest open "log" reminder among `postIds` whose `fire_at` is after `now`, or `undefined` when there is none. */

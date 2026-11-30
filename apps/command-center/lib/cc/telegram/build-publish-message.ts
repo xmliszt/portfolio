@@ -1,5 +1,6 @@
-import type { AutoPublishPlatformId } from "@/lib/cc/auto-publish-platforms";
 import { CC_ORIGIN } from "@portfolio/shared/origins";
+
+import type { AutoPublishPlatformId } from "@/lib/cc/auto-publish-platforms";
 import { PLATFORMS } from "@/lib/cc/platforms";
 
 import type { TelegramButton } from "./telegram-button";

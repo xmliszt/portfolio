@@ -4,8 +4,8 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 
 import { CC_FOCUS_COOKIE } from "@/lib/cc/campaign-focus-cookie";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 
 import { getCurrentCampaign } from "./get-current-campaign";

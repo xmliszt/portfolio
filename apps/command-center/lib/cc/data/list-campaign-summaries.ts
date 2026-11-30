@@ -2,10 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 
-import { summariseCampaigns } from "@/lib/cc/summarise-campaigns";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
-import type { PostRow } from "./cc-rows";
+import { summariseCampaigns } from "@/lib/cc/summarise-campaigns";
 
+import type { PostRow } from "./cc-rows";
 import { listCampaigns } from "./list-campaigns";
 
 /** Return a summary of every campaign as of the time of the call, active campaigns first. */

@@ -16,7 +16,7 @@ const withPWA = require("next-pwa")({
 
 module.exports = withPWA({
   reactStrictMode: true,
-  transpilePackages: ["@portfolio/shared"],
+  transpilePackages: ["@portfolio/instant-camera", "@portfolio/shared"],
   env: {
     LAUNDROMAT_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || "development",
   },

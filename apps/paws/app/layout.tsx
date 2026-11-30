@@ -1,3 +1,4 @@
+import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 import { Analytics } from "@vercel/analytics/next";
 import { GeistSerifRegular } from "geist/font/serif/regular";
 import { Metadata, Viewport } from "next";
@@ -5,7 +6,6 @@ import { IBM_Plex_Mono } from "next/font/google";
 
 import { PawsJsonLd } from "@/app/paws/paws-json-ld";
 import { getPawsShareMetadata } from "@/lib/paws/get-paws-share-metadata";
-import { PAWS_ORIGIN } from "@portfolio/shared/origins";
 import { PAWS_SEO } from "@/lib/paws/paws-seo";
 import { RISO, RISO_CSS_VARIABLES } from "@/lib/paws/riso-inks";
 import { cn } from "@/lib/utils";

@@ -2,7 +2,6 @@
 
 import { requireCcOwner } from "@/lib/cc/auth/require-cc-owner";
 import { signAssetUrls } from "@/lib/cc/data/sign-asset-urls";
-
 import { getCcOwnerStorage } from "@/lib/cc/supabase/get-cc-owner-storage";
 
 const EXPIRES_IN_S = 60 * 60;

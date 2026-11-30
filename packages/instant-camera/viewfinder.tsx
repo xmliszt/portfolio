@@ -3,17 +3,16 @@
 import { useRef } from "react";
 import { motion } from "motion/react";
 
-import { clampViewfinder } from "@/lib/laundromat/instant-camera/clamp-viewfinder";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
-import { resizeViewfinder } from "@/lib/laundromat/instant-camera/resize-viewfinder";
-import { scaleViewfinder } from "@/lib/laundromat/instant-camera/scale-viewfinder";
+import { clampViewfinder } from "./clamp-viewfinder";
+import { INSTANT_CAMERA } from "./instant-camera-config";
+import { resizeViewfinder } from "./resize-viewfinder";
+import { scaleViewfinder } from "./scale-viewfinder";
 import type {
   ViewfinderCorner,
   ViewfinderFrame,
   ViewfinderOrientation,
   ViewportSize,
-} from "@/lib/laundromat/instant-camera/viewfinder-frame";
-import { cn } from "@/lib/utils";
+} from "./viewfinder-frame";
 
 const CORNERS = [
   {
@@ -169,13 +168,10 @@ export function Viewfinder(props: ViewfinderProps) {
           key={corner}
           aria-hidden
           data-viewfinder-corner={corner}
-          className={cn("absolute size-7 touch-none", place)}
+          className={`absolute size-7 touch-none ${place}`}
         >
           <span
-            className={cn(
-              "pointer-events-none absolute size-3.5 border-[var(--camera-ink-hi)]",
-              mark
-            )}
+            className={`pointer-events-none absolute size-3.5 border-[var(--camera-ink-hi)] ${mark}`}
           />
         </span>
       ))}

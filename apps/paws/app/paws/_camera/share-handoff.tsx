@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { INSTANT_CAMERA } from "@portfolio/instant-camera/instant-camera-config";
+import type { Handoff } from "@portfolio/instant-camera/use-polaroid-share";
 import { motion, useIsPresent } from "motion/react";
 
 import { usePawsCopy } from "@/app/paws/_i18n/use-paws-copy";
 import { FOCUS_RING_CLASS } from "@/app/paws/_ui/focus-ring-class";
-import type { Handoff } from "@/components/instant-camera/use-polaroid-share";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
 import { fillCopy } from "@/lib/paws/maker/fill-copy";
 import { cn } from "@/lib/utils";
 

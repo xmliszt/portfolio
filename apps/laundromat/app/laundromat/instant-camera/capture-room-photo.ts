@@ -1,5 +1,6 @@
+import type { ViewfinderFrame } from "@portfolio/instant-camera/viewfinder-frame";
+
 import { mapScreenRectToSvg } from "@/lib/laundromat/instant-camera/map-screen-rect-to-svg";
-import type { ViewfinderFrame } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 
 import { cloneWithComputedStyles } from "./clone-with-computed-styles";
 import { embedSvgImages } from "./embed-svg-images";

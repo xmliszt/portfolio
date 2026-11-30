@@ -1,7 +1,7 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import Script from "next/script";
 
 import type { SignInState } from "./sign-in";
 

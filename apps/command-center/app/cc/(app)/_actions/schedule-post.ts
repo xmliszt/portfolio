@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCcOwner } from "@/lib/cc/auth/require-cc-owner";
-import { syncPostReminders } from "@/lib/cc/data/sync-post-reminders";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { syncPostReminders } from "@/lib/cc/data/sync-post-reminders";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 
 /** Move an unposted post to `scheduledAt` with status "scheduled" and its unposted replies and comments by the same amount in one database call, mark it `scheduled_by = 'user'`, turn auto-posting off and clear an earlier auto-post failure, resync their reminders, and return the moved post. */

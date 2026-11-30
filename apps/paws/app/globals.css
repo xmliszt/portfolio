@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "./";
 @source "../components";
+@source "../../../packages/instant-camera/viewfinder.tsx";
 
 @layer base {
   html {

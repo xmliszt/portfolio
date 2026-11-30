@@ -1,4 +1,4 @@
-import type { ViewfinderFrame } from "./viewfinder-frame";
+import type { ViewfinderFrame } from "@portfolio/instant-camera/viewfinder-frame";
 
 /** Return `rect`, given in screen px, in the user units of an SVG whose `viewBox` is drawn into `svgBox` on screen with uniform scale. */
 export function mapScreenRectToSvg(options: {

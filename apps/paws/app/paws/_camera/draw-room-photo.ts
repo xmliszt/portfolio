@@ -1,4 +1,5 @@
-import type { ViewfinderFrame } from "@/lib/laundromat/instant-camera/viewfinder-frame";
+import type { ViewfinderFrame } from "@portfolio/instant-camera/viewfinder-frame";
+
 import type { SceneResources } from "@/lib/paws/render/create-scene-resources";
 import { drawScene } from "@/lib/paws/render/draw-scene";
 

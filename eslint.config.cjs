@@ -3,22 +3,32 @@ const prettierConfig = require("eslint-config-prettier");
 const simpleImportSort = require("eslint-plugin-simple-import-sort");
 const noRelativeImportPaths = require("eslint-plugin-no-relative-import-paths");
 
+const appDirectories = [
+  "apps/command-center",
+  "apps/laundromat",
+  "apps/paws",
+  "apps/portfolio",
+];
+
 module.exports = [
   ...nextCoreWebVitals,
   prettierConfig,
   {
     ignores: [
-      "node_modules/*",
-      ".next/*",
-      ".out/*",
-      "!.prettierrc.js",
-      "./components/ui/*",
-      "./content/*",
-      "./.velite/*",
-      "tools/*",
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/.out/**",
+      "**/out/**",
+      "**/next-env.d.ts",
+      "apps/portfolio/components/ui/**",
+      "**/content/**",
+      "**/public/**",
+      "**/.velite/**",
+      "tools/**",
     ],
   },
   {
+    settings: { next: { rootDir: appDirectories } },
     plugins: {
       "simple-import-sort": simpleImportSort,
       "no-relative-import-paths": noRelativeImportPaths,
@@ -53,10 +63,15 @@ module.exports = [
         },
       ],
       "simple-import-sort/exports": "error",
-      "no-relative-import-paths/no-relative-import-paths": [
-        "warn",
-        { allowSameFolder: true, prefix: "@" },
-      ],
     },
   },
+  ...appDirectories.map((rootDir) => ({
+    files: [`${rootDir}/**/*.{js,jsx,ts,tsx,mjs,cjs}`],
+    rules: {
+      "no-relative-import-paths/no-relative-import-paths": [
+        "warn",
+        { allowSameFolder: true, prefix: "@", rootDir },
+      ],
+    },
+  })),
 ];

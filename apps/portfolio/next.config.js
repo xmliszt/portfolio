@@ -97,6 +97,14 @@ const nextConfig = {
       { source: "/", destination: "/about#top", permanent: true },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/api/tips/webhook",
+        destination: "https://laundro.cafe/api/tips/webhook",
+      },
+    ];
+  },
   turbopack: {},
   webpack: (config) => {
     config.plugins.push(new VeliteWebpackPlugin());

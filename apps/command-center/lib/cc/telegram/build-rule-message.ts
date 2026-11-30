@@ -1,4 +1,5 @@
 import { CC_ORIGIN } from "@portfolio/shared/origins";
+
 import type { RuleAction } from "@/lib/cc/evaluate-campaign-rules";
 import { formatSgt } from "@/lib/cc/format-sgt";
 import { PLATFORMS } from "@/lib/cc/platforms";

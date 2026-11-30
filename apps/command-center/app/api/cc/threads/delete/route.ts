@@ -1,6 +1,6 @@
+import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { randomUUID } from "node:crypto";
 
-import { CC_ORIGIN } from "@portfolio/shared/origins";
 import { forgetThreadsAccount } from "@/lib/cc/threads/forget-threads-account";
 
 export async function POST(request: Request) {

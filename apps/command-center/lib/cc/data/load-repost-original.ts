@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { toOriginalPost } from "@/lib/cc/to-original-post";
 

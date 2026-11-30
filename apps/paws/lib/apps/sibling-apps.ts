@@ -1,5 +1,6 @@
-import { LAUNDROMAT_ORIGIN, PORTFOLIO_HOSTNAMES } from "@/lib/laundromat/hosts";
 import { PAWS_ORIGIN } from "@portfolio/shared/origins";
+
+import { LAUNDROMAT_ORIGIN, PORTFOLIO_HOSTNAMES } from "@/lib/laundromat/hosts";
 
 const PORTFOLIO_ORIGIN = `https://${PORTFOLIO_HOSTNAMES[0]}`;
 

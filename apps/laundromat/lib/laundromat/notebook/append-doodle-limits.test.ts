@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readSupabaseSql } from "@/lib/laundromat/testing/read-supabase-sql";
 import { sceneConfig } from "@/lib/laundromat/scene-config";
+import { readSupabaseSql } from "@/lib/laundromat/testing/read-supabase-sql";
 
 import { DOODLE_LIMITS } from "./doodle-limits";
 

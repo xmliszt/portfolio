@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 
 /** Return the X counts of the given keywords from `sinceDay` (`yyyy-MM-dd`) on. */
 export async function listKeywordCounts(options: {

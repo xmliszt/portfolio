@@ -1,4 +1,4 @@
-import { detectScript } from "@/lib/laundromat/notebook/detect-script";
+import { detectScript } from "./detect-script";
 
 /** Return the note's font size relative to the Latin size: 0.74 for Korean, Japanese and Chinese, 1 for every other script. */
 export function getNoteFontScale(text: string) {

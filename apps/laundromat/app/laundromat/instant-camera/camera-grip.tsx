@@ -1,7 +1,8 @@
 "use client";
 
+import type { ViewfinderOrientation } from "@portfolio/instant-camera/viewfinder-frame";
+
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
-import type { ViewfinderOrientation } from "@/lib/laundromat/instant-camera/viewfinder-frame";
 import { cn } from "@/lib/utils";
 
 const GRIP_BUTTON_CLASS =

@@ -3,6 +3,9 @@ import "server-only";
 import keyBy from "lodash/keyBy.js";
 
 import { CAMPAIGN_RULES } from "@/lib/cc/campaign-rules";
+import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
+import { requireCcRow } from "@/lib/cc/db/require-cc-row";
 import {
   evaluateCampaignRules,
   type RuleAction,
@@ -11,9 +14,6 @@ import {
 import { getPostName } from "@/lib/cc/get-post-name";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
 import { pickRulesCampaignIds } from "@/lib/cc/pick-rules-campaign-ids";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
-import type { CcRow } from "@/lib/cc/data/cc-rows";
-import { requireCcRow } from "@/lib/cc/db/require-cc-row";
 import { buildRuleMessage } from "@/lib/cc/telegram/build-rule-message";
 import { sendTelegramMessage } from "@/lib/cc/telegram/send-telegram-message";
 

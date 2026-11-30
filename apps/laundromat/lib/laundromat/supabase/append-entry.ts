@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { LaundromatSql } from "@/lib/laundromat/supabase/get-laundromat-database";
-
 import {
   type AppendEntryRejection,
   isAppendEntryRejection,

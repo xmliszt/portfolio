@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCcOwner } from "@/lib/cc/auth/require-cc-owner";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import type { CcRow } from "@/lib/cc/data/cc-rows";
+import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { requireCcRow } from "@/lib/cc/db/require-cc-row";
 
 /** Add a learnings note with `body` to the campaign and return it. */

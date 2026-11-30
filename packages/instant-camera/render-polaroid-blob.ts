@@ -1,8 +1,8 @@
-import { getNoteFontScale } from "@/lib/laundromat/instant-camera/get-note-font-scale";
-import { getPolaroidMetrics } from "@/lib/laundromat/instant-camera/get-polaroid-metrics";
-import { INSTANT_CAMERA } from "@/lib/laundromat/instant-camera/instant-camera-config";
-import type { ViewfinderOrientation } from "@/lib/laundromat/instant-camera/viewfinder-frame";
-import { wrapNoteLines } from "@/lib/laundromat/instant-camera/wrap-note-lines";
+import { getNoteFontScale } from "./get-note-font-scale";
+import { getPolaroidMetrics } from "./get-polaroid-metrics";
+import { INSTANT_CAMERA } from "./instant-camera-config";
+import type { ViewfinderOrientation } from "./viewfinder-frame";
+import { wrapNoteLines } from "./wrap-note-lines";
 
 const PRINT_LONG_PX = 1350;
 const MIN_NOTE_PX = 20;
