@@ -26,7 +26,6 @@ export type ChatPipelineDependencies = {
     message: ChatMessage;
   }) => Promise<void>;
   clock: { now: () => Date };
-  log: (message: string, details: unknown) => void;
 };
 
 /** Return a chat pipeline that sends one line from a player in a room to everyone in it, after the room and rate checks; each attempt is recorded, without its text, before the rate check counts it, so parallel attempts count too. */
@@ -41,34 +40,29 @@ export function createChatPipeline(deps: ChatPipelineDependencies) {
     if (request === undefined) return { kind: "invalid" };
     const userId = options.user.userId;
     const now = deps.clock.now().getTime();
-    try {
-      const isPlaying = await deps.isPlaying({
-        roomId: request.roomId,
-        userId,
-        seenSince: new Date(now - ROOM_TIMING.memberFreshMs),
-      });
-      if (!isPlaying) return { kind: "notPlaying" };
-      const id = await deps.insertLine({ roomId: request.roomId, userId });
-      const [burst, minute] = await Promise.all(
-        [BURST, MINUTE].map((limit) =>
-          deps.countLinesSince({
-            userId,
-            since: new Date(now - limit.windowMs),
-          })
-        )
-      );
-      if (burst > BURST.max || minute > MINUTE.max) {
-        await deps.deleteLine(id);
-        return { kind: "tooFast" };
-      }
-      const message = { id: request.lineId, userId, text: request.text };
-      await deps.broadcast({ roomId: request.roomId, message });
-      await deps.markLine({ id, status: "sent" });
-      return { kind: "sent", message };
-    } catch (error) {
-      deps.log("paws chat failed", error);
-      return { kind: "failed" };
+    const isPlaying = await deps.isPlaying({
+      roomId: request.roomId,
+      userId,
+      seenSince: new Date(now - ROOM_TIMING.memberFreshMs),
+    });
+    if (!isPlaying) return { kind: "notPlaying" };
+    const id = await deps.insertLine({ roomId: request.roomId, userId });
+    const [burst, minute] = await Promise.all(
+      [BURST, MINUTE].map((limit) =>
+        deps.countLinesSince({
+          userId,
+          since: new Date(now - limit.windowMs),
+        })
+      )
+    );
+    if (burst > BURST.max || minute > MINUTE.max) {
+      await deps.deleteLine(id);
+      return { kind: "tooFast" };
     }
+    const message = { id: request.lineId, userId, text: request.text };
+    await deps.broadcast({ roomId: request.roomId, message });
+    await deps.markLine({ id, status: "sent" });
+    return { kind: "sent", message };
   }
 
   return { sendChat };

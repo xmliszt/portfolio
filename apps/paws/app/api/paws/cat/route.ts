@@ -4,6 +4,7 @@ import { parseVoiceSettings } from "@/lib/paws/profile/parse-voice-settings";
 import { readSavedCat } from "@/lib/paws/profile/read-saved-cat";
 import { saveCat } from "@/lib/paws/profile/save-cat";
 import { readRequestUser } from "@/lib/paws/supabase/read-request-user";
+import { withPawsSession } from "@/lib/paws/supabase/with-paws-session";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +20,18 @@ export async function GET(request: Request) {
       status: 401,
     });
   }
-  const cat = await readSavedCat(member.userId);
-  return Response.json(
-    (cat === undefined
-      ? { kind: "none" }
-      : { kind: "found", cat }) satisfies GetCatResponse
-  );
+  const response = await withPawsSession({
+    user: member,
+    work: async (sql): Promise<GetCatResponse> => {
+      const cat = await readSavedCat({ userId: member.userId, sql });
+      return cat === undefined ? { kind: "none" } : { kind: "found", cat };
+    },
+  });
+  return response === undefined
+    ? Response.json({ kind: "signInRequired" } satisfies GetCatResponse, {
+        status: 401,
+      })
+    : Response.json(response);
 }
 
 export async function PUT(request: Request) {
@@ -48,9 +55,18 @@ export async function PUT(request: Request) {
       status: 400,
     });
   }
-  const cat = await saveCat({
-    userId: member.userId,
-    cat: { look, voice },
+  const cat = await withPawsSession({
+    user: member,
+    work: (sql) =>
+      saveCat({
+        sql,
+        userId: member.userId,
+        cat: { look, voice },
+      }),
   });
+  if (cat === undefined)
+    return Response.json({ kind: "signInRequired" } satisfies PutCatResponse, {
+      status: 401,
+    });
   return Response.json({ kind: "saved", cat } satisfies PutCatResponse);
 }

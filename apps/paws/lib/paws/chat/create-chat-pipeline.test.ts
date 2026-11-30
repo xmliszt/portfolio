@@ -51,7 +51,6 @@ function buildRig(options: {
       rig.broadcast = [...rig.broadcast, message];
     },
     clock: { now: () => NOW },
-    log: () => {},
   };
   return { rig, pipeline: createChatPipeline(deps) };
 }
@@ -138,15 +137,13 @@ test("parallel lines cannot get past the burst limit", async () => {
   assert.ok(rig.broadcast.length <= 3);
 });
 
-test("fails closed when a check or the broadcast throws", async () => {
+test("propagates a failed broadcast so the transaction rolls back", async () => {
   const { pipeline } = buildRig({ broadcastFails: true });
-  assert.equal(
-    (
-      await pipeline.sendChat({
-        user: PLAYER,
-        body: { roomId: "r", lineId: LINE_ID, text: "hi" },
-      })
-    ).kind,
-    "failed"
+  await assert.rejects(
+    pipeline.sendChat({
+      user: PLAYER,
+      body: { roomId: "r", lineId: LINE_ID, text: "hi" },
+    }),
+    /realtime down/
   );
 });

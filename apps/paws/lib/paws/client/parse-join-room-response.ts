@@ -25,6 +25,7 @@ export function parseJoinRoomResponse(
         role: value.role,
       };
     case "tooManyJoins":
+    case "sessionRevoked":
     case "forbidden":
     case "failed":
       return { kind: value.kind };

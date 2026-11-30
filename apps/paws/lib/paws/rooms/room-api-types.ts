@@ -12,6 +12,7 @@ export type ListRoomsResponse =
 export type JoinRoomResponse =
   | { kind: "joined"; roomId: string; topic: string; role: RoomRole }
   | { kind: "tooManyJoins" }
+  | { kind: "sessionRevoked" }
   | { kind: "forbidden" }
   | { kind: "failed" };
 
@@ -22,6 +23,7 @@ export type HeartbeatResponse =
   | { kind: "seen" }
   | { kind: "gone" }
   | { kind: "move" }
+  | { kind: "sessionRevoked" }
   | { kind: "forbidden" }
   | { kind: "failed" };
 

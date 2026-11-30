@@ -10,7 +10,7 @@ import { RoomSheet } from "./room-sheet";
 
 type DeleteDataSheetProps = {
   accessToken: string | undefined;
-  onDeleted: () => Promise<void>;
+  onDeleted: (accessToken: string) => Promise<void>;
   onClose: () => void;
 };
 
@@ -29,7 +29,7 @@ export function DeleteDataSheet(props: DeleteDataSheetProps) {
       setStep("failed");
       return;
     }
-    await props.onDeleted();
+    await props.onDeleted(props.accessToken);
     setStep("deleted");
   }
 

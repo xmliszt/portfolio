@@ -255,6 +255,7 @@ export function PawsRoom(props: PawsRoomProps) {
       useFakeRoom,
       isReady: isChecked || useFakeRoom,
       onChat: sayLine,
+      onSessionRevoked: actions.signOutRevokedSession,
     });
 
   const [enteredRoomId, setEnteredRoomId] = useState<string | undefined>(
@@ -1106,7 +1107,7 @@ export function PawsRoom(props: PawsRoomProps) {
               accessToken={
                 session.kind === "member" ? session.accessToken : undefined
               }
-              onDeleted={actions.signOutAfterDeletingData}
+              onDeleted={actions.signOutRevokedSession}
               onClose={handleCloseSheet}
             />
           )}

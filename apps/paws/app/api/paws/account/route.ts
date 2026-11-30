@@ -1,6 +1,6 @@
 import type { DeleteAccountResponse } from "@/lib/paws/account-api-types";
-import { getPawsDatabase } from "@/lib/paws/get-paws-database";
 import { readRequestUser } from "@/lib/paws/supabase/read-request-user";
+import { withPawsSession } from "@/lib/paws/supabase/with-paws-session";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +16,12 @@ export async function DELETE(request: Request) {
   if (user === undefined || user.isAnonymous)
     return respond({ kind: "signInRequired" }, 401);
   try {
-    const sql = getPawsDatabase();
-    await sql`select paws.delete_account_content(${user.userId}::uuid)`;
+    await withPawsSession({
+      user,
+      work: async (transaction) => {
+        await transaction`select paws.delete_account_content(${user.userId}::uuid)`;
+      },
+    });
   } catch {
     return respond({ kind: "failed" }, 500);
   }

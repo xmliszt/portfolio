@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { readAccessTokenSessionId } from "@/lib/paws/auth/read-access-token-session-id";
 import type { createRoomEngine } from "@/lib/paws/client/create-room-engine";
 import { parseJoinRoomResponse } from "@/lib/paws/client/parse-join-room-response";
 import type { RoomConnection } from "@/lib/paws/room-source";
@@ -27,6 +28,7 @@ export function useRoomConnection(options: {
   useFakeRoom: boolean;
   isReady: boolean;
   onChat: (message: ChatMessage) => void;
+  onSessionRevoked: (accessToken: string) => Promise<void>;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [chosenRoomId, setChosenRoomId] = useState<string | undefined>(() =>
@@ -40,11 +42,16 @@ export function useRoomConnection(options: {
   const lastRoomIdRef = useRef<string | undefined>(undefined);
   const pendingLeaveRef = useRef<Promise<unknown>>(Promise.resolve());
   const onChatRef = useRef(options.onChat);
+  const onSessionRevokedRef = useRef(options.onSessionRevoked);
   const playersRef = useRef<PlayerPresence[]>([]);
   const tokenRef = useRef<string | undefined>(undefined);
   const selfRef = useRef(options.self);
   const { session, client, self, engine, useFakeRoom, isReady } = options;
   const userId = "userId" in session ? session.userId : undefined;
+  const sessionId =
+    "accessToken" in session
+      ? readAccessTokenSessionId(session.accessToken)
+      : undefined;
   const selfKey = self === undefined ? "" : JSON.stringify(self);
   const source = useMemo(() => {
     if (useFakeRoom)
@@ -72,6 +79,10 @@ export function useRoomConnection(options: {
   }, [options.onChat]);
 
   useEffect(() => {
+    onSessionRevokedRef.current = options.onSessionRevoked;
+  }, [options.onSessionRevoked]);
+
+  useEffect(() => {
     if (!isReady || userId === undefined || source === undefined) return;
     const roomSource = source;
     const visitorId = userId;
@@ -80,6 +91,7 @@ export function useRoomConnection(options: {
       heartbeat?: number;
       retry?: number;
       roomId?: string;
+      accessToken?: string;
     } = {
       isCancelled: false,
     };
@@ -97,6 +109,15 @@ export function useRoomConnection(options: {
       );
     }
 
+    function stopForRevokedSession(accessToken: string) {
+      run.isCancelled = true;
+      window.clearInterval(run.heartbeat);
+      window.clearTimeout(run.retry);
+      connectionRef.current?.leave();
+      connectionRef.current = undefined;
+      void onSessionRevokedRef.current(accessToken);
+    }
+
     async function join() {
       const joined = await (async () => {
         if (useFakeRoom || client === undefined) {
@@ -111,7 +132,12 @@ export function useRoomConnection(options: {
         await pendingLeaveRef.current;
         const { data } = await client.auth.getSession();
         const token = data.session?.access_token ?? tokenRef.current;
-        if (token === undefined || run.isCancelled) return undefined;
+        if (
+          token === undefined ||
+          run.isCancelled ||
+          readAccessTokenSessionId(token) !== sessionId
+        )
+          return undefined;
         const preferredRoomId = chosenRoomId ?? lastRoomIdRef.current;
         const answer = parseJoinRoomResponse(
           await postRoomApi({
@@ -128,7 +154,11 @@ export function useRoomConnection(options: {
         if (run.isCancelled) return undefined;
         switch (answer?.kind) {
           case "joined":
+            run.accessToken = token;
             return { roomId: answer.roomId, role: answer.role };
+          case "sessionRevoked":
+            stopForRevokedSession(token);
+            return undefined;
           case "tooManyJoins":
           case "forbidden":
           case "failed":
@@ -185,7 +215,14 @@ export function useRoomConnection(options: {
 
     async function sendHeartbeat() {
       const token = tokenRef.current;
-      if (token === undefined || run.roomId === undefined) return;
+      if (
+        run.isCancelled ||
+        token === undefined ||
+        run.roomId === undefined ||
+        readAccessTokenSessionId(token) !== sessionId
+      )
+        return;
+      run.accessToken = token;
       const answer = await postRoomApi({
         path: "heartbeat",
         accessToken: token,
@@ -195,8 +232,13 @@ export function useRoomConnection(options: {
         typeof answer === "object" && answer !== null && "kind" in answer
           ? answer.kind
           : undefined;
+      if (run.isCancelled) return;
+      if (kind === "sessionRevoked") {
+        stopForRevokedSession(token);
+        return;
+      }
       const isMoving = kind === "move" && chosenRoomId === undefined;
-      if ((kind === "gone" || isMoving) && !run.isCancelled) {
+      if (kind === "gone" || isMoving) {
         if (isMoving) lastRoomIdRef.current = undefined;
         setAttempt((value) => value + 1);
       }
@@ -227,7 +269,7 @@ export function useRoomConnection(options: {
         role: "watcher",
         roomId: undefined,
       });
-      const token = tokenRef.current;
+      const token = run.accessToken;
       if (run.roomId !== undefined && token !== undefined && !useFakeRoom) {
         pendingLeaveRef.current = postRoomApi({
           path: "leave",
@@ -239,6 +281,7 @@ export function useRoomConnection(options: {
     };
   }, [
     userId,
+    sessionId,
     client,
     source,
     selfKey,

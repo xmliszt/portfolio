@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { createCaptchaTokens } from "@/lib/paws/auth/create-captcha-tokens";
 import { createCodeTypeStore } from "@/lib/paws/auth/create-code-type-store";
 import { normalizeEmail } from "@/lib/paws/auth/normalize-email";
+import { readAccessTokenSessionId } from "@/lib/paws/auth/read-access-token-session-id";
 import { readPawsSession } from "@/lib/paws/auth/read-paws-session";
 import { sendEmailCode } from "@/lib/paws/auth/send-email-code";
 import { signInAsGuest } from "@/lib/paws/auth/sign-in-as-guest";
@@ -30,6 +31,8 @@ export function PawsSessionProvider(props: PawsSessionProviderProps) {
   const [session, setSession] = useState<PawsSession>({ kind: "loading" });
   const [needsGuest, setNeedsGuest] = useState(false);
   const [guestAttempt, setGuestAttempt] = useState(0);
+  const activeSessionId = useRef<string>(undefined);
+  const revokedSessionId = useRef<string>(undefined);
   const [captchaTokens] = useState(() =>
     createCaptchaTokens({
       timeoutMs: CAPTCHA_TIMEOUT_MS,
@@ -50,6 +53,11 @@ export function PawsSessionProvider(props: PawsSessionProviderProps) {
     const created = createPawsBrowserClient({ url, anonKey });
     setClient(created);
     const { data } = created.auth.onAuthStateChange((_event, next) => {
+      const sessionId =
+        next === null ? undefined : readAccessTokenSessionId(next.access_token);
+      if (sessionId !== undefined && sessionId === revokedSessionId.current)
+        return;
+      activeSessionId.current = sessionId;
       setSession(readPawsSession(next));
       setNeedsGuest(next === null);
       if (next !== null) void created.realtime.setAuth(next.access_token);
@@ -116,9 +124,15 @@ export function PawsSessionProvider(props: PawsSessionProviderProps) {
       async signOut() {
         await client?.auth.signOut();
       },
-      async signOutAfterDeletingData() {
+      async signOutRevokedSession(accessToken) {
+        const sessionId = readAccessTokenSessionId(accessToken);
+        if (sessionId === undefined || sessionId !== activeSessionId.current)
+          return;
+        revokedSessionId.current = sessionId;
+        activeSessionId.current = undefined;
         if (memberEmail !== undefined)
           codeTypes.remove(normalizeEmail(memberEmail));
+        setSession({ kind: "signedOut" });
         await client?.auth.signOut({ scope: "local" });
       },
     }),

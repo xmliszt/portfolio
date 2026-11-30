@@ -21,5 +21,5 @@ export type PawsSessionActions = {
     code: string;
   }) => Promise<VerifyCodeResult>;
   signOut: () => Promise<void>;
-  signOutAfterDeletingData: () => Promise<void>;
+  signOutRevokedSession: (accessToken: string) => Promise<void>;
 };
