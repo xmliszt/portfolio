@@ -27,13 +27,13 @@ If several changes ship together around one feature, write one entry for the fea
 
 ## How to add an entry
 
-1. In `lib/laundromat/board/board-updates.ts`, add the id to the front of `BOARD_UPDATE_IDS` and a row to the top of `BOARD_UPDATES`: `{ id, tag, date }`. `date` is the day it ships, as `YYYY-MM-DD`. Pick a tag from `BOARD_TAGS`; add a new tag only when none fits, with its label in every copy file.
-2. Add `board.updates[id]` with `title` and `body` to all 18 files in `lib/laundromat/i18n/copy/`. The typecheck fails when a language is missing the entry.
+1. In `apps/laundromat/lib/laundromat/board/board-updates.ts`, add the id to the front of `BOARD_UPDATE_IDS` and a row to the top of `BOARD_UPDATES`: `{ id, tag, date }`. `date` is the day it ships, as `YYYY-MM-DD`. Pick a tag from `BOARD_TAGS`; add a new tag only when none fits, with its label in every copy file.
+2. Add `board.updates[id]` with `title` and `body` to all 18 files in `apps/laundromat/lib/laundromat/i18n/copy/`. The typecheck fails when a language is missing the entry.
 3. Run `npm run test:laundromat`.
 
 ## Writing the entry
 
-Match the existing entries in `lib/laundromat/i18n/copy/en.ts`:
+Match the existing entries in `apps/laundromat/lib/laundromat/i18n/copy/en.ts`:
 
 - `title`: lowercase, about 3 to 6 words, no full stop. Names the thing: "share a pot of coffee", "turn pages by dragging".
 - `body`: one or two plain sentences that say what the visitor can now do or see. Second person, no exclamation marks, no version numbers, no technical terms.

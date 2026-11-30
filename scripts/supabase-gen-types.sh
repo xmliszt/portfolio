@@ -19,5 +19,4 @@ gen_types() {
 
 gen_types portfolio apps/portfolio/lib/supabase/__generated__/types.ts
 gen_types laundro_cafe apps/laundromat/lib/laundromat/supabase/__generated__/types.ts
-gen_types paws apps/paws/lib/paws/supabase/__generated__/types.ts
 gen_types command_center apps/command-center/lib/cc/supabase/__generated__/types.ts

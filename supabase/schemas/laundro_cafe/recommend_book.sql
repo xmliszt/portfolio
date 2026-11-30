@@ -13,7 +13,7 @@ create or replace function "laundro_cafe"."recommend_book"(
 )
 returns table ("book_id" bigint, "note_id" bigint, "is_new_book" boolean)
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare

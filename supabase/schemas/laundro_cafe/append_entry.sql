@@ -7,7 +7,7 @@ create function "laundro_cafe"."append_entry"(
 )
 returns "laundro_cafe"."notebook_entries"
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare

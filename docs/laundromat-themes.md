@@ -1,6 +1,6 @@
 # Laundromat themes
 
-Themes live in `lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`) and Christmas (`christmas`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
+Themes live in `apps/laundromat/lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`) and Christmas (`christmas`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
 
 `ThemeDefinition` contains a thumbnail, color scheme, dialog shadows, token, lighting and object-detail overrides, additional scene objects and hamper-room overrides. `applySceneTheme` composes these with `sceneConfig` and `bedroomConfig`. Nested bedroom fields replace that whole field; spread the base field when changing just one property. Additional objects cannot replace existing object IDs, so a theme cannot replace a washer that is running.
 

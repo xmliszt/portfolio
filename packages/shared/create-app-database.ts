@@ -9,7 +9,6 @@ export function createAppDatabase(connectionString: string) {
     max: 1,
     max_pipeline: 1,
     prepare: false,
-    fetch_types: false,
     idle_timeout: 10,
     ssl: isLocal ? false : { rejectUnauthorized: true, servername: hostname },
   };

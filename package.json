@@ -12,7 +12,7 @@
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspace=@portfolio/portfolio",
     "test:laundromat": "npm run test --workspace=@portfolio/laundromat",
-    "test:paws": "npm run test --workspace=@portfolio/paws",
+    "test:paws": "npm run test:paws --workspace=@portfolio/paws",
     "test:cc": "npm run test --workspace=@portfolio/command-center",
     "format:fix": "prettier . --write",
     "db:gen-types": "bash scripts/supabase-gen-types.sh",

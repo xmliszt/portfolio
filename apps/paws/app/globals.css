@@ -1,0 +1,9 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../components";
+
+@layer base {
+  html {
+    background: #f3efe4;
+  }
+}
