@@ -1,6 +1,6 @@
 import { CC_ORIGIN } from "@portfolio/shared/origins";
 
-import { getCcRequestOrigin } from "../get-cc-request-origin";
+import { getCcRequestOrigin } from "@/lib/cc/get-cc-request-origin";
 
 export function getCcAuthOrigin(
   request: Parameters<typeof getCcRequestOrigin>[0]
