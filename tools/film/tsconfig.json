@@ -1,6 +1,10 @@
 {
-  "extends": "../../tsconfig.json",
-  "compilerOptions": { "incremental": false, "plugins": [] },
+  "extends": "../../apps/portfolio/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "plugins": [],
+    "paths": { "@/*": ["../../apps/paws/*"] }
+  },
   "include": ["engine/**/*.ts", "films/**/*.ts"],
   "exclude": ["node_modules", "**/out"]
 }

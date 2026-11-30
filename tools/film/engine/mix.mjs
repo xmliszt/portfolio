@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const filmArg = process.argv.find(a => a.startsWith('--film='))?.slice('--film='.length) ?? '.';
 process.chdir(resolve(filmArg));
 const film = JSON.parse(readFileSync('out/timeline.json', 'utf8'));
-const roots = { '/film/': resolve('.'), '/': fileURLToPath(new URL('../../../public', import.meta.url)) };
+const roots = { '/film/': resolve('.'), '/': fileURLToPath(new URL('../../../apps/paws/public', import.meta.url)) };
 const types = { '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.html': 'text/html' };
 const server = createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);

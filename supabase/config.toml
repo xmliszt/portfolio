@@ -56,6 +56,7 @@ enabled = true
 # Specifies an ordered list of schema files that describe your database.
 # Supports glob patterns relative to supabase directory: "./schemas/*.sql"
 schema_paths = [
+  "./schemas/runtime_roles.sql",
   "./schemas/portfolio/schema.sql",
   "./schemas/portfolio/bgms.sql",
   "./schemas/portfolio/post_views.sql",
@@ -89,6 +90,9 @@ schema_paths = [
   "./schemas/paws/room_members.sql",
   "./schemas/paws/room_joins.sql",
   "./schemas/paws/chat_messages.sql",
+  "./schemas/paws/revoked_sessions.sql",
+  "./schemas/paws/lock_account.sql",
+  "./schemas/paws/is_session_revoked.sql",
   "./schemas/paws/room_role.sql",
   "./schemas/paws/cats.sql",
   "./schemas/command_center/schema.sql",
@@ -102,6 +106,18 @@ schema_paths = [
   "./schemas/command_center/integrations.sql",
   "./schemas/command_center/telegram_updates.sql",
   "./schemas/command_center/reschedule_post.sql",
+  "./schemas/command_center/storage_worker_session.sql",
+  "./schemas/command_center/storage_policies.sql",
+  "./schemas/laundro_cafe/tips.sql",
+  "./schemas/laundro_cafe/tip_spends.sql",
+  "./schemas/laundro_cafe/fulfill_tip.sql",
+  "./schemas/laundro_cafe/spend_tip.sql",
+  "./schemas/laundro_cafe/entry_translations.sql",
+  "./schemas/runtime_permissions.sql",
+  "./schemas/portfolio/list_photo_names.sql",
+  "./schemas/paws/broadcast_chat.sql",
+  "./schemas/paws/delete_chat_broadcasts.sql",
+  "./schemas/paws/delete_account_content.sql",
 ]
 
 [db.seed]

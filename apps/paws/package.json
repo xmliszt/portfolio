@@ -1,0 +1,42 @@
+{
+  "name": "@portfolio/paws",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test:paws": "node --import ./lib/paws/testing/register-ts-resolution.mjs --test \"lib/paws/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lisse/react": "^0.4.0",
+    "@napi-rs/canvas": "1.0.11",
+    "@portfolio/instant-camera": "0.1.0",
+    "@portfolio/shared": "0.1.0",
+    "@supabase/supabase-js": "^2.117.3",
+    "@vercel/analytics": "^1.2.2",
+    "clsx": "^2.1.1",
+    "geist": "^1.9.0",
+    "lodash": "^4.18.1",
+    "motion": "^12.23.26",
+    "next": "^16.4.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^2.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.12",
+    "@types/lodash": "^4.17.16",
+    "@types/node": "^20",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "postcss": "^8",
+    "tailwindcss": "^4.1.16",
+    "typescript": "^5",
+    "webpack": "^5.98.0"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

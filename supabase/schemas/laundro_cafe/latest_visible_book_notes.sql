@@ -2,7 +2,7 @@ create or replace function "laundro_cafe"."latest_visible_book_notes"("p_book_id
 returns setof "laundro_cafe"."book_notes"
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
   select distinct on (book_id) *

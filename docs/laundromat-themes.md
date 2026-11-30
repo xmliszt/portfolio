@@ -1,6 +1,6 @@
 # Laundromat themes
 
-Themes live in `lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`) and Christmas (`christmas`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
+Themes live in `apps/laundromat/lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`) and Christmas (`christmas`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
 
 `ThemeDefinition` contains a thumbnail, color scheme, dialog shadows, token, lighting and object-detail overrides, additional scene objects and hamper-room overrides. `applySceneTheme` composes these with `sceneConfig` and `bedroomConfig`. Nested bedroom fields replace that whole field; spread the base field when changing just one property. Additional objects cannot replace existing object IDs, so a theme cannot replace a washer that is running.
 
@@ -16,7 +16,7 @@ Preferences synchronize across tabs. Unrecognized saved IDs use Seasonal. Storag
 
 ## Annual schedules
 
-Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS and service-role access only. The application uses its existing Supabase server credentials. There is no public write endpoint.
+Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS. The app reads schedules as `laundro_cafe_app` through `APP_DATABASE_URL`. Administrators manage schedules through SQL.
 
 The following migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
 

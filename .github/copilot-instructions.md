@@ -8,11 +8,10 @@
 - Format with `npm run format:fix` when style drift appears.
 
 ## Architecture
-- This is a Next.js App Router project. Route files live in `app/` and content-driven pages consume generated Velite data.
-- Author source content in `content/`. Velite compiles this into `.velite/`, which is imported through `#site/content`.
-- Shared UI primitives live in `components/ui/`; product-specific UI lives in `components/custom/`.
-- Core helpers and integrations live in `lib/` (including i18n and Supabase helpers).
-- Craft demo stations are defined in `app/craft/stations/` and surfaced through generated code in `app/craft/__generated__/`.
+- Next.js App Router workspaces live in `apps/portfolio`, `apps/laundromat`, `apps/paws`, and `apps/command-center`. Each workspace owns its `app/`, `components/`, and `lib/`.
+- Author Portfolio content in `apps/portfolio/content/`. Velite generates `apps/portfolio/.velite/`, which Portfolio imports through `#site/content`.
+- Put code that multiple workspaces use in `packages/`.
+- Craft demo stations live in `apps/portfolio/app/craft/stations/`. The source generates `apps/portfolio/app/craft/__generated__/`.
 
 ## Conventions
 - Use TypeScript with strict typing. Prefer `type` over `interface`.
@@ -24,10 +23,10 @@
 - Avoid `any` and avoid unsafe `as` assertions unless there is no practical alternative.
 
 ## Content and Generation Pitfalls
-- Do not edit generated output in `.velite/` or `app/craft/__generated__/` directly.
-- `npm run build` already runs `scripts/generate-station-code.js` before `next build`; keep this ordering when changing build flow.
+- Do not edit `apps/portfolio/.velite/` or `apps/portfolio/app/craft/__generated__/` directly.
+- The Portfolio build runs `apps/portfolio/scripts/generate-station-code.js` before `next build`. Keep this ordering when changing its build.
 - When changing craft station source files, regenerate with `npm run codegen:craft`.
-- App docs/changelog/FAQ content supports localized paths under `content/apps/<appId>/<locale>/...` with fallback to default locale.
+- App docs, changelogs and FAQs support localized paths under `apps/portfolio/content/apps/<appId>/<locale>/...` and fall back to the default locale.
 - Velite path metadata can vary in shape; prefer segment-based path parsing over rigid single-regex assumptions.
 - Post drafts are filtered in production via Velite prepare logic; keep this behavior intact unless explicitly changing publishing rules.
 
@@ -40,10 +39,10 @@
 
 ## Key References
 - `package.json`
-- `velite.config.ts`
-- `.eslintrc.json`
+- `apps/portfolio/velite.config.ts`
+- `eslint.config.cjs`
 - `.rules`
-- `tsconfig.json`
-- `scripts/generate-station-code.js`
-- `app/posts/[slug]/page.tsx`
-- `app/apps/[app_id]/changelogs/page.tsx`
+- `apps/portfolio/tsconfig.json`
+- `apps/portfolio/scripts/generate-station-code.js`
+- `apps/portfolio/app/posts/[slug]/page.tsx`
+- `apps/portfolio/app/apps/[app_id]/changelogs/page.tsx`

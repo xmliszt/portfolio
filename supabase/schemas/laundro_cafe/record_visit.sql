@@ -7,7 +7,7 @@ create function "laundro_cafe"."record_visit"(
 )
 returns void
 language sql
-security definer
+security invoker
 set search_path = ''
 as $$
   with moved as (

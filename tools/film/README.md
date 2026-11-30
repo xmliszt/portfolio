@@ -47,13 +47,13 @@ node engine/render.mjs --film=films/paws --verify                              #
 
 ## Music
 
-Each film reads its track from `films/<name>/assets/music.mp3`, which is gitignored. The Paws track is the app's own; copy it from `public/paws/sounds/`: `cp ../../public/paws/sounds/music.mp3 films/paws/assets/`.
+Each film reads its track from `films/<name>/assets/music.mp3`, which is gitignored. Copy the Paws track with `cp ../../apps/paws/public/paws/sounds/music.mp3 films/paws/assets/`.
 
 ## A new film
 
 1. Copy a film folder to `films/<name>/` and edit it.
 2. The page sets `window.seek(t)`, then `window.ready = true` and `window.DUR`, `FPS`, `W`, `H`, `BPM`, `CUES` once fonts and assets are loaded. `seek(t)` must draw the same pixels for the same `t` whatever was drawn before. The page reads the format from `?format=`.
 3. `build.config.mjs` exports `entries`: `{ entry, outfile, platform?, plugins? }`, bundled into `out/`. Pages load their bundle from `out/`.
-4. For sound, bundle `out/mix.js` that sets `window.mix({ cues, seconds, fadeOutAt })` to return base64 WAV, usually by calling `renderMix` from `engine/src/render-mix.ts`. The mixer serves the film folder at `/film/` and the repo's `public/` at `/`.
+4. For sound, bundle `out/mix.js` that sets `window.mix({ cues, seconds, fadeOutAt })` to return base64 WAV, usually by calling `renderMix` from `engine/src/render-mix.ts`. The mixer serves the film folder at `/film/` and `apps/paws/public/` at `/`.
 
 Type-check: `../../node_modules/.bin/tsc --noEmit -p .`

@@ -5,7 +5,7 @@ create function "laundro_cafe"."append_doodle"(
 )
 returns "laundro_cafe"."notebook_entries"
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
