@@ -278,7 +278,10 @@ function BookCardDetails(props: BookCardDetailsProps) {
           {notes.kind === "online" && notes.notes.length > 0 && (
             <button
               type="button"
-              className={cn(BOOKSHELF_TEXT_BUTTON_CLASS, "whitespace-nowrap")}
+              className={cn(
+                BOOKSHELF_TEXT_BUTTON_CLASS,
+                "ms-auto whitespace-nowrap"
+              )}
               disabled={translation.kind === "translating"}
               onClick={translate}
             >

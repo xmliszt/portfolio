@@ -919,14 +919,13 @@ export function LaundromatScene(props: LaundromatSceneProps) {
     return () => observer.disconnect();
   }, []);
 
-  const hasCameraPanel =
-    cameraFocus === "coin" ||
-    (cameraFocus === "bookshelf" && bookshelfPanel !== undefined);
-  const cameraPanelWidthPx = !hasCameraPanel
-    ? undefined
-    : cameraFocus === "bookshelf"
-      ? BOOKSHELF_PANEL_WIDTH_PX
-      : COIN_PANEL_WIDTH_PX;
+  const cameraPanelWidthPx =
+    cameraFocus === "coin"
+      ? COIN_PANEL_WIDTH_PX
+      : cameraFocus === "bookshelf" && bookshelfPanel !== undefined
+        ? BOOKSHELF_PANEL_WIDTH_PX
+        : undefined;
+  const hasCameraPanel = cameraPanelWidthPx !== undefined;
   useEffect(() => {
     const scene = sceneRef.current;
     if (viewport === undefined || scene === null) return;
@@ -995,7 +994,6 @@ export function LaundromatScene(props: LaundromatSceneProps) {
     config,
     prefersReducedMotion,
     isNarrowScreen,
-    hasCameraPanel,
     cameraPanelWidthPx,
   ]);
 
