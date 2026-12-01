@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
 import { ReportEntryDialog } from "@/app/laundromat/notebook/report-entry-dialog";
 import { MAX_TRANSLATED_ENTRIES } from "@/lib/laundromat/notebook/max-translated-entries";
+import { cn } from "@/lib/utils";
 
 import { BookCover } from "./book-cover";
 import type {
@@ -265,8 +266,8 @@ function BookCardDetails(props: BookCardDetailsProps) {
             {text.loveFailed}
           </p>
         )}
-        <div className="flex items-center justify-between gap-x-2">
-          <h3 className="text-[10px] tracking-[0.08em] uppercase opacity-70">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <h3 className="text-[10px] tracking-[0.08em] whitespace-nowrap uppercase opacity-70">
             {text.notesHeading({
               count:
                 notes.kind === "online"
@@ -277,7 +278,7 @@ function BookCardDetails(props: BookCardDetailsProps) {
           {notes.kind === "online" && notes.notes.length > 0 && (
             <button
               type="button"
-              className={BOOKSHELF_TEXT_BUTTON_CLASS}
+              className={cn(BOOKSHELF_TEXT_BUTTON_CLASS, "whitespace-nowrap")}
               disabled={translation.kind === "translating"}
               onClick={translate}
             >

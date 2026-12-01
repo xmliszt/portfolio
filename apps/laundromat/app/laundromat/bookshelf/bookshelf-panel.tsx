@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 
-import {
-  COIN_PANEL_GUTTER_PX,
-  COIN_PANEL_WIDTH_PX,
-} from "@/app/laundromat/tip/coin-machine-sheet";
+import { COIN_PANEL_GUTTER_PX } from "@/app/laundromat/tip/coin-machine-sheet";
 import { TIP_PANEL_CLASS } from "@/app/laundromat/tip/tip-classes";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 const SLIDE_S = 0.32;
 const PANEL_OFFSET_PX = 24;
+
+export const BOOKSHELF_PANEL_WIDTH_PX = 496;
 
 type BookshelfPanelProps = {
   narrow: boolean;
@@ -58,7 +57,7 @@ export function BookshelfPanel(props: BookshelfPanelProps) {
           ? "absolute inset-x-0 bottom-0 z-40 max-h-[56dvh] rounded-t-[22px] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
           : "max-h-[calc(100dvh-40px)] rounded-[22px]"
       )}
-      style={props.narrow ? undefined : { width: COIN_PANEL_WIDTH_PX }}
+      style={props.narrow ? undefined : { width: BOOKSHELF_PANEL_WIDTH_PX }}
       initial={{ opacity: 0, ...offset }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       exit={{ opacity: 0, ...offset }}

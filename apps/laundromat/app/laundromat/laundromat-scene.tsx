@@ -78,6 +78,7 @@ import {
   BookshelfOverlay,
   type BookshelfPanelState,
 } from "./bookshelf/bookshelf-overlay";
+import { BOOKSHELF_PANEL_WIDTH_PX } from "./bookshelf/bookshelf-panel";
 import { useBookshelfScene } from "./bookshelf/use-bookshelf-scene";
 import { useDecorationReactions } from "./decorations/use-decoration-reactions";
 import { useLaundromatCopy } from "./i18n/use-laundromat-copy";
@@ -156,16 +157,16 @@ function toCameraTransform(camera: Camera) {
 }
 
 function getViewportUncoveredByPanel(options: {
-  hasPanel: boolean;
+  panelWidthPx: number | undefined;
   viewport: Viewport;
   isNarrowScreen: boolean;
 }) {
   const { viewport } = options;
-  if (!options.hasPanel) return viewport;
+  if (options.panelWidthPx === undefined) return viewport;
   return options.isNarrowScreen
     ? { width: viewport.width, height: viewport.height * COIN_SHEET_ROOM_SHARE }
     : {
-        width: viewport.width - COIN_PANEL_WIDTH_PX - 2 * COIN_PANEL_GUTTER_PX,
+        width: viewport.width - options.panelWidthPx - 2 * COIN_PANEL_GUTTER_PX,
         height: viewport.height,
       };
 }
@@ -921,13 +922,18 @@ export function LaundromatScene(props: LaundromatSceneProps) {
   const hasCameraPanel =
     cameraFocus === "coin" ||
     (cameraFocus === "bookshelf" && bookshelfPanel !== undefined);
+  const cameraPanelWidthPx = !hasCameraPanel
+    ? undefined
+    : cameraFocus === "bookshelf"
+      ? BOOKSHELF_PANEL_WIDTH_PX
+      : COIN_PANEL_WIDTH_PX;
   useEffect(() => {
     const scene = sceneRef.current;
     if (viewport === undefined || scene === null) return;
     const camera = computeCamera({
       focus: cameraFocus,
       viewport: getViewportUncoveredByPanel({
-        hasPanel: hasCameraPanel,
+        panelWidthPx: cameraPanelWidthPx,
         viewport,
         isNarrowScreen,
       }),
@@ -990,6 +996,7 @@ export function LaundromatScene(props: LaundromatSceneProps) {
     prefersReducedMotion,
     isNarrowScreen,
     hasCameraPanel,
+    cameraPanelWidthPx,
   ]);
 
   useEffect(() => {
