@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import Stripe from "stripe";
 
+import { isHouseKey } from "@/lib/laundromat/house/is-house-key";
 import { getLaundromatCopy } from "@/lib/laundromat/i18n/get-laundromat-copy";
 import { DEFAULT_LAUNDROMAT_LOCALE } from "@/lib/laundromat/i18n/laundromat-locales";
 import { parseLaundromatLocale } from "@/lib/laundromat/i18n/parse-laundromat-locale";
@@ -12,6 +13,7 @@ import { findTipByTokenHash } from "@/lib/laundromat/supabase/find-tip-by-token-
 import { getLaundromatDatabase } from "@/lib/laundromat/supabase/get-laundromat-database";
 import { listGoldenSpends } from "@/lib/laundromat/supabase/list-golden-spends";
 import { listJarCoins } from "@/lib/laundromat/supabase/list-jar-coins";
+import { recordHouseSpend } from "@/lib/laundromat/supabase/record-house-spend";
 import { spendTip } from "@/lib/laundromat/supabase/spend-tip";
 import { ATTEMPT_PATTERN } from "@/lib/laundromat/tip/attempt-pattern";
 import { GOLDEN_CHARGE_MS } from "@/lib/laundromat/tip/golden-charge-ms";
@@ -199,7 +201,38 @@ export async function spendToken(options: {
   });
 }
 
-/** Return which of the first `MAX_CHECKED_ATTEMPTS` `attempts` spent a token into a machine within `GOLDEN_CHARGE_MS.max`, with that machine and how long its charge has left, or `undefined` when the database is not configured. */
+/** Return `true` if `key` matches `LAUNDROMAT_HOUSE_KEY`; `false` when it does not or the key is unset. */
+export async function checkHouseKey(options: { key: string }) {
+  return (
+    typeof options.key === "string" &&
+    isHouseKey({ key: options.key, houseKey: process.env.LAUNDROMAT_HOUSE_KEY })
+  );
+}
+
+/** Record a spend with `attempt` into `machineId` that belongs to no tip when `key` matches `LAUNDROMAT_HOUSE_KEY`; return `true` once recorded, `false` when the key, attempt or machine is invalid or the database is not configured. */
+export async function spendHouseCharge(options: {
+  key: string;
+  attempt: string;
+  machineId: string;
+}) {
+  if (
+    !(await checkHouseKey({ key: options.key })) ||
+    !ATTEMPT_PATTERN.test(options.attempt) ||
+    !isChargeableMachineId(options.machineId)
+  ) {
+    return false;
+  }
+  const client = getLaundromatDatabase();
+  if (client === undefined) return false;
+  await recordHouseSpend({
+    client,
+    attempt: options.attempt,
+    machineId: options.machineId,
+  });
+  return true;
+}
+
+/** Return which of the first `MAX_CHECKED_ATTEMPTS` `attempts` is a spend in `tip_spends` into a machine within `GOLDEN_CHARGE_MS.max`, with that machine and how long its charge has left, or `undefined` when the database is not configured. */
 export async function checkGoldenCharges(options: {
   attempts: string[];
 }): Promise<GoldenSpend[] | undefined> {

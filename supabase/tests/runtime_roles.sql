@@ -79,6 +79,7 @@ select id from laundro_cafe.latest_visible_book_notes(array[:book_id]::bigint[])
 insert into laundro_cafe.book_note_reports(note_id,visitor_id) values (:note_id,gen_random_uuid());
 select laundro_cafe.fulfill_tip('cs_role_fixture',100,repeat('a',64),null,2);
 select * from laundro_cafe.spend_tip(repeat('a',64),gen_random_uuid(),'washer');
+insert into laundro_cafe.tip_spends(attempt,tip_number,machine_id) values (gen_random_uuid(),null,'washer');
 select laundro_cafe.record_visit(gen_random_uuid(),'en',null,null,null);
 reset role;
 

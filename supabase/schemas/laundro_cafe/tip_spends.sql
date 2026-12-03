@@ -1,6 +1,6 @@
 create table "laundro_cafe"."tip_spends" (
   "attempt" uuid primary key,
-  "tip_number" integer not null references "laundro_cafe"."tips" ("number"),
+  "tip_number" integer references "laundro_cafe"."tips" ("number"),
   "machine_id" text,
   "spent_at" timestamptz not null default now()
 );

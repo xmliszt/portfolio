@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
 import { useSoundBoard } from "@/app/laundromat/sound/use-sound-board";
+import { retryHouseSpend } from "@/lib/laundromat/house/retry-house-spend";
 import { applySpend } from "@/lib/laundromat/tip/apply-spend";
 import { createTokenCode } from "@/lib/laundromat/tip/create-token-code";
 import { getDropOutcome } from "@/lib/laundromat/tip/get-drop-outcome";
@@ -30,9 +31,11 @@ import { wait } from "@/lib/laundromat/wait";
 import { PENDING_TIPS_STORAGE_KEY } from "./pending-tips-storage-key";
 import { readStoredList } from "./read-stored-list";
 import {
+  checkHouseKey,
   getTipStatus,
   loadJar,
   restoreToken as restoreTokenAction,
+  spendHouseCharge,
   spendToken as spendTokenAction,
   startTip as startTipAction,
 } from "./tip-actions";
@@ -49,6 +52,9 @@ const GOLDEN_CHARGES_KEY = "laundromat:golden-charges";
 const NOTICE_MS = 3500;
 const JAR_RETRY_MS = [5000, 15_000, 60_000];
 const JAR_REFRESH_MIN_MS = 5000;
+const HOUSE_KEY_STORAGE_KEY = "laundromat:house-key";
+const HOUSE_KEY_HASH_PREFIX = "#house=";
+const HOUSE_RETRY_MS = [2000, 5000];
 
 type PendingDrop = { code: string; attempt: string; machineId: string };
 
@@ -122,6 +128,14 @@ function writeStoredList(options: { key: string; items: unknown[] }) {
   } catch {}
 }
 
+function readHouseKey() {
+  try {
+    return window.localStorage.getItem(HOUSE_KEY_STORAGE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function readPendingTips() {
   return readStoredList({
     key: PENDING_TIPS_STORAGE_KEY,
@@ -144,7 +158,7 @@ function forgetPendingTip(sessionId: string) {
 
 type TipProviderProps = { children: React.ReactNode };
 
-/** Provide the visitor's tip tokens, the jar's coins and the coin machine's phase to the scene and the toolbar, open and settle real tips through Stripe whether or not the panel stays open (resuming any still pending from an earlier visit), hold one token until it is dropped into a washer or dryer, which spends it on the server (safe to retry after a lost answer) and gives that machine a golden charge kept across reloads, and show what happened to the drop. */
+/** Provide the visitor's tip tokens, the jar's coins and the coin machine's phase to the scene and the toolbar, open and settle real tips through Stripe whether or not the panel stays open (resuming any still pending from an earlier visit), hold one token until it is dropped into a washer or dryer, which spends it on the server (safe to retry after a lost answer) and gives that machine a golden charge kept across reloads, show what happened to the drop, and keep a house key from a `#house=` link to charge machines without a token. */
 export function TipProvider(props: TipProviderProps) {
   const { copy } = useLaundromatCopy();
   const [tokens, setTokens] = useState<TipToken[]>();
@@ -439,11 +453,8 @@ export function TipProvider(props: TipProviderProps) {
     []
   );
 
-  const chargeMachine = useCallback(
+  const addGoldenCharge = useCallback(
     (options: { machineId: string; attempt: string }) => {
-      soundRef.current?.play("coin-insert");
-      soundRef.current?.play("start-button");
-      soundRef.current?.play("tip-chime");
       updateCharges((charges) => [
         ...charges.filter((charge) => charge.machineId !== options.machineId),
         {
@@ -454,6 +465,78 @@ export function TipProvider(props: TipProviderProps) {
       ]);
     },
     [updateCharges]
+  );
+
+  const chargeMachine = useCallback(
+    (options: { machineId: string; attempt: string }) => {
+      soundRef.current?.play("coin-insert");
+      soundRef.current?.play("start-button");
+      soundRef.current?.play("tip-chime");
+      addGoldenCharge(options);
+    },
+    [addGoldenCharge]
+  );
+
+  useEffect(() => {
+    function storeHouseKeyFromLink() {
+      if (!window.location.hash.startsWith(HOUSE_KEY_HASH_PREFIX)) return;
+      const linkKey = window.location.hash.slice(HOUSE_KEY_HASH_PREFIX.length);
+      const key = (() => {
+        try {
+          return decodeURIComponent(linkKey);
+        } catch {
+          return linkKey;
+        }
+      })();
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}`
+      );
+      if (key === "") {
+        try {
+          window.localStorage.removeItem(HOUSE_KEY_STORAGE_KEY);
+        } catch {}
+        return;
+      }
+      void checkHouseKey({ key })
+        .catch(() => false)
+        .then((isHouseKey) => {
+          if (!isHouseKey) return;
+          try {
+            window.localStorage.setItem(HOUSE_KEY_STORAGE_KEY, key);
+          } catch {}
+        });
+    }
+    storeHouseKeyFromLink();
+    window.addEventListener("hashchange", storeHouseKeyFromLink);
+    return () =>
+      window.removeEventListener("hashchange", storeHouseKeyFromLink);
+  }, []);
+
+  const chargeAsHouse = useCallback(
+    async (options: { machineId: string }) => {
+      const key = readHouseKey();
+      if (key === undefined) return;
+      const attempt = crypto.randomUUID();
+      const isSpent = await retryHouseSpend({
+        spend: () =>
+          withTimeout({
+            promise: spendHouseCharge({
+              key,
+              attempt,
+              machineId: options.machineId,
+            }),
+            ms: SPEND_TIMEOUT_MS,
+          }),
+        wait,
+        retryMs: HOUSE_RETRY_MS,
+      });
+      if (!isSpent) return;
+      soundRef.current?.play("tip-chime");
+      addGoldenCharge({ machineId: options.machineId, attempt });
+    },
+    [addGoldenCharge]
   );
 
   const settleDrop = useCallback(
@@ -582,6 +665,7 @@ export function TipProvider(props: TipProviderProps) {
       heldTokenCode,
       holdToken,
       dropToken,
+      chargeAsHouse,
       goldenCharges,
       applyChargeChanges,
       tokenNotice,
@@ -599,6 +683,7 @@ export function TipProvider(props: TipProviderProps) {
       takeToken,
       heldTokenCode,
       dropToken,
+      chargeAsHouse,
       goldenCharges,
       applyChargeChanges,
       tokenNotice,

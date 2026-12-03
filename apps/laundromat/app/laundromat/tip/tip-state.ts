@@ -30,6 +30,7 @@ export type TipState = {
   heldTokenCode: string | undefined;
   holdToken: (code: string | undefined) => void;
   dropToken: (options: { machineId: string }) => Promise<void>;
+  chargeAsHouse: (options: { machineId: string }) => Promise<void>;
   goldenCharges: OwnGoldenCharge[];
   applyChargeChanges: (changes: { ran: string[]; ended: string[] }) => void;
   tokenNotice: TokenNotice | undefined;
