@@ -1448,6 +1448,12 @@ export function LaundromatScene(props: LaundromatSceneProps) {
           return;
         }
         laundry.start(view.machine);
+        if (
+          view.status.kind === "loaded" &&
+          !goldenChargeMachineIds.includes(view.machine.id)
+        ) {
+          void tip?.chargeAsHouse({ machineId: view.machine.id });
+        }
         return;
       case "door":
         laundry.dispatch({ type: "open-door", machine: view.machine });

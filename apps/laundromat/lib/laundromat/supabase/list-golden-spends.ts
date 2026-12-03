@@ -2,7 +2,7 @@ import "server-only";
 
 import type { LaundromatSql } from "@/lib/laundromat/supabase/get-laundromat-database";
 
-/** Return the attempt, machine and spend time of every tip spent by one of `attempts` into a machine since `since`; throws on a database error. */
+/** Return the attempt, machine and spend time of every spend in `tip_spends` by one of `attempts` into a machine since `since`; throws on a database error. */
 export async function listGoldenSpends(options: {
   client: LaundromatSql;
   attempts: string[];

@@ -430,19 +430,19 @@ export type Database = {
           attempt: string;
           machine_id: string | null;
           spent_at: string;
-          tip_number: number;
+          tip_number: number | null;
         };
         Insert: {
           attempt: string;
           machine_id?: string | null;
           spent_at?: string;
-          tip_number: number;
+          tip_number?: number | null;
         };
         Update: {
           attempt?: string;
           machine_id?: string | null;
           spent_at?: string;
-          tip_number?: number;
+          tip_number?: number | null;
         };
         Relationships: [
           {
