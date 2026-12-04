@@ -35,6 +35,7 @@ export async function logMetricEntry(options: {
     postId: options.postId,
     checkpoint: options.checkpoint,
     values,
+    source: "manual",
   });
   revalidatePath("/cc", "layout");
   return {

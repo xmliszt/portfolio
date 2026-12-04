@@ -9,6 +9,10 @@ import { formatSgt } from "@/lib/cc/format-sgt";
 import { getOriginalUrl } from "@/lib/cc/get-original-url";
 import { getPostCopyText } from "@/lib/cc/get-post-copy-text";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
+import {
+  METRIC_SYNC_GRACE_MS,
+  METRIC_SYNC_PLATFORM_IDS,
+} from "@/lib/cc/metric-sync-platforms";
 import { parsePostAssets } from "@/lib/cc/parse-post-assets";
 import { getCcWorkerStorage } from "@/lib/cc/supabase/get-cc-worker-storage";
 
@@ -20,11 +24,14 @@ const BATCH_SIZE = 10;
 const STALE_CLAIM_MS = 5 * 60_000;
 const MEDIA_LINK_EXPIRES_IN_S = 24 * 60 * 60;
 
-/** Claim up to `BATCH_SIZE` due reminders that are unsent, or were claimed over 5 minutes ago without a `telegram_message_id`, by stamping `sent_at`; send each one, store its `telegram_message_id`, close one of a kind it has no message for or a "post" reminder of a post CC posts by itself or that is already posted, release a reminder whose send failed for a passing reason so the next run retries it, and close one Telegram rejected; return how many were sent. */
+/** Claim up to `BATCH_SIZE` due reminders that are unsent (a "log" reminder of a `METRIC_SYNC_PLATFORM_IDS` post only once `METRIC_SYNC_GRACE_MS` has passed), or were claimed over 5 minutes ago without a `telegram_message_id`, by stamping `sent_at`; send each one, store its `telegram_message_id`, close one of a kind it has no message for or a "post" reminder of a post CC posts by itself or that is already posted, release a reminder whose send failed for a passing reason so the next run retries it, and close one Telegram rejected; return how many were sent. */
 export async function sendDueReminders(options: { now: Date }) {
   const sql = getCcDatabase();
   const staleBefore = new Date(
     options.now.getTime() - STALE_CLAIM_MS
+  ).toISOString();
+  const syncGraceStart = new Date(
+    options.now.getTime() - METRIC_SYNC_GRACE_MS
   ).toISOString();
   const reminders = await sql<
     (CcRow<"reminders"> & { post: CcRow<"posts"> })[]
@@ -35,6 +42,11 @@ export async function sendDueReminders(options: { now: Date }) {
     where fire_at <= ${options.now.toISOString()}
       and (sent_at is null or (telegram_message_id is null and sent_at < ${staleBefore}))
       and done_at is null
+      and not (
+        reminders.kind = 'log'
+        and posts.platform = any(${sql.array([...METRIC_SYNC_PLATFORM_IDS])}::text[])
+        and fire_at > ${syncGraceStart}
+      )
     order by fire_at asc
     limit ${BATCH_SIZE}
   `;

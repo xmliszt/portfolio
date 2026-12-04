@@ -4,7 +4,7 @@ Run `npm run dev --workspace @portfolio/command-center` from the repository root
 
 The app serves `/`, `/login`, `/calendar`, `/composer`, and the other page routes on the current deployment host. The Supabase session cookies are scoped to that host. Sign in separately on each Vercel preview. The production origin for links sent through Telegram is `https://cc.liyuxuan.dev`.
 
-Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts the flow. Register the exact HTTPS callback URL for each host where you need to connect Threads. Telegram webhook setup registers the production `/api/cc/telegram` endpoint. The existing scheduled endpoints are `/api/cc/threads/sync`, `/api/cc/keywords/run`, `/api/cc/reminders/run`, `/api/cc/rules/run`, and `/api/cc/publish/run`.
+Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts the flow. Register the exact HTTPS callback URL for each host where you need to connect Threads. Telegram webhook setup registers the production `/api/cc/telegram` endpoint. The existing scheduled endpoints are `/api/cc/metrics/sync` (hourly: public post counts and Threads insights), `/api/cc/keywords/run`, `/api/cc/reminders/run`, `/api/cc/rules/run`, and `/api/cc/publish/run`. `/api/cc/threads/sync` runs the Threads sync alone, on demand.
 
 ## Environment variables
 

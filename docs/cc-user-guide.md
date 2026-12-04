@@ -21,7 +21,7 @@ The left rail has seven sections:
 | OVERVIEW    | `/`         | See what is due now, the run sheet and the campaign's numbers                        |
 | CALENDAR    | `/calendar` | See the week, move or skip a slot                                                    |
 | COMPOSER    | `/composer` | Write and check a post, attach media, fork, schedule, auto-post, delete              |
-| LOG NUMBERS | `/log`      | Type in each post's numbers at +1 h, +24 h and +7 d                                  |
+| LOG NUMBERS | `/log`      | Type in numbers the hourly sync could not read                                       |
 | INSIGHTS    | `/insights` | Compare platforms, targets, hashtags, posting hours, keywords                        |
 | NEW         | `/new`      | Schedule a post, create a campaign, start a smart campaign, run the schedule planner |
 | SETTINGS    | `/settings` | Theme, integrations, edit the focused campaign                                       |
@@ -60,20 +60,20 @@ Posts outside every campaign are **OTHER** posts. They show on OVERVIEW and in C
 
 ## Platforms
 
-| Platform     | Auto-post      | Text limit                    | Logged numbers                                                                              |
-| ------------ | -------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| X            | Yes            | 280 (links count 23, emoji 2) | impressions, likes, replies, reposts, profile visits                                        |
-| Threads      | Yes            | 500                           | views, likes, replies, shares, reposts, quotes (synced daily)                               |
-| Bluesky      | Yes            | 300                           | likes, replies, reposts, quotes                                                             |
-| Instagram    | No, from phone | 2200                          | views, likes, comments, shares, saves, viewers, follows                                     |
-| TikTok       | No, from phone | 2200                          | views, likes, comments, shares, favorites, viewers, new followers                           |
-| Reddit       | No             | title 300                     | views, upvotes, comments, shares                                                            |
-| 小红书       | No, from phone | title 20, text 1000           | 观看, 点赞, 收藏, 评论, 分享, 涨粉                                                          |
-| 视频号       | No, from phone | 1000                          | 播放, 点赞, 评论, 转发, 收藏                                                                |
-| 朋友圈       | No, from phone | —                             | 点赞, 评论                                                                                  |
-| YouTube      | No             | title 100                     | views, likes, comments, shares, subscribers                                                 |
-| LinkedIn     | No             | 3000                          | impressions, likes as reactions, comments, shares as sends, saves, members reached, reposts |
-| Product Hunt | No             | tagline 60, text 260          | upvotes, comments, rank                                                                     |
+| Platform     | Auto-post      | Text limit                    | Logged numbers                                                                            |
+| ------------ | -------------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| X            | Yes            | 280 (links count 23, emoji 2) | impressions, likes, replies, reposts (likes and replies synced)                           |
+| Threads      | Yes            | 500                           | views, likes, replies, shares (synced)                                                    |
+| Bluesky      | Yes            | 300                           | likes, replies, reposts, bookmarks (synced)                                               |
+| Instagram    | No, from phone | 2200                          | views, likes, comments, shares, saves (likes and comments synced)                         |
+| TikTok       | No, from phone | 2200                          | views, likes, comments, shares, favorites (synced)                                        |
+| Reddit       | No             | title 300                     | views, upvotes, comments, shares                                                          |
+| 小红书       | No, from phone | title 20, text 1000           | 观看, 点赞, 收藏, 评论, 分享 (点赞, 收藏, 评论, 分享 synced)                              |
+| 视频号       | No, from phone | 1000                          | 播放, 点赞, 评论, 转发, 收藏                                                              |
+| 朋友圈       | No, from phone | —                             | 点赞, 评论                                                                                |
+| YouTube      | No             | title 100                     | views, likes, comments, shares (views and likes synced)                                   |
+| LinkedIn     | No             | 3000                          | impressions, likes as reactions, comments, reposts, saves (reactions and comments synced) |
+| Product Hunt | No             | tagline 60, text 260          | upvotes, comments, rank                                                                   |
 
 For platforms without auto-post, the owner posts by hand: CC copies the text and opens the platform's composer. Then the post is marked posted with its live link.
 
@@ -249,8 +249,8 @@ Follow-ups never introduce the product again. A daily rules job suggests reposts
 
 - **QUICK ENTRY** lists each post due for numbers at +1 h, +24 h or +7 d after it was marked posted. Below each row, **OR PASTE A LINE** takes all the numbers at once. **EXTRA ENTRY FOR** adds a row for any posted post. **REPLY ON TELEGRAM INSTEAD** (collapsed) shows the Telegram format.
 - Type the numbers in the platform's own fields and press Enter to save. Tab moves between fields.
-- The same numbers can be sent as one Telegram reply to a "📊 Log numbers" message, in the order the message lists, separated by spaces. Use `-` to skip one. `1.2k`, `1,240` and `1.2万` are accepted. Send `undo` to remove the last entry.
-- Threads numbers are synced automatically each day for main posts.
+- The same numbers can be sent as one Telegram reply to a "📊 Log numbers" message, in the order the message lists, separated by spaces. Use `-` to skip one. `1.2k`, `1,240` and `1.2万` are accepted. Send `undo` to remove your last entry; synced entries are never undone.
+- Numbers for X, Threads, Bluesky, TikTok, Instagram, 小红书, YouTube and LinkedIn are synced every hour for main posts, at +1 h, +24 h, +7 d and once a day up to 30 days. On those platforms a post shows up here, and on Telegram, only when the sync could not read its numbers 3 hours after the check was due.
 - Do not invent numbers. Only log what the platform's insights screen shows.
 
 ## INSIGHTS
@@ -281,7 +281,7 @@ The owner's bot sends:
 
 - `⏰ Post now`, 10 minutes before each manual post.
 - `💬 Reply to comments`, 30 minutes after posting.
-- `📊 Log numbers`, at +1 h, +24 h and +7 d.
+- `📊 Log numbers`, at +1 h, +24 h and +7 d for Reddit, 视频号, 朋友圈 and Product Hunt; for synced platforms only when the sync failed, 3 hours later.
 - Repost suggestions from the rules job.
 - Auto-post results.
 

@@ -179,6 +179,7 @@ export type Database = {
           reposts: number | null
           saves: number | null
           shares: number | null
+          source: string
           upvotes: number | null
           views: number | null
         }
@@ -198,6 +199,7 @@ export type Database = {
           reposts?: number | null
           saves?: number | null
           shares?: number | null
+          source?: string
           upvotes?: number | null
           views?: number | null
         }
@@ -217,6 +219,7 @@ export type Database = {
           reposts?: number | null
           saves?: number | null
           shares?: number | null
+          source?: string
           upvotes?: number | null
           views?: number | null
         }
