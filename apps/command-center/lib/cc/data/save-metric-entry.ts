@@ -16,6 +16,7 @@ export async function saveMetricEntry(options: {
   postId: string;
   checkpoint: Checkpoint;
   values: { [field in MetricField]?: number | undefined };
+  source: "manual" | "sync";
 }) {
   const sql = getCcDatabase();
   const now = new Date().toISOString();
@@ -31,6 +32,7 @@ export async function saveMetricEntry(options: {
       post_id: options.postId,
       checkpoint: options.checkpoint,
       captured_at: now,
+      source: options.source,
       ...values,
     })}
     returning *

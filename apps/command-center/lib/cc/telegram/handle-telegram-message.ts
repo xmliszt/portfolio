@@ -87,6 +87,7 @@ export async function handleTelegramMessage(options: {
         postId: reminder.post_id,
         checkpoint,
         values: parsed.values,
+        source: "manual",
       });
       const summary = platform.metrics
         .filter((field) => parsed.values[field] !== undefined)

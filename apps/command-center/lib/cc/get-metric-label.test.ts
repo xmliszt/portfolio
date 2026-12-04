@@ -13,8 +13,8 @@ test("uses the platform's own name for a metric", () => {
     "impressions"
   );
   assert.equal(
-    getMetricLabel({ platformId: "xiaohongshu", field: "follows" }),
-    "涨粉"
+    getMetricLabel({ platformId: "xiaohongshu", field: "saves" }),
+    "收藏"
   );
 });
 

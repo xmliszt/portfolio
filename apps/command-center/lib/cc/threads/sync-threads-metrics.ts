@@ -137,7 +137,12 @@ export async function syncThreadsMetrics(options: { now: Date }) {
         return [];
       }
       try {
-        await saveMetricEntry({ postId: match.postId, checkpoint, values });
+        await saveMetricEntry({
+          postId: match.postId,
+          checkpoint,
+          values,
+          source: "sync",
+        });
       } catch (saveError) {
         console.warn(
           `[cc/threads] saving ${checkpoint} for post ${match.postId} failed: ${saveError instanceof Error ? saveError.message : String(saveError)}`

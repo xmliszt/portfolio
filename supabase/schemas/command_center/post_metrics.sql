@@ -3,6 +3,7 @@ create table "command_center"."post_metrics" (
   "post_id" uuid not null references "command_center"."posts" ("id") on delete cascade,
   "checkpoint" text not null check ("checkpoint" in ('1h', '24h', '7d', 'extra')),
   "captured_at" timestamptz not null default now(),
+  "source" text not null default 'manual' check ("source" in ('manual', 'sync')),
   "views" integer,
   "likes" integer,
   "comments" integer,

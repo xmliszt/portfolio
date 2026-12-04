@@ -1,6 +1,6 @@
+import type { MetricValues } from "./metric-values";
+import { parseMetricCount } from "./parse-metric-count";
 import type { MetricField } from "./platforms";
-
-type MetricValues = { [field in MetricField]?: number | undefined };
 
 type ParsedMetricLine =
   | { kind: "ok"; values: MetricValues }
@@ -9,30 +9,14 @@ type ParsedMetricLine =
 
 const SKIP_TOKENS = ["-", "_", "—"];
 
-const MULTIPLIERS: { [suffix: string]: number } = {
-  "": 1,
-  k: 1_000,
-  m: 1_000_000,
-  w: 10_000,
-  万: 10_000,
-};
-
-const MAX_METRIC_VALUE = 2_147_483_647;
-
 function parseToken(token: string) {
   if (SKIP_TOKENS.includes(token)) {
     return { kind: "skip" } as const;
   }
-  const match = /^#?(\d+(?:\.\d+)?)([kmw万]?)$/i.exec(token);
-  const multiplier = match ? MULTIPLIERS[match[2].toLowerCase()] : undefined;
-  if (!match || multiplier === undefined) {
-    return { kind: "unreadable" } as const;
-  }
-  const value = Math.round(Number(match[1]) * multiplier);
-  if (value > MAX_METRIC_VALUE) {
-    return { kind: "unreadable" } as const;
-  }
-  return { kind: "number", value } as const;
+  const value = parseMetricCount(token);
+  return value === undefined
+    ? ({ kind: "unreadable" } as const)
+    : ({ kind: "number", value } as const);
 }
 
 /** Parse one reply line of numbers into `fields` in order, or recognise `undo`. */

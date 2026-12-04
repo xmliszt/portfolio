@@ -9,8 +9,18 @@ function hoursBefore(hours: number) {
   return new Date(now.getTime() - hours * 3_600_000);
 }
 
-test("picks 24h from 20 to 48 hours after posting", () => {
-  for (const hours of [20, 30, 48]) {
+test("picks 1h from 1 to 3 hours after posting", () => {
+  for (const hours of [1, 2, 2.9]) {
+    assert.equal(
+      pickSyncCheckpoint({ postedAt: hoursBefore(hours), now, existing: [] }),
+      "1h",
+      `${hours} h`
+    );
+  }
+});
+
+test("picks 24h from 24 to 48 hours after posting", () => {
+  for (const hours of [24, 30, 48]) {
     assert.equal(
       pickSyncCheckpoint({ postedAt: hoursBefore(hours), now, existing: [] }),
       "24h",
@@ -19,8 +29,8 @@ test("picks 24h from 20 to 48 hours after posting", () => {
   }
 });
 
-test("picks 7d from 6.5 to 8 days after posting", () => {
-  for (const hours of [156, 170, 192]) {
+test("picks 7d from 7 to 8 days after posting", () => {
+  for (const hours of [168, 180, 192]) {
     assert.equal(
       pickSyncCheckpoint({ postedAt: hoursBefore(hours), now, existing: [] }),
       "7d",
@@ -29,11 +39,21 @@ test("picks 7d from 6.5 to 8 days after posting", () => {
   }
 });
 
-test("picks extra outside the windows", () => {
-  for (const hours of [2, 19.5, 49, 100, 200, 600]) {
+test("picks extra outside the windows up to 30 days", () => {
+  for (const hours of [3, 20, 49, 100, 160, 200, 720]) {
     assert.equal(
       pickSyncCheckpoint({ postedAt: hoursBefore(hours), now, existing: [] }),
       "extra",
+      `${hours} h`
+    );
+  }
+});
+
+test("skips posts under 1 hour or over 30 days old", () => {
+  for (const hours of [0.5, 721]) {
+    assert.equal(
+      pickSyncCheckpoint({ postedAt: hoursBefore(hours), now, existing: [] }),
+      undefined,
       `${hours} h`
     );
   }
