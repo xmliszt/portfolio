@@ -44,7 +44,7 @@ export async function syncPostReminders(options: {
     delete from command_center.reminders
     where post_id = ${options.postId}
       and sent_at is null
-      and kind <> all(${sql.array(uniq(planned.map((reminder) => reminder.kind)))}::text[])
+      and kind <> all(${sql.textArray(uniq(planned.map((reminder) => reminder.kind)))}::text[])
   `;
   const plannedPost = planned.find((reminder) => reminder.kind === "post");
   if (plannedPost !== undefined) {

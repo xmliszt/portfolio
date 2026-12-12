@@ -10,7 +10,7 @@ export async function listPostMetrics(options: { postIds: string[] }) {
   const data = await sql<CcRow<"post_metrics">[]>`
     select *
     from command_center.post_metrics
-    where post_id = any(${sql.array(options.postIds)}::uuid[])
+    where post_id = any(${sql.textArray(options.postIds)}::uuid[])
     order by captured_at asc
   `;
   return data;

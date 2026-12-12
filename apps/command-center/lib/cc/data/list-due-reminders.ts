@@ -30,7 +30,7 @@ export async function listDueReminders(options: { now: Date }) {
         and post_id in (
           select id
           from command_center.posts
-          where platform = any(${sql.array([...METRIC_SYNC_PLATFORM_IDS])}::text[])
+          where platform = any(${sql.textArray(METRIC_SYNC_PLATFORM_IDS)}::text[])
         )
       )
     order by fire_at asc

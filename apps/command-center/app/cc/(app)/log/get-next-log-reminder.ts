@@ -16,7 +16,7 @@ export async function getNextLogReminder(options: {
     select *
     from command_center.reminders
     where kind = 'log'
-      and post_id = any(${sql.array(options.postIds)}::uuid[])
+      and post_id = any(${sql.textArray(options.postIds)}::uuid[])
       and fire_at > ${options.now.toISOString()}
       and done_at is null
     order by fire_at asc

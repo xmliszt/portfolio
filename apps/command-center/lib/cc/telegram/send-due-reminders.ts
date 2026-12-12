@@ -44,7 +44,7 @@ export async function sendDueReminders(options: { now: Date }) {
       and done_at is null
       and not (
         reminders.kind = 'log'
-        and posts.platform = any(${sql.array([...METRIC_SYNC_PLATFORM_IDS])}::text[])
+        and posts.platform = any(${sql.textArray(METRIC_SYNC_PLATFORM_IDS)}::text[])
         and fire_at > ${syncGraceStart}
       )
     order by fire_at asc

@@ -12,7 +12,7 @@ export async function listPostCampaignIds(options: {
   const data = await sql<Pick<CcRow<"posts">, "id" | "campaign_id">[]>`
     select id, campaign_id
     from command_center.posts
-    where id = any(${sql.array([...options.postIds])}::uuid[])
+    where id = any(${sql.textArray(options.postIds)}::uuid[])
   `;
   return data;
 }

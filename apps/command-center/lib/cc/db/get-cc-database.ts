@@ -1,11 +1,13 @@
 import "server-only";
 
+import { cache } from "react";
 import { createAppDatabase } from "@portfolio/shared/create-app-database";
 import { after } from "next/server";
-import { cache } from "react";
+
+const POSTGRES_TEXT_ARRAY_OID = 1009;
 
 let database:
-  | { sql: ReturnType<typeof createAppDatabase>; activeUses: number }
+  | { sql: ReturnType<typeof createCcDatabase>; activeUses: number }
   | undefined;
 
 export const getCcDatabase = cache(function getCcDatabase() {
@@ -35,5 +37,8 @@ function createCcDatabase() {
   sql.options.parsers[1184] = (value: string) =>
     value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
   sql.options.parsers[20] = (value: string) => Number(value);
-  return sql;
+  return Object.assign(sql, {
+    textArray: (values: readonly string[]) =>
+      sql.array([...values], POSTGRES_TEXT_ARRAY_OID),
+  });
 }

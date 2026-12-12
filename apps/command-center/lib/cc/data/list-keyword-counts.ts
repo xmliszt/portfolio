@@ -13,7 +13,7 @@ export async function listKeywordCounts(options: {
   const data = await sql<CcRow<"keyword_counts">[]>`
     select *
     from command_center.keyword_counts
-    where keyword_id = any(${sql.array(options.keywordIds)}::uuid[])
+    where keyword_id = any(${sql.textArray(options.keywordIds)}::uuid[])
       and source = 'x'
       and day >= ${options.sinceDay}
   `;

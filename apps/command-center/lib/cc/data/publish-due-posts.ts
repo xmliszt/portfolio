@@ -63,7 +63,7 @@ export async function publishDuePosts(options: { now: Date }) {
     from command_center.posts
     where auto_publish = ${true}
       and status = 'scheduled'
-      and platform = any(${sql.array([...AUTO_PUBLISH_PLATFORM_IDS])}::text[])
+      and platform = any(${sql.textArray(AUTO_PUBLISH_PLATFORM_IDS)}::text[])
       and publish_error is null
       and publish_claimed_at is null
     order by scheduled_at asc, created_at asc, id asc
@@ -91,7 +91,7 @@ export async function publishDuePosts(options: { now: Date }) {
         >`
     select id, kind, status, scheduled_at, posted_at, auto_publish, publish_error
     from command_center.posts
-    where id = any(${sql.array(parentIds)}::uuid[])
+    where id = any(${sql.textArray(parentIds)}::uuid[])
   `;
   const parentsById = keyBy(parents, (parent) => parent.id);
   const states = pending.map((candidate) => ({

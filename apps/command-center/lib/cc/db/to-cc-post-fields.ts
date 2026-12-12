@@ -14,6 +14,6 @@ export function toCcPostFields(fields: PostFields) {
       Object.entries(rest).filter(([, value]) => value !== undefined)
     ),
     ...(assets === undefined ? {} : { assets: sql.json(assets) }),
-    ...(hashtags === undefined ? {} : { hashtags: sql.array(hashtags) }),
+    ...(hashtags === undefined ? {} : { hashtags: sql.textArray(hashtags) }),
   };
 }

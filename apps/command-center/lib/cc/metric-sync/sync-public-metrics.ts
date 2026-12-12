@@ -37,7 +37,7 @@ export async function syncPublicMetrics(options: { now: Date }) {
       where post_id = posts.id
     ), '[]'::jsonb) post_metrics
     from command_center.posts
-    where platform = any(${sql.array([...PUBLIC_PLATFORM_IDS])}::text[])
+    where platform = any(${sql.textArray(PUBLIC_PLATFORM_IDS)}::text[])
       and campaign_id is not null
       and kind in ('post', 'repost')
       and repost_as <> 'repost'

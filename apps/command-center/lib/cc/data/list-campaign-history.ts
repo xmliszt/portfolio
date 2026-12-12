@@ -33,7 +33,7 @@ export async function listCampaignHistory() {
   const posts = await sql<CcRow<"posts">[]>`
     select *
     from command_center.posts
-    where campaign_id = any(${sql.array(campaignIds)}::uuid[])
+    where campaign_id = any(${sql.textArray(campaignIds)}::uuid[])
       and kind = 'post'
       and variant = 'mine'
       and status in ('posted', 'scheduled')

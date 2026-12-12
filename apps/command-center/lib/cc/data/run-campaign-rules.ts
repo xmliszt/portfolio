@@ -83,7 +83,7 @@ async function applyRuleAction(options: {
           values (
             ${original.campaign_id}, ${original.platform}, 'repost', ${original.id},
             ${original.target}, ${REPOST_TITLE[action.mode]}, ${original.body},
-            ${sql.array(original.hashtags)}::text[], ${link}, ${sql.json(original.assets)}::jsonb,
+            ${sql.textArray(original.hashtags)}::text[], ${link}, ${sql.json(original.assets)}::jsonb,
             ${isQuote ? "scheduled" : "draft"}, ${isQuote ? "quote" : "post"},
             ${action.at}, 'planner', ${original.wave}
           )
@@ -164,7 +164,7 @@ async function runRulesForCampaign(options: { campaignId: string; now: Date }) {
     select post_id
     from command_center.reminders
     where kind = 'repost'
-      and post_id = any(${sql.array(input.posts.map((post) => post.id))}::uuid[])
+      and post_id = any(${sql.textArray(input.posts.map((post) => post.id))}::uuid[])
   `;
 
   const actions = evaluateCampaignRules({
