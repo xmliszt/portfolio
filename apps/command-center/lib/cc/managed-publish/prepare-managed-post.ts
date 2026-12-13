@@ -33,7 +33,10 @@ export function prepareManagedPost(input: {
       message: `CC can publish new ${platform.label} posts. Finish this reply or repost on ${platform.label}.`,
     };
   }
-  const caption = getPostCopyText(input.post);
+  const caption =
+    settings.kind === "instagram" && settings.mediaType === "story"
+      ? ""
+      : getPostCopyText(input.post);
   if (Array.from(caption).length > platform.bodyLimit) {
     return {
       kind: "error",
@@ -101,9 +104,12 @@ export function prepareManagedPost(input: {
         return videos.length === 0 &&
           media.length >= 1 &&
           media.length <= 35 &&
-          media.every((item) => item.kind === "image")
+          media.every(
+            (item) =>
+              item.mimeType === "image/jpeg" || item.mimeType === "image/webp"
+          )
           ? undefined
-          : "TikTok takes one video or 1–35 photos. Set a separate cover in TikTok.";
+          : "TikTok takes one video or 1–35 JPEG or WebP photos. Set a separate cover in TikTok.";
     }
   })();
   return error === undefined

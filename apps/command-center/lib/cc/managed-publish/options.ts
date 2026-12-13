@@ -24,6 +24,7 @@ export type ManagedPublishOptions = {
       allowStitch: boolean;
       ownBrand: boolean;
       paidPartnership: boolean;
+      videoDurationS?: number;
     }
   | {
       kind: "youtube";

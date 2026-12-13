@@ -24,6 +24,16 @@ export async function clearUncertainPublish(options: {
       and publish_error is not null and platform_post_id is null
   `;
   if (
+    post?.publish_provider_request &&
+    post.publish_provider_post_id === null
+  ) {
+    return {
+      kind: "error",
+      message:
+        "CC is still checking this submission. Check again in a few minutes.",
+    } as const;
+  }
+  if (
     post?.publish_provider_post_id &&
     isManagedPublishPlatform(post.platform)
   ) {
@@ -57,6 +67,13 @@ export async function clearUncertainPublish(options: {
           "UniPost still has this submission. CC will check its status again.",
       } as const;
     }
+    if (delivery?.kind !== "failed" || delivery.uncertain) {
+      return {
+        kind: "error",
+        message:
+          "CC could not confirm that UniPost stopped this submission. Check its status in UniPost.",
+      } as const;
+    }
   }
   const cleared = await sql`
     with cleared as (
@@ -64,6 +81,7 @@ export async function clearUncertainPublish(options: {
       set auto_publish = false, publish_error = null, publish_options = null,
           publish_claimed_at = null, publish_provider_post_id = null,
           publish_request_started_at = null, publish_status_checked_at = null,
+          publish_provider_request = null,
           updated_at = now()
       where id = ${options.postId} and status in ('draft', 'scheduled')
         and publish_request_started_at = ${options.startedAt}::text::timestamptz

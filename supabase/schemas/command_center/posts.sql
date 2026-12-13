@@ -10,6 +10,7 @@ create table "command_center"."posts" (
   "posted_at" timestamptz,
   "publish_options" jsonb,
   "publish_provider_post_id" text,
+  "publish_provider_request" jsonb,
   "publish_request_started_at" timestamptz,
   "publish_status_checked_at" timestamptz,
   "status" text not null default 'draft' check ("status" in ('draft', 'scheduled', 'posted', 'skipped')),

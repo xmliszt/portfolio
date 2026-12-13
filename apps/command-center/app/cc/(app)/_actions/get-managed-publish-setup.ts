@@ -2,6 +2,7 @@
 
 import { requireCcOwner } from "@/lib/cc/auth/require-cc-owner";
 import type { PostRow } from "@/lib/cc/data/cc-rows";
+import { signAssetUrls } from "@/lib/cc/data/sign-asset-urls";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getMediaType } from "@/lib/cc/get-media-type";
 import { getManagedAccounts } from "@/lib/cc/managed-publish/get-managed-accounts";
@@ -9,6 +10,7 @@ import { getTikTokPublishOptions } from "@/lib/cc/managed-publish/get-tiktok-pub
 import { isManagedPublishPlatform } from "@/lib/cc/managed-publish/is-managed-publish-platform";
 import { parsePostAssets } from "@/lib/cc/parse-post-assets";
 import { PLATFORMS } from "@/lib/cc/platforms";
+import { getCcOwnerStorage } from "@/lib/cc/supabase/get-cc-owner-storage";
 
 export async function getManagedPublishSetup(options: {
   postId: string;
@@ -39,16 +41,36 @@ export async function getManagedPublishSetup(options: {
   const account =
     result.accounts.find((row) => row.id === options.accountId) ??
     (result.accounts.length === 1 ? result.accounts.at(0) : undefined);
-  const tiktok =
-    post.platform === "tiktok" && account !== undefined
-      ? await getTikTokPublishOptions({
-          accountId: account.id,
-          mediaType: parsePostAssets(post.assets).some(
-            (asset) => getMediaType(asset.path ?? asset.file)?.kind === "video"
-          )
-            ? "video"
-            : "photo",
-        })
-      : undefined;
-  return { kind: "ok", accounts: result.accounts, account, tiktok } as const;
+  if (post.platform !== "tiktok" || account === undefined) {
+    return {
+      kind: "ok",
+      accounts: result.accounts,
+      account,
+      tiktok: undefined,
+      videoUrl: undefined,
+    } as const;
+  }
+  const video = parsePostAssets(post.assets).find(
+    (asset) => getMediaType(asset.path ?? asset.file)?.kind === "video"
+  );
+  const [tiktok, signed] = await Promise.all([
+    getTikTokPublishOptions({
+      accountId: account.id,
+      mediaType: video === undefined ? "photo" : "video",
+    }),
+    signAssetUrls({
+      paths: video?.path === undefined ? [] : [video.path],
+      expiresInS: 20 * 60,
+      isDownload: false,
+      getAssetStorage: getCcOwnerStorage,
+    }),
+  ]);
+  const videoUrl = video?.path === undefined ? undefined : signed[video.path];
+  return {
+    kind: "ok",
+    accounts: result.accounts,
+    account,
+    tiktok,
+    videoUrl,
+  } as const;
 }

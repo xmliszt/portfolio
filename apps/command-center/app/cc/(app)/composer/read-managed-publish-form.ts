@@ -34,6 +34,7 @@ export function readManagedPublishForm(options: {
         allowStitch: fields.has("allowStitch"),
         ownBrand: fields.has("ownBrand"),
         paidPartnership: fields.has("paidPartnership"),
+        videoDurationS: Number(fields.get("videoDurationS")),
       };
   }
 }

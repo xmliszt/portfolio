@@ -75,7 +75,7 @@ export async function submitManagedPublish(options: {
   const sql = getCcDatabase();
   const started = await sql`
     update command_center.posts
-    set publish_request_started_at = now()
+    set publish_request_started_at = now(), publish_provider_request = ${sql.json(body)}
     where id = ${post.id}
       and status in ('draft', 'scheduled')
       and publish_claimed_at = ${post.publish_claimed_at}::text::timestamptz
@@ -93,7 +93,7 @@ export async function submitManagedPublish(options: {
     if (!response.uncertain) {
       await sql`
         update command_center.posts
-        set publish_request_started_at = null
+        set publish_request_started_at = null, publish_provider_request = null
         where id = ${post.id} and publish_claimed_at = ${post.publish_claimed_at}::text::timestamptz
       `;
     }
@@ -113,7 +113,8 @@ export async function submitManagedPublish(options: {
   }
   await sql`
     update command_center.posts
-    set publish_provider_post_id = ${providerPostId}, publish_status_checked_at = null
+    set publish_provider_post_id = ${providerPostId}, publish_status_checked_at = null,
+        publish_provider_request = null, publish_error = null
     where id = ${post.id}
       and publish_claimed_at = ${post.publish_claimed_at}::text::timestamptz
       and status in ('draft', 'scheduled')

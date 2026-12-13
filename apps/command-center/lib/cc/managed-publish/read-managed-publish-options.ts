@@ -74,6 +74,12 @@ export function readManagedPublishOptions(input: {
         allowStitch: value.allowStitch,
         ownBrand: value.ownBrand,
         paidPartnership: value.paidPartnership,
+        videoDurationS:
+          typeof value.videoDurationS === "number" &&
+          Number.isFinite(value.videoDurationS) &&
+          value.videoDurationS > 0
+            ? value.videoDurationS
+            : undefined,
       };
     }
   }

@@ -254,6 +254,7 @@ export type Database = {
           publish_error: string | null
           publish_options: Json
           publish_provider_post_id: string | null
+          publish_provider_request: Json
           publish_request_started_at: string | null
           publish_status_checked_at: string | null
           repost_as: string
@@ -288,6 +289,7 @@ export type Database = {
           publish_error?: string | null
           publish_options?: Json
           publish_provider_post_id?: string | null
+          publish_provider_request?: Json
           publish_request_started_at?: string | null
           publish_status_checked_at?: string | null
           repost_as?: string
@@ -322,6 +324,7 @@ export type Database = {
           publish_error?: string | null
           publish_options?: Json
           publish_provider_post_id?: string | null
+          publish_provider_request?: Json
           publish_request_started_at?: string | null
           publish_status_checked_at?: string | null
           repost_as?: string
@@ -440,6 +443,7 @@ export type Database = {
           publish_error: string | null
           publish_options: Json
           publish_provider_post_id: string | null
+          publish_provider_request: Json
           publish_request_started_at: string | null
           publish_status_checked_at: string | null
           repost_as: string

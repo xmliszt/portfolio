@@ -10,6 +10,7 @@ import { isInternalNavigation } from "@/app/cc/(app)/is-internal-navigation";
 import { canTakeReplies } from "@/lib/cc/can-take-replies";
 import type { PostRow } from "@/lib/cc/data/cc-rows";
 import { getPostCopyText } from "@/lib/cc/get-post-copy-text";
+import { isManagedPublishPlatform } from "@/lib/cc/managed-publish/is-managed-publish-platform";
 import { type PlatformId, PLATFORMS } from "@/lib/cc/platforms";
 
 import { AddReplyButton } from "./add-reply-button";
@@ -63,6 +64,9 @@ export function Composer(props: ComposerProps) {
     .map((post) => post.id)
     .filter((id) => !isEqual(drafts[id], savedDrafts[id]));
   const isDirty = dirtyIds.length > 0;
+  const isStaleForPublishing =
+    isManagedPublishPlatform(props.platformId) &&
+    !isEqual(toPostFields(draft), toPostFields(toDraftFields(props.post)));
   const copyText = getPostCopyText({
     body: draft.body,
     hashtags: parseHashtags(draft.hashtagsText),
@@ -257,6 +261,7 @@ export function Composer(props: ComposerProps) {
           originalRef={draft.originalRef}
           assets={draft.assets}
           dirty={isDirty}
+          staleForPublishing={isStaleForPublishing}
           saving={isSaving}
           saveError={saveError}
           onSave={save}

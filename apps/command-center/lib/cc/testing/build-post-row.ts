@@ -29,6 +29,7 @@ export function buildPostRow(options: Partial<PostRow>): PostRow {
     publish_error: null,
     publish_options: null,
     publish_provider_post_id: null,
+    publish_provider_request: null,
     publish_request_started_at: null,
     publish_status_checked_at: null,
     repost_as: "post",

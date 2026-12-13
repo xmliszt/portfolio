@@ -60,7 +60,7 @@ export async function deletePost(options: {
       select p.id
       from command_center.posts p join tree on tree.id = p.parent_post_id
     ), locked as (
-      select p.id, p.status, p.publish_claimed_at, p.publish_error, p.publish_request_started_at
+      select p.id, p.kind, p.status, p.publish_claimed_at, p.publish_error, p.publish_request_started_at
       from command_center.posts p join tree on tree.id = p.id
       order by p.id
       for update of p
@@ -69,13 +69,18 @@ export async function deletePost(options: {
     where id in (select id from roots)
       and not exists (
         select 1 from locked
-        where status <> 'posted' and (publish_request_started_at is not null
-          or (publish_claimed_at is not null and publish_error is null))
+        where (status <> 'posted' and (publish_request_started_at is not null
+          or (publish_claimed_at is not null and publish_error is null)))
+          or (kind = 'repost' and status = 'posted' and id not in (select id from roots))
       )
     returning id
   `;
   if (deleted.length === 0) {
-    return { kind: "error", message: "CC is posting this right now." };
+    return {
+      kind: "error",
+      message:
+        "The post or a related post changed. Reload and check its status.",
+    };
   }
   revalidatePath("/cc", "layout");
   return { kind: "ok" };

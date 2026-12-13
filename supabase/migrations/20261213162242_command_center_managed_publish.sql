@@ -1,6 +1,7 @@
 alter table "command_center"."posts"
   add column "publish_options" jsonb,
   add column "publish_provider_post_id" text,
+  add column "publish_provider_request" jsonb,
   add column "publish_request_started_at" timestamptz,
   add column "publish_status_checked_at" timestamptz;
 

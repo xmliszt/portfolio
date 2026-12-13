@@ -14,13 +14,23 @@ export async function checkManagedAccount(post: ManagedPost) {
     return `Reconnect the selected ${PLATFORMS[settings.kind].label} account in UniPost.`;
   }
   if (settings.kind !== "tiktok") return undefined;
+  const isVideo = post.media.some((item) => item.kind === "video");
   const creator = await getTikTokPublishOptions({
     accountId: settings.accountId,
-    mediaType: post.media.some((item) => item.kind === "video")
-      ? "video"
-      : "photo",
+    mediaType: isVideo ? "video" : "photo",
   });
   if (creator.kind === "error") return creator.message;
+  if (isVideo && settings.videoDurationS === undefined) {
+    return "CC could not verify the TikTok video duration. Open the post in Composer and review it again.";
+  }
+  if (
+    isVideo &&
+    settings.videoDurationS !== undefined &&
+    creator.maxVideoDurationS !== undefined &&
+    settings.videoDurationS > creator.maxVideoDurationS
+  ) {
+    return `This TikTok account allows videos up to ${creator.maxVideoDurationS} seconds.`;
+  }
   return creator.privacy.includes(settings.privacy) &&
     (!settings.allowComments || creator.canComment) &&
     (!settings.allowDuet || creator.canDuet) &&

@@ -55,6 +55,11 @@ export async function loadPlannerInput(options: { campaignId: string }) {
         scheduledAt:
           post.scheduled_at === null ? undefined : new Date(post.scheduled_at),
         scheduledBy: post.scheduled_by === "planner" ? "planner" : "user",
+        deliveryInProgress:
+          post.publish_request_started_at !== null ||
+          (post.publish_options !== null &&
+            post.publish_claimed_at !== null &&
+            post.publish_error === null),
         wave,
         ...getPostWindow({ plan, platformId: post.platform, wave }),
       },

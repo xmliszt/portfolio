@@ -267,7 +267,7 @@ export async function publishClaimedPost(options: {
     case "pending":
       return result;
     case "error": {
-      const failed = await sql`
+      const failed = await sql<Pick<PostRow, "publish_request_started_at">[]>`
         update command_center.posts
         set publish_error = ${result.message}
         where id = ${options.post.id}
@@ -281,13 +281,19 @@ export async function publishClaimedPost(options: {
           `
               : sql``
           }
-        returning id
+        returning publish_request_started_at
       `;
       if (failed.length === 0) return { kind: "pending" } as const;
       await notifyPublishOutcome({
         post: options.post,
         now: options.now,
-        outcome: { kind: "failed", error: result.message },
+        outcome: {
+          kind: "failed",
+          error: result.message,
+          uncertain: failed.some(
+            (row) => row.publish_request_started_at !== null
+          ),
+        },
       });
       return result;
     }

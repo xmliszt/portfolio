@@ -24,7 +24,7 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 
 Connect the owner’s Instagram professional account, LinkedIn profile or page, TikTok account and YouTube channel in UniPost. Add the workspace API key as a sensitive Production environment variable. In Composer, select a destination account and review its platform-specific options before turning on auto-post or using **Post now via API**.
 
-The existing publish job checks submitted posts until UniPost confirms delivery. If a submission could not be confirmed, check the provider before posting again. A change to an armed post in Composer turns auto-post off so the edited content can be reviewed and approved.
+The existing publish job checks submitted posts until UniPost confirms delivery. If the submission response was lost, CC retries briefly with the original request and key. Check UniPost before clearing an unresolved attempt. A change to an armed post in Composer turns auto-post off so the edited content can be reviewed and approved.
 
 For TikTok, select the audience and confirm the content and music declaration. For YouTube, select the audience and visibility and attach one video. Set separate video covers or thumbnails in the native platform. Use the existing handoff for platforms and formats without a publishing integration.
 

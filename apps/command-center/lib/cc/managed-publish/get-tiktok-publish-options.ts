@@ -38,6 +38,16 @@ export async function getTikTokPublishOptions(options: {
       typeof data.creator_username === "string"
         ? data.creator_username
         : undefined,
+    creatorNickname:
+      typeof data.creator_nickname === "string"
+        ? data.creator_nickname
+        : undefined,
+    maxVideoDurationS:
+      typeof data.max_video_post_duration_sec === "number" &&
+      data.max_video_post_duration_sec > 0
+        ? data.max_video_post_duration_sec
+        : undefined,
+    mediaType: options.mediaType,
     canComment: data.comment_disabled === false,
     canDuet: options.mediaType === "video" && data.duet_disabled === false,
     canStitch: options.mediaType === "video" && data.stitch_disabled === false,

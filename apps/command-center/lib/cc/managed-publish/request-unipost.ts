@@ -7,6 +7,9 @@ import { getUniPostKey } from "./get-unipost-key";
 const TIMEOUT_MS = 25_000;
 const UNIPOST_API = "https://api.unipost.dev/v1";
 
+export const UNIPOST_STATUS_TIMEOUT_MESSAGE =
+  "UniPost has not confirmed this post after 24 hours. CC will keep checking.";
+
 export async function requestUniPost(options: {
   path: string;
   body?: object;

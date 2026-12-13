@@ -28,6 +28,8 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
   const [privacy, setPrivacy] = useState("");
   const [paidPartnership, setPaidPartnership] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [videoDurationS, setVideoDurationS] = useState<number | undefined>();
+  const [videoUnavailable, setVideoUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +92,12 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
   const selectedAccount = accountId ?? setup.account?.id ?? "";
   const creator =
     setup.account?.id === selectedAccount ? setup.tiktok : undefined;
+  const videoReady =
+    creator?.kind !== "ok" ||
+    creator.mediaType !== "video" ||
+    (videoDurationS !== undefined &&
+      (creator.maxVideoDurationS === undefined ||
+        videoDurationS <= creator.maxVideoDurationS));
   return (
     <form
       id={props.formId}
@@ -126,7 +134,7 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
             <option value="">Choose format</option>
             <option value="feed">Feed post</option>
             <option value="reels">Reel</option>
-            <option value="story">Story</option>
+            <option value="story">Story (media only)</option>
           </select>
         </label>
       )}
@@ -175,10 +183,56 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
         )}
       {props.platform === "tiktok" && creator?.kind === "ok" && (
         <>
-          {creator.creatorUsername !== undefined && (
+          {(creator.creatorNickname ?? creator.creatorUsername) !==
+            undefined && (
             <span className="text-muted-foreground basis-full">
-              TikTok account {creator.creatorUsername}
+              TikTok account{" "}
+              {creator.creatorNickname ?? creator.creatorUsername}
             </span>
+          )}
+          {creator.mediaType === "video" && (
+            <>
+              {setup.videoUrl !== undefined && (
+                <video
+                  src={setup.videoUrl}
+                  preload="metadata"
+                  controls
+                  className="aspect-video w-full max-w-[220px] object-contain"
+                  onError={() => setVideoUnavailable(true)}
+                  onLoadedMetadata={(event) => {
+                    const durationS = event.currentTarget.duration;
+                    if (Number.isFinite(durationS) && durationS > 0) {
+                      setVideoDurationS(durationS);
+                      setVideoUnavailable(false);
+                    }
+                  }}
+                />
+              )}
+              <input
+                type="hidden"
+                name="videoDurationS"
+                value={videoDurationS ?? ""}
+              />
+              {creator.maxVideoDurationS !== undefined && (
+                <p
+                  className={
+                    videoReady ? "text-muted-foreground" : "text-cc-warn"
+                  }
+                >
+                  This account allows videos up to {creator.maxVideoDurationS}{" "}
+                  seconds.
+                </p>
+              )}
+              {videoDurationS === undefined && (
+                <p className="text-muted-foreground">
+                  {videoUnavailable
+                    ? "CC could not read the video duration. Try another video."
+                    : setup.videoUrl === undefined
+                      ? "Upload the video to verify its duration."
+                      : "Waiting for the video duration."}
+                </p>
+              )}
+            </>
           )}
           <label className={FIELD_STYLE}>
             Audience
@@ -215,22 +269,26 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
               />{" "}
               Comments
             </label>
-            <label>
-              <input
-                type="checkbox"
-                name="allowDuet"
-                disabled={!creator.canDuet}
-              />{" "}
-              Duet
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                name="allowStitch"
-                disabled={!creator.canStitch}
-              />{" "}
-              Stitch
-            </label>
+            {creator.mediaType === "video" && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    name="allowDuet"
+                    disabled={!creator.canDuet}
+                  />{" "}
+                  Duet
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    name="allowStitch"
+                    disabled={!creator.canStitch}
+                  />{" "}
+                  Stitch
+                </label>
+              </>
+            )}
           </fieldset>
           <fieldset className="flex flex-wrap gap-x-2 gap-y-1">
             <legend>Commercial disclosure</legend>
@@ -257,6 +315,7 @@ export function ManagedPublishFields(props: ManagedPublishFieldsProps) {
               type="checkbox"
               name="confirmed"
               required
+              disabled={!videoReady}
               checked={confirmed}
               onChange={(event) => setConfirmed(event.currentTarget.checked)}
             />{" "}

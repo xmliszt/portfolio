@@ -20,6 +20,7 @@ type AutoPublishControlProps = {
   post: PostRow;
   platformId: AutoPublishPlatformId;
   dirty: boolean;
+  stale?: boolean;
 };
 
 export function AutoPublishControl(props: AutoPublishControlProps) {
@@ -134,7 +135,7 @@ export function AutoPublishControl(props: AutoPublishControlProps) {
       type="button"
       size="sm"
       onClick={handlePostNow}
-      disabled={isPending || props.dirty}
+      disabled={isPending || props.dirty || props.stale}
     >
       {isPending ? "WORKING…" : "POST NOW VIA API"}
     </CcButton>
@@ -241,6 +242,7 @@ export function AutoPublishControl(props: AutoPublishControlProps) {
                 disabled={
                   isPending ||
                   props.dirty ||
+                  props.stale ||
                   post.status !== "scheduled" ||
                   post.scheduled_at === null
                 }
@@ -271,6 +273,11 @@ export function AutoPublishControl(props: AutoPublishControlProps) {
       {props.dirty && post.publish_claimed_at === null && (
         <p className="text-muted-foreground text-[11px]">
           Save first: CC posts the saved text.
+        </p>
+      )}
+      {props.stale && !props.dirty && (
+        <p className="text-cc-warn text-[12px]">
+          Reload Composer to review the latest saved version before publishing.
         </p>
       )}
       {message !== undefined && (

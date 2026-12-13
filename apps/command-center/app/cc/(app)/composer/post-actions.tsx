@@ -34,6 +34,7 @@ type PostActionsProps = {
   originalRef: string;
   assets: readonly PostAsset[];
   dirty: boolean;
+  staleForPublishing: boolean;
   saving: boolean;
   saveError: string | undefined;
   onSave: () => void;
@@ -190,6 +191,7 @@ export function PostActions(props: PostActionsProps) {
               post={props.post}
               platformId={props.platformId}
               dirty={props.dirty}
+              stale={props.staleForPublishing}
             />
           </div>
         )}
