@@ -48,19 +48,34 @@ export async function deletePost(options: {
   if (blocker !== undefined) return { kind: "error", message: blocker };
 
   const deleted = await sql`
+    with recursive roots as (
+      select id
+      from command_center.posts
+      where id = ${post.id}
+        or (${post.variant === "mine"} and variant_group = ${post.variant_group}::uuid
+          and variant = 'chatgpt')
+    ), tree as (
+      select id from roots
+      union
+      select p.id
+      from command_center.posts p join tree on tree.id = p.parent_post_id
+    ), locked as (
+      select p.id, p.status, p.publish_claimed_at, p.publish_error, p.publish_request_started_at
+      from command_center.posts p join tree on tree.id = p.id
+      order by p.id
+      for update of p
+    )
     delete from command_center.posts
-    where id = ${post.id} and publish_claimed_at is not distinct from ${post.publish_claimed_at}::timestamptz
+    where id in (select id from roots)
+      and not exists (
+        select 1 from locked
+        where status <> 'posted' and (publish_request_started_at is not null
+          or (publish_claimed_at is not null and publish_error is null))
+      )
     returning id
   `;
   if (deleted.length === 0) {
     return { kind: "error", message: "CC is posting this right now." };
-  }
-  if (post.variant === "mine" && post.variant_group !== null) {
-    await sql`
-      delete from command_center.posts
-      where variant_group = ${post.variant_group}
-        and variant = 'chatgpt'
-    `;
   }
   revalidatePath("/cc", "layout");
   return { kind: "ok" };

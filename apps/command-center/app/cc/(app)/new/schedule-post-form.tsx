@@ -13,8 +13,8 @@ import {
   type ScheduleContext,
 } from "@/app/cc/(app)/calendar/schedule-clash-warning";
 import { SuggestSlotButton } from "@/app/cc/(app)/calendar/suggest-slot-button";
-import type { AutoPublishPlatformId } from "@/lib/cc/auto-publish-platforms";
-import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
+import type { NativeAutoPublishPlatformId } from "@/lib/cc/auto-publish-platforms";
+import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import {
   type Platform,
   PLATFORM_IDS,
@@ -47,7 +47,7 @@ const POST_TYPE_LABELS: { [type in PostType]: string } = {
   repost: "Repost (no text)",
 };
 
-const ORIGINAL_HINTS: { [platform in AutoPublishPlatformId]: string } = {
+const ORIGINAL_HINTS: { [platform in NativeAutoPublishPlatformId]: string } = {
   x: "The post's x.com link.",
   threads: "A link to one of your last 50 threads.",
   bluesky: "The post's bsky.app link.",
@@ -72,7 +72,7 @@ export function SchedulePostForm(props: SchedulePostFormProps) {
   const [result, setResult] = useState<Result>({ kind: "idle" });
   const [isPending, startTransition] = useTransition();
 
-  const autoPlatformId = isAutoPublishPlatform(platformId)
+  const autoPlatformId = isNativeAutoPublishPlatform(platformId)
     ? platformId
     : undefined;
   const type =

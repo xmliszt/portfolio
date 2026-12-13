@@ -252,6 +252,10 @@ export type Database = {
           project: string | null
           publish_claimed_at: string | null
           publish_error: string | null
+          publish_options: Json
+          publish_provider_post_id: string | null
+          publish_request_started_at: string | null
+          publish_status_checked_at: string | null
           repost_as: string
           scheduled_at: string | null
           scheduled_by: string
@@ -282,6 +286,10 @@ export type Database = {
           project?: string | null
           publish_claimed_at?: string | null
           publish_error?: string | null
+          publish_options?: Json
+          publish_provider_post_id?: string | null
+          publish_request_started_at?: string | null
+          publish_status_checked_at?: string | null
           repost_as?: string
           scheduled_at?: string | null
           scheduled_by?: string
@@ -312,6 +320,10 @@ export type Database = {
           project?: string | null
           publish_claimed_at?: string | null
           publish_error?: string | null
+          publish_options?: Json
+          publish_provider_post_id?: string | null
+          publish_request_started_at?: string | null
+          publish_status_checked_at?: string | null
           repost_as?: string
           scheduled_at?: string | null
           scheduled_by?: string
@@ -426,6 +438,10 @@ export type Database = {
           project: string | null
           publish_claimed_at: string | null
           publish_error: string | null
+          publish_options: Json
+          publish_provider_post_id: string | null
+          publish_request_started_at: string | null
+          publish_status_checked_at: string | null
           repost_as: string
           scheduled_at: string | null
           scheduled_by: string

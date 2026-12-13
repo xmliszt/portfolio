@@ -15,6 +15,7 @@ export async function markPostPosted(options: {
     postId: options.postId,
     url: options.url,
     platformPostId: undefined,
+    manual: true,
   });
   revalidatePath("/cc", "layout");
   return post;

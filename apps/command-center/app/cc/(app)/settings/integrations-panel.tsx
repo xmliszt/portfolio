@@ -8,11 +8,13 @@ import { disconnectThreads } from "@/app/cc/(app)/_actions/disconnect-threads";
 import { THREADS_REDIRECT_URI } from "@/lib/cc/threads/threads-api";
 
 import type { ThreadsStatus } from "./get-threads-status";
+import { UniPostConnectControl } from "./unipost-connect-control";
 
 type IntegrationsPanelProps = {
   threads: ThreadsStatus;
   xPosting: boolean;
   blueskyPosting: boolean;
+  uniPostConfigured: boolean;
 };
 
 export function IntegrationsPanel(props: IntegrationsPanelProps) {
@@ -44,7 +46,7 @@ export function IntegrationsPanel(props: IntegrationsPanelProps) {
   return (
     <Panel
       title="Integrations"
-      aside="Threads sync 10:20 SGT · X, Threads, Bluesky auto-post"
+      aside="Publishing and metrics"
       bodyClassName="flex flex-col gap-y-3 px-3 py-2.5"
     >
       {(() => {
@@ -177,6 +179,30 @@ export function IntegrationsPanel(props: IntegrationsPanelProps) {
           </>
         )}
       </p>
+      <div className="text-muted-foreground flex flex-col gap-y-1 border-t pt-3 text-[12px]">
+        <p className="text-foreground font-bold">
+          UniPost · Instagram, LinkedIn, TikTok and YouTube
+        </p>
+        {props.uniPostConfigured ? (
+          <>
+            <p>Select the publishing account and options in Composer.</p>
+            <UniPostConnectControl />
+          </>
+        ) : (
+          <p>
+            Add <code>CC_UNIPOST_API_KEY</code> in Vercel and redeploy to use
+            the connected accounts.
+          </p>
+        )}
+        <a
+          className="text-primary w-fit underline"
+          href="https://app.unipost.dev"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Manage UniPost accounts
+        </a>
+      </div>
       {error !== undefined && (
         <span role="alert" className="text-cc-warn text-[11px]">
           {error}

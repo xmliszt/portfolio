@@ -13,6 +13,7 @@ import { getCcWorkerStorage } from "@/lib/cc/supabase/get-cc-worker-storage";
 import { markPostLive } from "./mark-post-live";
 import { notifyPublishOutcome } from "./notify-publish-outcome";
 import { publishClaimedPost } from "./publish-claimed-post";
+import { reconcileManagedPublishes } from "./reconcile-managed-publishes";
 
 const MINUTE_MS = 60_000;
 const PENDING_LIMIT = 50;
@@ -21,6 +22,7 @@ const STUCK_AFTER_MS = 10 * MINUTE_MS;
 /** Finish posts claimed over 10 minutes ago that the platform already took (`platform_post_id` set) by marking them live, fail the other claimed posts that never finished and the auto-posts `getAutoPublishState` calls missed, then claim the earliest due auto-post by stamping `publish_claimed_at` and publish it; return how many went live and how many failed. */
 export async function publishDuePosts(options: { now: Date }) {
   const sql = getCcDatabase();
+  const reconciled = await reconcileManagedPublishes(options);
   const nowIso = options.now.toISOString();
   const stuckBefore = new Date(
     options.now.getTime() - STUCK_AFTER_MS
@@ -54,6 +56,7 @@ export async function publishDuePosts(options: { now: Date }) {
     where status in ('draft', 'scheduled')
       and publish_error is null
       and platform_post_id is null
+      and publish_provider_post_id is null
       and publish_claimed_at < ${stuckBefore}
     returning *
   `;
@@ -116,6 +119,10 @@ export async function publishDuePosts(options: { now: Date }) {
                 update command_center.posts
                 set publish_claimed_at = ${nowIso}, publish_error = ${state.reason}
                 where id = ${candidate.id}
+                  and auto_publish = true
+                  and status = 'scheduled'
+                  and updated_at = ${candidate.updated_at}::text::timestamptz
+                  and scheduled_at is not distinct from ${candidate.scheduled_at}::text::timestamptz
                   and publish_claimed_at is null
                   and publish_error is null
                 returning *
@@ -139,8 +146,8 @@ export async function publishDuePosts(options: { now: Date }) {
     )
   );
 
-  const failedEarly = stuck.length + missedPosts.length;
-  const finished = livePosts.length;
+  const failedEarly = reconciled.failed + stuck.length + missedPosts.length;
+  const finished = reconciled.published + livePosts.length;
   const candidate = states.find(({ state }) => state.kind === "due")?.candidate;
   if (candidate === undefined)
     return { published: finished, failed: failedEarly };
@@ -151,6 +158,8 @@ export async function publishDuePosts(options: { now: Date }) {
     where id = ${candidate.id}
       and auto_publish = ${true}
       and status = 'scheduled'
+      and updated_at = ${candidate.updated_at}::text::timestamptz
+      and scheduled_at is not distinct from ${candidate.scheduled_at}::text::timestamptz
       and publish_claimed_at is null
       and publish_error is null
     returning *
@@ -162,7 +171,8 @@ export async function publishDuePosts(options: { now: Date }) {
     now: options.now,
     getAssetStorage: getCcWorkerStorage,
   });
-  return result.kind === "ok"
-    ? { published: finished + 1, failed: failedEarly }
-    : { published: finished, failed: failedEarly + 1 };
+  return {
+    published: finished + Number(result.kind === "ok"),
+    failed: failedEarly + Number(result.kind === "error"),
+  };
 }

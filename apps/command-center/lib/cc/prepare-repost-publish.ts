@@ -1,7 +1,7 @@
 import type { Json } from "./supabase/__generated__/types";
 import { resolveXPostId } from "./x/resolve-x-post-id";
 import { appendLink } from "./append-link";
-import type { AutoPublishPlatformId } from "./auto-publish-platforms";
+import type { NativeAutoPublishPlatformId } from "./auto-publish-platforms";
 import { getPostCopyText } from "./get-post-copy-text";
 import { getRepostMode } from "./get-repost-mode";
 import { parsePostAssets } from "./parse-post-assets";
@@ -26,7 +26,7 @@ type RepostPublishPlan<T extends OriginalPost> =
 /** Return how `post` goes out on `platformId` (a new post, a quote of `original`, or a plain repost of it) with the text, media and topic to send, or why it cannot; an X quote gets the original's status link added to its text. */
 export function prepareRepostPublish<T extends OriginalPost>(options: {
   post: PublishPost;
-  platformId: AutoPublishPlatformId;
+  platformId: NativeAutoPublishPlatformId;
   original: T | undefined;
 }):
   | {

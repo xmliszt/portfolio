@@ -22,6 +22,7 @@ export async function schedulePost(options: {
     set auto_publish = false, publish_error = null, publish_claimed_at = null
     where id = ${options.postId}
       and publish_error is not null
+      and publish_request_started_at is null
       and platform_post_id is null
   `;
   await Promise.all(

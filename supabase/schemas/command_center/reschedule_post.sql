@@ -6,13 +6,20 @@ as $$
 declare
   v_old timestamptz;
   v_status text;
+  v_publish_in_progress boolean;
 begin
-  select p.scheduled_at, p.status into v_old, v_status
+  select p.scheduled_at, p.status,
+    p.publish_request_started_at is not null
+      or (p.publish_options is not null and p.publish_claimed_at is not null and p.publish_error is null)
+  into v_old, v_status, v_publish_in_progress
   from command_center.posts p
   where p.id = p_post_id
   for update;
   if not found then
     raise exception 'post % not found', p_post_id;
+  end if;
+  if v_publish_in_progress then
+    raise exception 'A managed post in delivery cannot be rescheduled';
   end if;
   if v_status = 'posted' then
     raise exception 'A posted post cannot be rescheduled';

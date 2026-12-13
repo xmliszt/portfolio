@@ -12,6 +12,8 @@ export async function markPostLive(options: {
   postId: string;
   url: string | undefined;
   platformPostId: string | undefined;
+  manual?: true;
+  expectedProviderPostId?: string;
 }) {
   const sql = getCcDatabase();
   const now = new Date().toISOString();
@@ -22,10 +24,23 @@ export async function markPostLive(options: {
     updated_at = ${now}
     ${options.platformPostId === undefined ? sql`` : sql`, platform_post_id = ${options.platformPostId}`}
     where id = ${options.postId}
-      and status <> 'posted'
+    and status <> 'posted'
+    ${
+      options.expectedProviderPostId === undefined
+        ? sql``
+        : sql`
+          and status in ('draft', 'scheduled')
+          and publish_provider_post_id = ${options.expectedProviderPostId}
+          and publish_error is null
+        `
+    }
+      and (${options.manual !== true} or publish_options is null
+        or publish_claimed_at is null or publish_error is not null)
     returning *
   `
   );
+  if (updated === null && options.expectedProviderPostId !== undefined)
+    return undefined;
   const post =
     updated ??
     requireCcRow(
@@ -34,6 +49,12 @@ export async function markPostLive(options: {
     where id = ${options.postId}
   `
     );
+
+  if (updated === null && options.manual && post.status !== "posted") {
+    throw new Error(
+      "CC is waiting for the publishing provider. Check its status before marking it posted."
+    );
+  }
 
   await sql`
     update command_center.reminders

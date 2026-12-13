@@ -1,4 +1,4 @@
-import type { AutoPublishPlatformId } from "./auto-publish-platforms";
+import type { NativeAutoPublishPlatformId } from "./auto-publish-platforms";
 import { countPostCharacters } from "./count-post-characters";
 import { getMediaType } from "./get-media-type";
 import { PLATFORMS } from "./platforms";
@@ -19,7 +19,7 @@ const MAX_IMAGES = 4;
 const THREADS_TOPIC_MAX = 50;
 
 function checkMedia(options: {
-  platformId: AutoPublishPlatformId;
+  platformId: NativeAutoPublishPlatformId;
   media: readonly PublishMedia[];
 }) {
   const kinds = options.media.map((item) => item.kind);
@@ -79,7 +79,7 @@ function getTopicTag(
 
 /** Return the text, media and Threads topic to publish for a post, or why `platformId` would reject it: text over the limit, media files of an unknown type or not yet uploaded, or a media mix the platform does not take. */
 export function prepareAutoPublish(options: {
-  platformId: AutoPublishPlatformId;
+  platformId: NativeAutoPublishPlatformId;
   text: string;
   assets: readonly PostAsset[];
   target: string | undefined;
