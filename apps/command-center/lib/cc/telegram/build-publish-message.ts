@@ -12,7 +12,7 @@ type PublishMessageInput = {
   timeLabel: string;
 } & (
   | { kind: "posted"; url: string | undefined }
-  | { kind: "failed"; error: string; composeUrl: string }
+  | { kind: "failed"; error: string; composeUrl: string | undefined }
 );
 
 const MAX_BUTTON_URL_LENGTH = 2000;
@@ -37,6 +37,17 @@ export function buildPublishMessage(input: PublishMessageInput): {
             : [{ kind: "url", text: "Open the post", url: input.url }],
       };
     case "failed":
+      if (input.composeUrl === undefined) {
+        return {
+          text: [
+            `⚠️ Check auto-post · ${platform.label} · ${input.timeLabel}`,
+            input.name,
+            "",
+            input.error,
+          ].join("\n"),
+          buttons: [{ kind: "url", text: "Open in CC", url: composerUrl }],
+        };
+      }
       return {
         text: [
           `⚠️ Auto-post failed · ${platform.label} · ${input.timeLabel}`,

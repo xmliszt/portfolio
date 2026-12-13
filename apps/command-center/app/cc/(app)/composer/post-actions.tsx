@@ -11,6 +11,7 @@ import { formatSgt } from "@/lib/cc/format-sgt";
 import { getOriginalUrl } from "@/lib/cc/get-original-url";
 import { getPostName } from "@/lib/cc/get-post-name";
 import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
+import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import { type PlatformId, PLATFORMS } from "@/lib/cc/platforms";
 import type { PostAsset } from "@/lib/cc/post-asset";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ type PostActionsProps = {
   originalRef: string;
   assets: readonly PostAsset[];
   dirty: boolean;
+  staleForPublishing: boolean;
   saving: boolean;
   saveError: string | undefined;
   onSave: () => void;
@@ -175,18 +177,21 @@ export function PostActions(props: PostActionsProps) {
         isUnposted &&
         (props.post.kind === "post" ||
           props.post.kind === "repost" ||
-          props.post.original_ref !== null) && (
+          (isNativeAutoPublishPlatform(props.platformId) &&
+            props.post.original_ref !== null)) && (
           <div className="border-cc-line-soft flex flex-wrap items-start gap-x-4 gap-y-2 border-t pt-2">
-            {props.post.kind === "repost" && (
-              <RepostModeControl
-                post={props.post}
-                platformId={props.platformId}
-              />
-            )}
+            {props.post.kind === "repost" &&
+              isNativeAutoPublishPlatform(props.platformId) && (
+                <RepostModeControl
+                  post={props.post}
+                  platformId={props.platformId}
+                />
+              )}
             <AutoPublishControl
               post={props.post}
               platformId={props.platformId}
               dirty={props.dirty}
+              stale={props.staleForPublishing}
             />
           </div>
         )}

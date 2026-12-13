@@ -27,6 +27,10 @@ const MEDIA_LINK_EXPIRES_IN_S = 24 * 60 * 60;
 /** Claim up to `BATCH_SIZE` due reminders that are unsent (a "log" reminder of a `METRIC_SYNC_PLATFORM_IDS` post only once `METRIC_SYNC_GRACE_MS` has passed), or were claimed over 5 minutes ago without a `telegram_message_id`, by stamping `sent_at`; send each one, store its `telegram_message_id`, close one of a kind it has no message for or a "post" reminder of a post CC posts by itself or that is already posted, release a reminder whose send failed for a passing reason so the next run retries it, and close one Telegram rejected; return how many were sent. */
 export async function sendDueReminders(options: { now: Date }) {
   const sql = getCcDatabase();
+  const isManagedPublishing = sql`
+    posts.publish_request_started_at is not null
+    or (posts.publish_options is not null and posts.publish_claimed_at is not null and posts.publish_error is null)
+  `;
   const staleBefore = new Date(
     options.now.getTime() - STALE_CLAIM_MS
   ).toISOString();
@@ -42,6 +46,7 @@ export async function sendDueReminders(options: { now: Date }) {
     where fire_at <= ${options.now.toISOString()}
       and (sent_at is null or (telegram_message_id is null and sent_at < ${staleBefore}))
       and done_at is null
+      and not (reminders.kind = 'post' and (${isManagedPublishing}))
       and not (
         reminders.kind = 'log'
         and posts.platform = any(${sql.textArray(METRIC_SYNC_PLATFORM_IDS)}::text[])
@@ -56,7 +61,12 @@ export async function sendDueReminders(options: { now: Date }) {
     reminders.map(async (reminder) => {
       const data = await sql`
         update command_center.reminders set sent_at = ${claimedAt}
-        where id = ${reminder.id} and sent_at is not distinct from ${reminder.sent_at}::timestamptz
+        where id = ${reminder.id} and sent_at is not distinct from ${reminder.sent_at}::text::timestamptz
+          and done_at is null
+          and not (kind = 'post' and exists (
+            select 1 from command_center.posts
+            where posts.id = ${reminder.post_id} and (${isManagedPublishing})
+          ))
         returning id
       `;
       return data.length === 1 ? [reminder] : [];
@@ -189,6 +199,23 @@ export async function sendDueReminders(options: { now: Date }) {
         return { id: reminder.id, isSent: false };
       }
 
+      if (reminder.kind === "post") {
+        const [current] = await sql`
+          select not (posts.auto_publish or posts.status in ('posted', 'skipped')
+            or (${isManagedPublishing})) as remind
+          from command_center.posts
+          where posts.id = ${post.id}
+        `;
+        if (current?.remind !== true) {
+          await sql`
+            update command_center.reminders
+            set sent_at = null
+            where id = ${reminder.id} and sent_at = ${claimedAt}::text::timestamptz
+              and telegram_message_id is null and done_at is null
+          `;
+          return { id: reminder.id, isSent: false };
+        }
+      }
       const messageId = await sendTelegramMessage(message).catch(
         async (sendError: unknown) => {
           console.error("CC reminder send failed", reminder.id, sendError);

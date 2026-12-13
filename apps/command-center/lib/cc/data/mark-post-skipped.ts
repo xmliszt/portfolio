@@ -15,6 +15,8 @@ export async function markPostSkipped(options: { postId: string }) {
     update command_center.posts
     set ${sql(update)}
     where id = ${options.postId}
+      and publish_request_started_at is null
+      and (publish_options is null or publish_claimed_at is null or publish_error is not null)
       and status <> 'posted'
     returning *
   `

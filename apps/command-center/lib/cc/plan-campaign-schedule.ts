@@ -14,6 +14,7 @@ export type PlannerPost = {
   status: string;
   scheduledAt: Date | undefined;
   scheduledBy: "user" | "planner";
+  deliveryInProgress?: boolean;
   wave: number | undefined;
   /** Earliest time the planner may place this post, or `undefined` when only the campaign start and earlier waves hold it back. */
   notBefore: Date | undefined;
@@ -45,6 +46,7 @@ function getPinReason(options: {
   post: PlannerPost;
   includeUserPlaced: boolean;
 }) {
+  if (options.post.deliveryInProgress) return "Publishing in progress";
   if (PLATFORMS[options.post.platformId].plannerPinned) {
     return `${PLATFORMS[options.post.platformId].label} stays where you set it`;
   }

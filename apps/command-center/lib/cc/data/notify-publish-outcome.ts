@@ -17,7 +17,7 @@ export async function notifyPublishOutcome(options: {
   now: Date;
   outcome:
     | { kind: "posted"; url: string | undefined }
-    | { kind: "failed"; error: string };
+    | { kind: "failed"; error: string; uncertain?: boolean };
 }) {
   if (
     process.env.CC_TELEGRAM_BOT_TOKEN === undefined ||
@@ -43,11 +43,13 @@ export async function notifyPublishOutcome(options: {
           ...shared,
           kind: "failed",
           error: options.outcome.error,
-          composeUrl: buildComposeUrl({
-            platformId: options.post.platform,
-            body: getPostCopyText(options.post),
-            originalUrl: getOriginalUrl(options.post),
-          }).url,
+          composeUrl: options.outcome.uncertain
+            ? undefined
+            : buildComposeUrl({
+                platformId: options.post.platform,
+                body: getPostCopyText(options.post),
+                originalUrl: getOriginalUrl(options.post),
+              }).url,
         });
   await sendTelegramMessage(message).catch((error: unknown) =>
     console.error("CC publish notice failed", options.post.id, error)

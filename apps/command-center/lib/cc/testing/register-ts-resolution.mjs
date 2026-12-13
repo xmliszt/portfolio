@@ -5,6 +5,9 @@ const projectRoot = pathToFileURL(`${process.cwd()}/`);
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only") {
+      return { url: "data:text/javascript,export {}", shortCircuit: true };
+    }
     const isAliased = specifier.startsWith("@/");
     const path = isAliased
       ? new URL(specifier.slice(2), projectRoot).href

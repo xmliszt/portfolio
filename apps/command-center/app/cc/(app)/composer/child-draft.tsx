@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DeletePostButton } from "@/app/cc/_ui/delete-post-button";
 import { countPostCharacters } from "@/lib/cc/count-post-characters";
 import type { PostRow } from "@/lib/cc/data/cc-rows";
-import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
+import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import type { PlatformId } from "@/lib/cc/platforms";
 import type { PostAsset } from "@/lib/cc/post-asset";
 
@@ -84,7 +84,7 @@ export function ChildDraft(props: ChildDraftProps) {
             size="sm"
           />
         </div>
-        {isAutoPublishPlatform(props.platformId) &&
+        {isNativeAutoPublishPlatform(props.platformId) &&
           (props.post.status === "draft" ||
             props.post.status === "scheduled") && (
             <AutoPublishControl

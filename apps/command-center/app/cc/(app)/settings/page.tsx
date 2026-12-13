@@ -7,6 +7,7 @@ import { getBlueskyCredentials } from "@/lib/cc/bluesky/get-bluesky-credentials"
 import { getFocusedCampaign } from "@/lib/cc/data/get-focused-campaign";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { formatSgt } from "@/lib/cc/format-sgt";
+import { getUniPostKey } from "@/lib/cc/managed-publish/get-unipost-key";
 import { getXUserCredentials } from "@/lib/cc/x/get-x-user-credentials";
 
 import { EndCampaignControl } from "./end-campaign-control";
@@ -48,6 +49,7 @@ export default async function SettingsPage() {
       <IntegrationsPanel
         threads={threadsStatus}
         xPosting={getXUserCredentials() !== undefined}
+        uniPostConfigured={getUniPostKey() !== undefined}
         blueskyPosting={getBlueskyCredentials() !== undefined}
       />
       {campaign !== undefined && <CampaignPanel campaign={campaign} />}

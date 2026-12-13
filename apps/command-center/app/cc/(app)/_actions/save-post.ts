@@ -10,6 +10,7 @@ import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { requireCcRow } from "@/lib/cc/db/require-cc-row";
 import { toCcPostFields } from "@/lib/cc/db/to-cc-post-fields";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
+import { isManagedPublishPlatform } from "@/lib/cc/managed-publish/is-managed-publish-platform";
 import { parseXCommunityId } from "@/lib/cc/x/parse-x-community-id";
 
 type EditablePostFields = Partial<
@@ -63,19 +64,35 @@ export async function savePost(options: {
       : options.fields;
   const sql = getCcDatabase();
   const current =
-    options.postId === undefined ||
-    fields.original_ref === undefined ||
-    fields.original_ref === null
+    options.postId === undefined
       ? null
       : getOptionalCcRow(
-          await sql<Pick<PostRow, "original_ref" | "auto_publish">[]>`
-        select original_ref, auto_publish
-        from command_center.posts
-        where id = ${options.postId}
-      `
+          await sql<
+            Pick<
+              PostRow,
+              | "platform"
+              | "status"
+              | "original_ref"
+              | "auto_publish"
+              | "updated_at"
+            >[]
+          >`
+          select platform, status, original_ref, auto_publish, updated_at
+          from command_center.posts
+          where id = ${options.postId}
+        `
         );
   const isOriginalChanged =
-    current !== null && current.original_ref !== fields.original_ref;
+    current !== null &&
+    fields.original_ref !== undefined &&
+    fields.original_ref !== null &&
+    current.original_ref !== fields.original_ref;
+  const isManagedDraft =
+    current !== null &&
+    (current.status === "draft" || current.status === "scheduled") &&
+    isManagedPublishPlatform(current.platform);
+  const shouldDisarm =
+    isOriginalChanged || (isManagedDraft && current.auto_publish);
   const post = requireCcRow(
     options.postId === undefined
       ? await sql<PostRow[]>`
@@ -93,16 +110,27 @@ export async function savePost(options: {
       set ${sql(
         toCcPostFields({
           ...fields,
-          ...(isOriginalChanged ? { auto_publish: false } : {}),
+          ...(shouldDisarm ? { auto_publish: false } : {}),
           updated_at: new Date().toISOString(),
         })
       )}
+      ${isManagedDraft ? sql`, publish_options = null` : sql``}
       where id = ${options.postId}
+        ${
+          isManagedDraft
+            ? sql`
+          and updated_at = ${current.updated_at}::text::timestamptz
+          and status in ('draft', 'scheduled')
+          and publish_request_started_at is null
+          and (publish_claimed_at is null or publish_error is not null)
+        `
+            : sql``
+        }
         and campaign_id is not distinct from ${options.campaignId ?? null}::uuid
       returning *
     `
   );
-  if (isOriginalChanged && current.auto_publish) {
+  if (shouldDisarm && current?.auto_publish) {
     await sql`
       update command_center.reminders
       set sent_at = null, done_at = null

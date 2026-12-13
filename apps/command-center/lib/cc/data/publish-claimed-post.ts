@@ -7,7 +7,8 @@ import { resolveBlueskyReplyRef } from "@/lib/cc/bluesky/resolve-bluesky-reply-r
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { PARENT_NOT_AUTO_POSTED } from "@/lib/cc/get-auto-publish-state";
 import { getRepostMode } from "@/lib/cc/get-repost-mode";
-import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
+import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
+import { isManagedPublishPlatform } from "@/lib/cc/managed-publish/is-managed-publish-platform";
 import { prepareRepostPublish } from "@/lib/cc/prepare-repost-publish";
 import type { PublishResult } from "@/lib/cc/publish-result";
 import type { GetCcAssetStorage } from "@/lib/cc/supabase/cc-asset-storage";
@@ -26,6 +27,7 @@ import { loadReplyTarget } from "./load-reply-target";
 import { loadRepostOriginal } from "./load-repost-original";
 import { markPostLive } from "./mark-post-live";
 import { notifyPublishOutcome } from "./notify-publish-outcome";
+import { submitManagedPublish } from "./submit-managed-publish";
 
 type Resolved<T> =
   | { kind: "ok"; value: T }
@@ -57,7 +59,10 @@ async function publishOnPlatform(options: {
   now: Date;
 }): Promise<PublishResult> {
   const post = options.post;
-  if (!isAutoPublishPlatform(post.platform)) {
+  if (isManagedPublishPlatform(post.platform)) {
+    return submitManagedPublish({ ...options, platform: post.platform });
+  }
+  if (!isNativeAutoPublishPlatform(post.platform)) {
     return { kind: "error", message: "CC cannot post on this platform." };
   }
   const original =
@@ -219,7 +224,11 @@ export async function publishClaimedPost(options: {
   const result = await publishOnPlatform(options).catch(
     (error: unknown): PublishResult => ({
       kind: "error",
-      message: error instanceof Error ? error.message : String(error),
+      message: isManagedPublishPlatform(options.post.platform)
+        ? "CC could not finish submitting this post. Check the provider before posting again."
+        : error instanceof Error
+          ? error.message
+          : String(error),
     })
   );
   switch (result.kind) {
@@ -255,16 +264,36 @@ export async function publishClaimedPost(options: {
       });
       return result;
     }
+    case "pending":
+      return result;
     case "error": {
-      await sql`
+      const failed = await sql<Pick<PostRow, "publish_request_started_at">[]>`
         update command_center.posts
         set publish_error = ${result.message}
         where id = ${options.post.id}
+          ${
+            isManagedPublishPlatform(options.post.platform)
+              ? sql`
+            and publish_claimed_at = ${options.post.publish_claimed_at}::text::timestamptz
+            and status in ('draft', 'scheduled')
+            and publish_provider_post_id is null
+            and platform_post_id is null
+          `
+              : sql``
+          }
+        returning publish_request_started_at
       `;
+      if (failed.length === 0) return { kind: "pending" } as const;
       await notifyPublishOutcome({
         post: options.post,
         now: options.now,
-        outcome: { kind: "failed", error: result.message },
+        outcome: {
+          kind: "failed",
+          error: result.message,
+          uncertain: failed.some(
+            (row) => row.publish_request_started_at !== null
+          ),
+        },
       });
       return result;
     }

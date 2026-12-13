@@ -36,25 +36,27 @@ export async function applyCampaignPlan(options: {
   );
 
   const sql = getCcDatabase();
-  for (const move of moves) {
-    const moved = await sql<CcRow<"posts">[]>`
+  const moved = await sql.begin((transaction) =>
+    moves.map(
+      (move) => transaction<CcRow<"posts">[]>`
       select * from command_center.reschedule_post(${move.postId}, ${move.at.toISOString()}, 'planner')
-    `;
-    await Promise.all(
-      moved.map((row) =>
-        syncPostReminders({
-          postId: row.id,
-          status: row.status,
-          kind: row.kind,
-          repostAs: row.repost_as,
-          parentPostId: row.parent_post_id,
-          campaignId: row.campaign_id,
-          scheduledAt: row.scheduled_at,
-          postedAt: row.posted_at,
-        })
-      )
-    );
-  }
+    `
+    )
+  );
+  await Promise.all(
+    moved.flat().map((row) =>
+      syncPostReminders({
+        postId: row.id,
+        status: row.status,
+        kind: row.kind,
+        repostAs: row.repost_as,
+        parentPostId: row.parent_post_id,
+        campaignId: row.campaign_id,
+        scheduledAt: row.scheduled_at,
+        postedAt: row.posted_at,
+      })
+    )
+  );
   revalidatePath("/cc", "layout");
   return { movedCount: moves.length };
 }
