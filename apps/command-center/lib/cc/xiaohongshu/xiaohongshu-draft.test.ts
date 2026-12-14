@@ -84,11 +84,11 @@ test("returns the documented full-draft phone link and rejects other origins", a
       });
     }
   );
-  assert.deepEqual(await requestXiaohongshuDraftLink(draft), {
-    kind: "ok",
-    url: allowedUrl,
-    qrCode,
-  });
+  const prepared = await requestXiaohongshuDraftLink(draft);
+  assert.equal(prepared.kind, "ok");
+  assert.equal(prepared.url, allowedUrl);
+  assert.match(prepared.qrCode ?? "", /^data:image\/png;base64,iVBORw0KGgo/);
+  assert.notEqual(prepared.qrCode, qrCode);
   mocked.mock.mockImplementationOnce(async () =>
     Response.json({
       success: true,

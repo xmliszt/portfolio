@@ -1,5 +1,7 @@
 import "server-only";
 
+import { toDataURL } from "qrcode";
+
 import { isJsonObject } from "@/lib/cc/is-json-object";
 
 import {
@@ -53,11 +55,13 @@ export async function requestXiaohongshuDraftLink(draft: DraftPayload) {
       result.success === true &&
       isJsonObject(result.data)
     ) {
-      const link = readXiaohongshuPhoneLink({
-        url: result.data.url,
-        qrCode: result.data.qrcode,
-      });
-      if (link !== undefined) return { kind: "ok", ...link } as const;
+      const link = readXiaohongshuPhoneLink({ url: result.data.url });
+      if (link !== undefined) {
+        const qrCode = await toDataURL(link.url, { width: 320 }).catch(
+          () => undefined
+        );
+        return { kind: "ok", url: link.url, qrCode } as const;
+      }
     }
     return {
       kind: "uncertain",

@@ -22,22 +22,31 @@ type TelegramResult = { kind: "ok" } | { kind: "error"; message: string };
 export function XiaohongshuHandoffControl(
   props: XiaohongshuHandoffControlProps
 ) {
-  const [handoff, setHandoff] = useState<Handoff | undefined>(
-    props.initialHandoff
-  );
+  const [handoff, setHandoff] = useState<Handoff>();
+  const [expiredAt, setExpiredAt] = useState(0);
   const [isPending, setIsPending] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  const [telegram, setTelegram] = useState<TelegramResult | undefined>();
+  const [telegram, setTelegram] = useState<{
+    url: string;
+    result: TelegramResult;
+  }>();
   const needsSave = props.dirty || props.stale;
+  const prepared = handoff?.kind === "ok" ? handoff : undefined;
+  const latest =
+    (prepared?.expiresAt ?? 0) > (props.initialHandoff?.expiresAt ?? 0)
+      ? prepared
+      : props.initialHandoff;
+  const link = latest && latest.expiresAt > expiredAt ? latest : undefined;
+  const delivery = telegram?.url === link?.url ? telegram?.result : undefined;
 
   useEffect(() => {
-    if (handoff?.kind !== "ok") return;
+    if (!link) return;
     const timer = window.setTimeout(
-      () => setHandoff(undefined),
-      Math.max(0, handoff.expiresAt - Date.now())
+      () => setExpiredAt(link.expiresAt),
+      Math.max(0, link.expiresAt - Date.now())
     );
     return () => window.clearTimeout(timer);
-  }, [handoff]);
+  }, [link]);
 
   async function prepare() {
     if (isPending || needsSave) return;
@@ -63,20 +72,25 @@ export function XiaohongshuHandoffControl(
   }
 
   async function sendToTelegram() {
-    if (isSending || needsSave || handoff?.kind !== "ok") return;
+    if (isSending || needsSave || !link) return;
     setIsSending(true);
     setTelegram(undefined);
     try {
-      setTelegram(
-        await sendXiaohongshuDraftLink({
+      setTelegram({
+        url: link.url,
+        result: await sendXiaohongshuDraftLink({
           postId: props.postId,
           displayedUpdatedAt: props.updatedAt,
-        })
-      );
+          displayedUrl: link.url,
+        }),
+      });
     } catch {
       setTelegram({
-        kind: "error",
-        message: "Check Telegram to see whether CC sent the link.",
+        url: link.url,
+        result: {
+          kind: "error",
+          message: "Check Telegram to see whether CC sent the link.",
+        },
       });
     } finally {
       setIsSending(false);
@@ -85,12 +99,12 @@ export function XiaohongshuHandoffControl(
 
   return (
     <div className="border-cc-line-soft flex flex-col items-start gap-y-1.5 border-t pt-2">
-      {handoff?.kind === "ok" && !needsSave ? (
+      {link && !needsSave ? (
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <a
               className="text-primary font-semibold underline"
-              href={handoff.url}
+              href={link.url}
               target="_blank"
               rel="noreferrer"
             >
@@ -99,23 +113,23 @@ export function XiaohongshuHandoffControl(
             <CcButton
               type="button"
               size="sm"
-              disabled={isSending || telegram?.kind === "ok"}
+              disabled={isSending || delivery?.kind === "ok"}
               onClick={sendToTelegram}
             >
-              {telegram?.kind === "ok"
+              {delivery?.kind === "ok"
                 ? "SENT TO TELEGRAM"
                 : isSending
                   ? "SENDING…"
                   : "SEND TO TELEGRAM"}
             </CcButton>
           </div>
-          {handoff.qrCode !== undefined && (
+          {link.qrCode !== undefined && (
             <details className="hidden md:block">
               <summary className="text-muted-foreground text-[11px]">
                 Scan with your phone
               </summary>
               <Image
-                src={handoff.qrCode}
+                src={link.qrCode}
                 width={160}
                 height={160}
                 alt="QR code for the Xiaohongshu draft link"
@@ -123,9 +137,9 @@ export function XiaohongshuHandoffControl(
               />
             </details>
           )}
-          {telegram?.kind === "error" && (
+          {delivery?.kind === "error" && (
             <p role="alert" className="text-cc-warn text-[11px]">
-              {telegram.message}
+              {delivery.message}
             </p>
           )}
         </>
@@ -152,11 +166,11 @@ export function XiaohongshuHandoffControl(
         role="status"
         className="text-muted-foreground text-[11px] empty:sr-only"
       >
-        {handoff?.kind === "ok" &&
+        {link &&
           !needsSave &&
           "Phone link ready. Open in Xiaohongshu to review and choose 定时发布. Media links expire after 30 minutes."}
       </p>
-      {handoff !== undefined && handoff.kind !== "ok" && (
+      {!link && handoff !== undefined && handoff.kind !== "ok" && (
         <p role="alert" className="text-cc-warn text-[11px]">
           {handoff.message}
         </p>

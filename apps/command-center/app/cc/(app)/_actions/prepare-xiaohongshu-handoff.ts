@@ -8,6 +8,7 @@ import { signAssetUrls } from "@/lib/cc/data/sign-asset-urls";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { isJsonObject } from "@/lib/cc/is-json-object";
 import { getCcOwnerStorage } from "@/lib/cc/supabase/get-cc-owner-storage";
+import { getXiaohongshuDraftRevision } from "@/lib/cc/xiaohongshu/get-xiaohongshu-draft-revision";
 import { prepareXiaohongshuDraft } from "@/lib/cc/xiaohongshu/prepare-xiaohongshu-draft";
 import { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
 import { requestXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/request-xiaohongshu-draft-link";
@@ -42,16 +43,17 @@ export async function prepareXiaohongshuHandoff(options: {
     } as const;
   }
   const previous = post.xiaohongshu_draft_link;
+  const revision = getXiaohongshuDraftRevision(post);
   const nowMs = Date.now();
   const existing = readXiaohongshuDraftLink({
     value: previous,
-    revision: post.updated_at,
+    revision,
     nowMs,
   });
   if (existing !== undefined) return existing;
   if (
     isJsonObject(previous) &&
-    previous.revision === post.updated_at &&
+    previous.revision === revision &&
     typeof previous.startedAt === "number" &&
     nowMs - previous.startedAt < PREPARATION_TIMEOUT_MS
   ) {
@@ -83,7 +85,7 @@ export async function prepareXiaohongshuHandoff(options: {
   }
   const preparationId = crypto.randomUUID();
   const pending = {
-    revision: post.updated_at,
+    revision,
     preparationId,
     startedAt: Date.now(),
   };
@@ -119,9 +121,7 @@ export async function prepareXiaohongshuHandoff(options: {
         }
   );
   const link =
-    handoff.kind === "ok"
-      ? { ...handoff, expiresAt, revision: post.updated_at }
-      : null;
+    handoff.kind === "ok" ? { ...handoff, expiresAt, revision } : null;
   const saved = await sql`
     update command_center.posts
     set xiaohongshu_draft_link = ${link === null ? sql`null` : sql.json(link)}

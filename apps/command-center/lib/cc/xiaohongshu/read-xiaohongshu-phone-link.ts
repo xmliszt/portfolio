@@ -14,6 +14,7 @@ export function readXiaohongshuPhoneLink(value: unknown) {
     url.origin !== MYAIBOT_ORIGIN ||
     url.username !== "" ||
     url.password !== "" ||
+    url.href.length > 512 ||
     !/^\/rednote\/publish\/[a-z0-9-]+$/i.test(url.pathname)
   )
     return undefined;
