@@ -25,6 +25,12 @@ export type AppLink = {
   badgeLabel?: string;
 };
 
+type ScreenshotGallery = {
+  device: string;
+  aspectRatio: number;
+  screenshots: { url: string; alt: string }[];
+};
+
 export type AppData = {
   id: string;
   name: string;
@@ -50,6 +56,7 @@ export type AppData = {
    * unavailable (no API key configured, network error, etc.).
    */
   screenshots?: string[];
+  screenshotGalleries?: ScreenshotGallery[];
   appClipUrl?: string;
   keywords?: string[];
   ogImages?: string[];
@@ -57,10 +64,27 @@ export type AppData = {
   productHuntEmbed?: string;
 };
 
+const joodleScreenshots = [
+  { file: "01-journal", alt: "A calendar of daily doodles with a cat entry open" },
+  { file: "02-drawing", alt: "An orange cat doodle on the drawing canvas" },
+  {
+    file: "03-auto-trace",
+    alt: "An orange outline traced around a piece of fruit in a photo",
+  },
+  {
+    file: "04-revisit",
+    alt: "A bicycle doodle for 25 December with an anniversary countdown and an alarm button",
+  },
+  { file: "05-rainbow", alt: "A colorful calendar with a purple flower entry open" },
+  {
+    file: "06-year",
+    alt: "The Share screen with Day, Week, Month, and Year options and a preview of the year grid",
+  },
+];
+
 const apps: Record<string, AppData> = {
   joodle: {
     id: "joodle",
-    appStoreConnectAppId: "6756204776",
     name: "Joodle: Journaling With Doodle",
     subtitle: "Visual Daily Journal",
     description:
@@ -143,17 +167,17 @@ const apps: Record<string, AppData> = {
       "No Art Skills Required: Joodle isn’t about perfect drawings—simple stick figures become a deeply personal visual diary.",
       "Joodle Pro: Unlock unlimited Joodles and reminders, all widget types, premium color themes, and watermark-free sharing.",
     ],
-    screenshots: [
-      "https://joodle.liyuxuan.dev/store/ss1.jpg",
-      "https://joodle.liyuxuan.dev/store/ss2.jpg",
-      "https://joodle.liyuxuan.dev/store/ss3.jpg",
-      "https://joodle.liyuxuan.dev/store/ss4.jpg",
-      "https://joodle.liyuxuan.dev/store/ss5.jpg",
-      "https://joodle.liyuxuan.dev/store/ss6.jpg",
-      "https://joodle.liyuxuan.dev/store/ss7.jpg",
-      "https://joodle.liyuxuan.dev/store/ss8.jpg",
-      "https://joodle.liyuxuan.dev/store/ss9.jpg",
-    ],
+    screenshotGalleries: [
+      { device: "iPhone", aspectRatio: 110 / 239 },
+      { device: "iPad", aspectRatio: 4 / 3 },
+    ].map(({ device, aspectRatio }) => ({
+      device,
+      aspectRatio,
+      screenshots: joodleScreenshots.map(({ file, alt }) => ({
+        url: `/apps/joodle/store/2.13/${device.toLowerCase()}/${file}.webp`,
+        alt: `${alt} on ${device}`,
+      })),
+    })),
     links: {
       // testFlight: {
       //   label: "Experience Beta on TestFlight",
@@ -165,7 +189,7 @@ const apps: Record<string, AppData> = {
       // },
       appStore: {
         label: "Download on App Store",
-        url: "https://apps.apple.com/app/joodle-journaling-with-doodle/id6756204776", // Placeholder for App Store link (pending review)
+        url: "https://apps.apple.com/sg/app/joodle-journaling-with-doodle/id6756204776",
         icon: "Storefront",
         badge: "available",
         badgeLabel: "GET",
@@ -182,7 +206,7 @@ const apps: Record<string, AppData> = {
       community: [
         {
           label: "X (Twitter)",
-          url: "https://x.com/Joodlejournal",
+          url: "https://x.com/xmliszt",
           icon: "TwitterLogo",
           description: "Follow me for more updates",
         },

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChangelogHeaderCarousel } from "@/app/apps/[app_id]/changelogs/[version]/changelog-header-carousel";
-import { getChangelogHeaderImage } from "@/app/apps/changelog-header-images";
+import { getChangelogHeaderImages } from "@/app/apps/changelog-header-images";
 import { getAppById } from "@/app/apps/data";
 import { openGraph } from "@/app/metadata";
 import { MDXContent } from "@/components/mdx-content";
@@ -116,10 +116,10 @@ export default async function ChangelogDetailPage(props: Props) {
 
   if (!app || !changelog) notFound();
 
-  const headerImages = getChangelogHeaderImage(
-    params.app_id,
-    changelog.version
-  );
+  const headerImages = getChangelogHeaderImages({
+    appId: params.app_id,
+    version: changelog.version,
+  });
 
   return (
     <div className="w-full space-y-6">

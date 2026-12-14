@@ -2,7 +2,7 @@ import fs from "fs";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 
-import { HEADER_IMAGES } from "@/app/api/changelogs/joodle/constants";
+import { getChangelogHeaderImageUrls } from "@/app/api/changelogs/joodle/get-changelog-header-image-urls";
 import { formatDisplayVersion } from "@/lib/format-display-version";
 import { getLocalizedContentPath, resolveLocale } from "@/lib/i18n";
 
@@ -61,7 +61,10 @@ export async function GET(
       version,
       displayVersion: formatDisplayVersion(version),
       date: date || "",
-      headerImageURL: HEADER_IMAGES[version] || null,
+      headerImageURL: getChangelogHeaderImageUrls({
+        version,
+        requestUrl: request.url,
+      }),
       markdown,
     };
 
