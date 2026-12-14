@@ -13,6 +13,7 @@ create table "command_center"."posts" (
   "publish_provider_request" jsonb,
   "publish_request_started_at" timestamptz,
   "publish_status_checked_at" timestamptz,
+  "xiaohongshu_draft_link" jsonb,
   "status" text not null default 'draft' check ("status" in ('draft', 'scheduled', 'posted', 'skipped')),
   "title" text,
   "body" text not null default '',

@@ -32,6 +32,7 @@ export function buildPostRow(options: Partial<PostRow>): PostRow {
     publish_provider_request: null,
     publish_request_started_at: null,
     publish_status_checked_at: null,
+    xiaohongshu_draft_link: null,
     repost_as: "post",
     platform_post_id: null,
     created_at: "2026-11-01T00:00:00.000Z",

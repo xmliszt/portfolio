@@ -12,6 +12,7 @@ import type { PostRow } from "@/lib/cc/data/cc-rows";
 import { getPostCopyText } from "@/lib/cc/get-post-copy-text";
 import { isManagedPublishPlatform } from "@/lib/cc/managed-publish/is-managed-publish-platform";
 import { type PlatformId, PLATFORMS } from "@/lib/cc/platforms";
+import type { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
 
 import { AddReplyButton } from "./add-reply-button";
 import { ChatgptPanel } from "./chatgpt-panel";
@@ -43,6 +44,8 @@ type ComposerProps = {
   focusPostId: string | undefined;
   sameDayTargets: readonly string[];
   campaignSwitcher: React.ReactNode;
+  xiaohongshuHandoffEnabled: boolean;
+  xiaohongshuDraftLink: ReturnType<typeof readXiaohongshuDraftLink>;
 };
 
 export function Composer(props: ComposerProps) {
@@ -65,7 +68,9 @@ export function Composer(props: ComposerProps) {
     .filter((id) => !isEqual(drafts[id], savedDrafts[id]));
   const isDirty = dirtyIds.length > 0;
   const isStaleForPublishing =
-    isManagedPublishPlatform(props.platformId) &&
+    (isManagedPublishPlatform(props.platformId) ||
+      (props.platformId === "xiaohongshu" &&
+        props.xiaohongshuHandoffEnabled)) &&
     !isEqual(toPostFields(draft), toPostFields(toDraftFields(props.post)));
   const copyText = getPostCopyText({
     body: draft.body,
@@ -262,6 +267,8 @@ export function Composer(props: ComposerProps) {
           assets={draft.assets}
           dirty={isDirty}
           staleForPublishing={isStaleForPublishing}
+          xiaohongshuHandoffEnabled={props.xiaohongshuHandoffEnabled}
+          xiaohongshuDraftLink={props.xiaohongshuDraftLink}
           saving={isSaving}
           saveError={saveError}
           onSave={save}

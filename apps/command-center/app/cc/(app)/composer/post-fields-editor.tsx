@@ -62,6 +62,7 @@ export function PostFieldsEditor(props: PostFieldsEditorProps) {
               count={countPostCharacters({
                 text: draft.title,
                 platformId: props.platformId,
+                field: "title",
               })}
               limit={titleLimit}
               platformId={props.platformId}
