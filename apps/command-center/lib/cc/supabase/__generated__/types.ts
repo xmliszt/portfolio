@@ -257,6 +257,7 @@ export type Database = {
           publish_provider_request: Json
           publish_request_started_at: string | null
           publish_status_checked_at: string | null
+          xiaohongshu_draft_link: Json
           repost_as: string
           scheduled_at: string | null
           scheduled_by: string
@@ -292,6 +293,7 @@ export type Database = {
           publish_provider_request?: Json
           publish_request_started_at?: string | null
           publish_status_checked_at?: string | null
+          xiaohongshu_draft_link?: Json
           repost_as?: string
           scheduled_at?: string | null
           scheduled_by?: string
@@ -327,6 +329,7 @@ export type Database = {
           publish_provider_request?: Json
           publish_request_started_at?: string | null
           publish_status_checked_at?: string | null
+          xiaohongshu_draft_link?: Json
           repost_as?: string
           scheduled_at?: string | null
           scheduled_by?: string
@@ -446,6 +449,7 @@ export type Database = {
           publish_provider_request: Json
           publish_request_started_at: string | null
           publish_status_checked_at: string | null
+          xiaohongshu_draft_link: Json
           repost_as: string
           scheduled_at: string | null
           scheduled_by: string

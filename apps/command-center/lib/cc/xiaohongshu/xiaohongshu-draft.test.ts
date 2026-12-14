@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { buildPostRow } from "@/lib/cc/testing/build-post-row";
+
+import { prepareXiaohongshuDraft } from "./prepare-xiaohongshu-draft";
+import { readXiaohongshuDraftLink } from "./read-xiaohongshu-draft-link";
+import { requestXiaohongshuDraftLink } from "./request-xiaohongshu-draft-link";
+
+test("keeps the title, caption, hashtags and carousel order", () => {
+  assert.deepEqual(
+    prepareXiaohongshuDraft(
+      buildPostRow({
+        title: "猫咪展览",
+        body: "周末见",
+        hashtags: ["数字艺术"],
+        assets: [
+          { file: "cover.png", path: "c/cover.png" },
+          { file: "second.jpg", path: "c/second.jpg" },
+        ],
+      })
+    ),
+    {
+      kind: "ok",
+      draft: {
+        kind: "images",
+        title: "猫咪展览",
+        content: "周末见\n\n#数字艺术",
+        paths: ["c/cover.png", "c/second.jpg"],
+      },
+    }
+  );
+});
+
+test("includes the cover with a video and rejects any missing upload", () => {
+  const video = { file: "clip.mp4", path: "c/clip.mp4" };
+  const ready = prepareXiaohongshuDraft(
+    buildPostRow({
+      assets: [video, { file: "cover.png", path: "c/cover.png" }],
+    })
+  );
+  assert.equal(ready.kind, "ok");
+  assert.equal(ready.draft.kind, "video");
+  assert.equal(ready.draft.path, "c/clip.mp4");
+  assert.equal(ready.draft.cover, "c/cover.png");
+  assert.equal(
+    prepareXiaohongshuDraft(
+      buildPostRow({ assets: [video, { file: "cover.png" }] })
+    ).kind,
+    "error"
+  );
+});
+
+test("returns the documented full-draft phone link and rejects other origins", async (t) => {
+  const previousKey = process.env.CC_MYAIBOT_API_KEY;
+  process.env.CC_MYAIBOT_API_KEY = "local-test-key";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.CC_MYAIBOT_API_KEY;
+    else process.env.CC_MYAIBOT_API_KEY = previousKey;
+  });
+  const draft = {
+    type: "video",
+    title: "猫咪展览",
+    content: "周末见\n\n#数字艺术",
+    video: "https://storage.example.test/clip.mp4",
+    cover: "https://storage.example.test/cover.jpg",
+  } as const;
+  const allowedUrl = "https://www.myaibot.vip/rednote/publish/draft-1";
+  const qrCode = "data:image/png;base64,iVBORw0KGgo=";
+  const mocked = t.mock.method(
+    globalThis,
+    "fetch",
+    async (url: string, request: RequestInit) => {
+      assert.equal(url, "https://www.myaibot.vip/api/rednote/publish");
+      assert.equal(request.method, "POST");
+      assert.equal(request.redirect, "error");
+      assert.deepEqual(JSON.parse(String(request.body)), {
+        ...draft,
+        api_key: "local-test-key",
+      });
+      return Response.json({
+        success: true,
+        data: { url: allowedUrl, qrcode: qrCode },
+      });
+    }
+  );
+  const prepared = await requestXiaohongshuDraftLink(draft);
+  assert.equal(prepared.kind, "ok");
+  assert.equal(prepared.url, allowedUrl);
+  assert.match(prepared.qrCode ?? "", /^data:image\/png;base64,iVBORw0KGgo/);
+  assert.notEqual(prepared.qrCode, qrCode);
+  mocked.mock.mockImplementationOnce(async () =>
+    Response.json({
+      success: true,
+      data: { url: "https://example.test/rednote/publish/draft-1" },
+    })
+  );
+  assert.equal((await requestXiaohongshuDraftLink(draft)).kind, "uncertain");
+});
+
+test("reuses only a live phone link from the displayed revision", () => {
+  const value = {
+    url: "https://www.myaibot.vip/rednote/publish/draft-1",
+    expiresAt: 30_000,
+    revision: "version-1",
+  };
+  assert.equal(
+    readXiaohongshuDraftLink({ value, revision: "version-1", nowMs: 29_999 })
+      ?.url,
+    value.url
+  );
+  assert.equal(
+    readXiaohongshuDraftLink({ value, revision: "version-2", nowMs: 29_999 }),
+    undefined
+  );
+  assert.equal(
+    readXiaohongshuDraftLink({ value, revision: "version-1", nowMs: 30_000 }),
+    undefined
+  );
+});

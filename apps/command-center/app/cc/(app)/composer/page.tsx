@@ -14,6 +14,8 @@ import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { formatSgt } from "@/lib/cc/format-sgt";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
+import { getXiaohongshuDraftRevision } from "@/lib/cc/xiaohongshu/get-xiaohongshu-draft-revision";
+import { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
 
 import { Composer } from "./composer";
 import { ComposerCampaignSwitcher } from "./composer-campaign-switcher";
@@ -155,6 +157,18 @@ export default async function ComposerPage(props: ComposerPageProps) {
       <Composer
         key={post.id}
         campaignSwitcher={campaignSwitcher}
+        xiaohongshuHandoffEnabled={Boolean(
+          process.env.CC_MYAIBOT_API_KEY?.trim()
+        )}
+        xiaohongshuDraftLink={
+          post.platform === "xiaohongshu"
+            ? readXiaohongshuDraftLink({
+                value: post.xiaohongshu_draft_link,
+                revision: getXiaohongshuDraftRevision(post),
+                nowMs: now.getTime(),
+              })
+            : undefined
+        }
         campaign={
           post.campaign_id === null || campaign === undefined
             ? { id: undefined, name: post.project ?? "", notes: null }

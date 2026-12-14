@@ -243,6 +243,7 @@ function getLengthChecks(options: {
   const titleCount = countPostCharacters({
     text: options.title,
     platformId: options.platformId,
+    field: "title",
   });
   const bodyCount = countPostCharacters({
     text: options.copyText,

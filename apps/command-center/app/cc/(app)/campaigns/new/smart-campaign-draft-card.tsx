@@ -91,6 +91,7 @@ export function SmartCampaignDraftCard(props: SmartCampaignDraftCardProps) {
                   count={countPostCharacters({
                     text: props.edit.title,
                     platformId: draft.platformId,
+                    field: "title",
                   })}
                   limit={titleLimit}
                   platformId={draft.platformId}

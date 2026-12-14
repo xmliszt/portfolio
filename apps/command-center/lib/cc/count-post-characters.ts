@@ -35,7 +35,15 @@ function getXGraphemeWeight(grapheme: string) {
 export function countPostCharacters(options: {
   text: string;
   platformId: PlatformId;
+  field?: "title";
 }) {
+  if (options.platformId === "xiaohongshu") {
+    if (options.field === "title") {
+      const cjkCount = options.text.match(/[\u4e00-\u9fa5]/g)?.length ?? 0;
+      return Math.ceil((options.text.length + cjkCount) / 2);
+    }
+    return Array.from(options.text).length;
+  }
   if (options.platformId !== "x") {
     return Array.from(segmenter.segment(options.text)).length;
   }

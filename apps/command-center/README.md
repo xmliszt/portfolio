@@ -19,6 +19,11 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 | X | `CC_X_API_KEY`, `CC_X_API_SECRET`, `CC_X_ACCESS_TOKEN`, `CC_X_ACCESS_TOKEN_SECRET`, `CC_X_BEARER_TOKEN` |
 | Bluesky | `CC_BLUESKY_HANDLE`, `CC_BLUESKY_APP_PASSWORD` |
 | Instagram, LinkedIn, TikTok and YouTube publishing | `CC_UNIPOST_API_KEY` |
+| Xiaohongshu draft transfer | `CC_MYAIBOT_API_KEY` |
+
+## Xiaohongshu draft transfer
+
+Set the optional MyAIBot key as a sensitive Production environment variable. Open a saved Xiaohongshu post and select **Prepare Xiaohongshu draft**. CC sends the title, caption, hashtags and signed media URLs to MyAIBot. Open the phone link in Composer, scan its QR code or send it to the configured Telegram chat. Review the note and choose its collection and schedule in Xiaohongshu. Mark it posted in CC once its live link is available.
 
 ## Publishing through UniPost
 
