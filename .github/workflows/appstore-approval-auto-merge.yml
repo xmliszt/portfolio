@@ -2,7 +2,7 @@ name: App Store Approval → Publish Website Changelog
 
 on:
   schedule:
-    - cron: "0 * * * *" # every 1 hour
+    - cron: "0 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -17,22 +17,57 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------------
-      # 1. Check App Store approval status
-      # ------------------------------------------------------------
+      - name: Find changelog PR by label
+        id: pr
+        run: |
+          PRS=$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --label "publish-after-appstore-approval" \
+            --state open --limit 2 \
+            --json number,baseRefName,headRefName,headRefOid,isCrossRepository,isDraft)
+          COUNT=$(jq length <<< "$PRS")
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No PR waiting for App Store approval."
+            exit 0
+          fi
+
+          if [ "$COUNT" -ne 1 ]; then
+            echo "Multiple PRs are waiting for App Store approval." >&2
+            exit 1
+          fi
+
+          PR=$(jq -ce '.[0] | select(
+            .baseRefName == "main" and .isDraft == false and .isCrossRepository == false
+            and (.headRefName | test("^joodle/[0-9]+\\.[0-9]+$"))
+          )' <<< "$PRS") || {
+            echo "Expected a ready PR from this repository on joodle/<major>.<minor> targeting main." >&2
+            exit 1
+          }
+          PR_NUMBER=$(jq -r '.number' <<< "$PR")
+          PR_HEAD=$(jq -r '.headRefOid' <<< "$PR")
+          VERSION=$(jq -r '.headRefName | split("/")[1]' <<< "$PR")
+          printf 'number=%s\nhead=%s\nversion=%s\n' "$PR_NUMBER" "$PR_HEAD" "$VERSION" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Check App Store approval status
+        if: steps.pr.outputs.version != ''
         id: appstore
         run: |
           npm init -y >/dev/null
           npm install jsonwebtoken node-fetch@2 >/dev/null
 
           node <<'EOF'
-          const fs = require("fs");
+          const fs = require("node:fs");
           const jwt = require("jsonwebtoken");
           const fetch = require("node-fetch");
 
@@ -40,7 +75,8 @@ jobs:
             ASC_ISSUER_ID,
             ASC_KEY_ID,
             ASC_PRIVATE_KEY,
-            APP_ID
+            APP_ID,
+            APP_VERSION
           } = process.env;
 
           const token = jwt.sign({}, ASC_PRIVATE_KEY.replace(/\\n/g, "\n"), {
@@ -52,77 +88,75 @@ jobs:
           });
 
           async function run() {
-            const res = await fetch(
-              `https://api.appstoreconnect.apple.com/v1/apps/${APP_ID}/appStoreVersions`,
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const platform = "IOS";
+            const url = new URL(`https://api.appstoreconnect.apple.com/v1/apps/${APP_ID}/appStoreVersions`);
+            url.searchParams.set("filter[platform]", platform);
+            url.searchParams.set("filter[versionString]", APP_VERSION);
+            url.searchParams.set("fields[appStoreVersions]", "platform,versionString,appVersionState,appStoreState");
+            url.searchParams.set("limit", "2");
 
-            const json = await res.json();
-            const version = json.data?.[0];
-            const state = version?.attributes?.appStoreState;
+            const res = await fetch(url, {
+              headers: { Authorization: `Bearer ${token}` },
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!res.ok) throw new Error(`App Store Connect returned HTTP ${res.status}`);
 
-            console.log("App Store state:", state);
-
-            if (state === "READY_FOR_SALE") {
-              fs.appendFileSync(process.env.GITHUB_OUTPUT, "approved=true\n");
-            } else {
-              fs.appendFileSync(process.env.GITHUB_OUTPUT, "approved=false\n");
+            const { data, links, errors } = await res.json();
+            if (errors || !Array.isArray(data) || data.length > 1 || links?.next) {
+              throw new Error("Expected a single App Store version or an empty result");
             }
+
+            const version = data[0];
+            const attributes = version?.attributes;
+            if (data.length === 1 && (
+              version?.type !== "appStoreVersions" ||
+              attributes?.platform !== platform ||
+              attributes.versionString !== APP_VERSION
+            )) {
+              throw new Error("App Store Connect returned a different platform or version");
+            }
+
+            const state = attributes?.appVersionState ?? attributes?.appStoreState;
+            const approved = [
+              "PENDING_DEVELOPER_RELEASE",
+              "PROCESSING_FOR_DISTRIBUTION",
+              "READY_FOR_DISTRIBUTION",
+              "PROCESSING_FOR_APP_STORE",
+              "READY_FOR_SALE",
+            ].includes(state);
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              `App Store status for ${platform} ${APP_VERSION}: ${state ?? "no matching version"}\n`
+            );
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `approved=${approved}\n`);
           }
 
-          run();
+          run().catch((error) => {
+            console.error(error.message);
+            process.exitCode = 1;
+          });
           EOF
         env:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           APP_ID: ${{ secrets.APP_ID }}
+          APP_VERSION: ${{ steps.pr.outputs.version }}
 
-      # ------------------------------------------------------------
-      # 2. Find the PR waiting for App Store approval (by label)
-      # ------------------------------------------------------------
-      - name: Find changelog PR by label
-        if: inputs.dry_run == true || steps.appstore.outputs.approved == 'true'
-        id: pr
-        run: |
-          PRS=$(gh pr list \
-            --label "publish-after-appstore-approval" \
-            --state open \
-            --json number,title \
-            --repo "$GITHUB_REPOSITORY")
-
-          COUNT=$(echo "$PRS" | jq length)
-
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No PR waiting for approval. Exiting."
-            exit 0
-          fi
-
-          if [ "$COUNT" -gt 1 ]; then
-            echo "❌ Multiple PRs waiting for approval. Abort."
-            echo "$PRS"
-            exit 1
-          fi
-
-          PR_NUMBER=$(echo "$PRS" | jq -r '.[0].number')
-          echo "Found PR #$PR_NUMBER"
-
-          printf "number=%s\n" "$PR_NUMBER" >> "$GITHUB_OUTPUT"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # ------------------------------------------------------------
-      # 3. Merge the PR
-      # ------------------------------------------------------------
       - name: Merge changelog PR
         if: steps.pr.outputs.number != '' && steps.appstore.outputs.approved == 'true' && inputs.dry_run != true
-        run: gh pr merge ${{ steps.pr.outputs.number }} --merge --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,baseRefName,isDraft,labels |
+            jq -e '
+              .state == "OPEN" and .baseRefName == "main" and .isDraft == false
+              and any(.labels[]; .name == "publish-after-appstore-approval")
+            ' >/dev/null
+          gh pr merge "$PR_NUMBER" --merge --match-head-commit "$PR_HEAD" --repo "$GITHUB_REPOSITORY"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_HEAD: ${{ steps.pr.outputs.head }}
 
-      # ------------------------------------------------------------
-      # 4. Send email notification (with PR link)
-      # ------------------------------------------------------------
       - name: Send email notification
         if: steps.pr.outputs.number != '' && (inputs.dry_run == true || steps.appstore.outputs.approved == 'true')
         run: |
@@ -134,6 +168,8 @@ jobs:
           const prNumber = process.env.PR_NUMBER;
           const repo = process.env.GITHUB_REPOSITORY;
           const prUrl = `${process.env.GITHUB_SERVER_URL}/${repo}/pull/${prNumber}`;
+          const dryRun = process.env.DRY_RUN === "true";
+          const approved = process.env.APPROVED === "true";
 
           const transporter = nodemailer.createTransport({
             service: "gmail",
@@ -146,17 +182,13 @@ jobs:
           transporter.sendMail({
             from: `"Joodle Release Bot" <${process.env.EMAIL_SMTP_USER}>`,
             to: process.env.EMAIL_TO,
-            subject: "✅ Joodle changelog published",
-            text: `
-              Apple approved your app 🎉
-
-              The website changelog PR has been merged into main.
-
-              PR #${prNumber}
-              ${prUrl}
-
-              Users opening Joodle will now see the latest changelog.
-            `,
+            subject: dryRun ? "Joodle changelog dry run" : "Joodle changelog merged",
+            text: dryRun
+              ? `Dry run for PR #${prNumber}. Approval gate: ${approved ? "passed" : "waiting"}.\n${prUrl}`
+              : `Joodle changelog PR #${prNumber} was merged into main.\n${prUrl}`,
+          }).catch((error) => {
+            console.error(error.message);
+            process.exitCode = 1;
           });
           EOF
         env:
@@ -164,3 +196,5 @@ jobs:
           EMAIL_SMTP_PASS: ${{ secrets.EMAIL_SMTP_PASS }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          APPROVED: ${{ steps.appstore.outputs.approved }}
