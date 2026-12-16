@@ -4,7 +4,6 @@ import type { Sky } from "@/lib/paws/sky/sky-types";
 import type { ToySnapshot, ToyTrail } from "@/lib/paws/wire-types";
 
 import type { SceneResources } from "./create-scene-resources";
-import { cutGrain } from "./cut-grain";
 import { drawBoxes } from "./draw-boxes";
 import { drawCats } from "./draw-cats";
 import { drawFingers } from "./draw-fingers";
@@ -15,15 +14,21 @@ import { drawToyMarks } from "./draw-toy-marks";
 import { drawToys } from "./draw-toys";
 import { getCoatPalette } from "./get-coat-palette";
 import { liftCatOverBox } from "./lift-cat-over-box";
+import { paintGlass } from "./paint-glass";
 import { paintPaper } from "./paint-paper";
-import type { SceneFinger, ScenePrint, WorldView } from "./render-types";
+import type {
+  AnyContext,
+  SceneFinger,
+  ScenePrint,
+  WorldView,
+} from "./render-types";
 
-/** Draw the whole pane onto `g`, a `width` by `height` CSS pixel canvas at `dpr`: the inked paper, then prints, cats nearest the top first, and fingertips, all printed onto the paper with riso grain; with `toys`, their `trails` and `toyMarks`, cats raised where they climb over the box, the toys and what they left on the glass over the cats, since they lie between the cats and the viewer, and the puddles' clear water; with `sky`, also the night over everything. */
 export function drawScene(options: {
-  g: CanvasRenderingContext2D;
+  g: AnyContext;
   width: number;
   height: number;
   dpr: number;
+  windowCrop?: { x: number; y: number; width: number; height: number };
   view: WorldView;
   cats: DerivedCat[];
   prints: ScenePrint[];
@@ -38,23 +43,44 @@ export function drawScene(options: {
   const { g, width, height, dpr, view, resources, time, sky, toyMarks } =
     options;
   const toys = options.toys ?? [];
-  const paper = paintPaper({ resources, width, height, dpr, time, sky });
-  const { layer } = resources;
-  const deviceWidth = paper.width;
-  const deviceHeight = paper.height;
+  const crop = options.windowCrop ?? { x: 0, y: 0, width, height };
+  const pane = { resources, width: crop.width, height: crop.height, sky };
+  const previousLight = resources.paper.paintedFor;
+  const previousGlass = resources.glass.paintedFor;
+  const paper = paintPaper({
+    ...pane,
+    time,
+    dpr: Math.min(1, Math.sqrt(50000 / (crop.width * crop.height))),
+  });
+  const glass = paintGlass({ ...pane, dpr });
+  const { canvas: background, g: lightLayer } = resources.pane;
   if (
-    layer.canvas.width !== deviceWidth ||
-    layer.canvas.height !== deviceHeight
+    previousLight !== resources.paper.paintedFor ||
+    previousGlass !== resources.glass.paintedFor
   ) {
-    layer.canvas.width = deviceWidth;
-    layer.canvas.height = deviceHeight;
+    if (
+      background.width !== glass.width ||
+      background.height !== glass.height
+    ) {
+      background.width = glass.width;
+      background.height = glass.height;
+    }
+    lightLayer.drawImage(paper, 0, 0, background.width, background.height);
+    lightLayer.drawImage(glass, 0, 0);
   }
-  const ink = layer.g;
-  ink.setTransform(1, 0, 0, 1, 0, 0);
-  ink.globalCompositeOperation = "source-over";
-  ink.globalAlpha = 1;
-  ink.clearRect(0, 0, deviceWidth, deviceHeight);
-  ink.setTransform(
+  function drawPane() {
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, -crop.x * dpr, -crop.y * dpr);
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.drawImage(background, 0, 0, crop.width, crop.height);
+    g.restore();
+  }
+  g.save();
+  drawPane();
+  g.globalCompositeOperation = "source-over";
+  g.globalAlpha = 1;
+  g.setTransform(
     dpr * view.scale,
     0,
     0,
@@ -62,7 +88,7 @@ export function drawScene(options: {
     dpr * view.offsetX,
     dpr * view.offsetY
   );
-  const draw = { g: ink, unitPx: view.scale };
+  const draw = { g, unitPx: view.scale };
   const seed = resources.paperSeed;
   function drawPrintsOnGlass() {
     drawPrints({ draw, resources, prints: options.prints, time });
@@ -93,11 +119,23 @@ export function drawScene(options: {
         : lifted,
     options.cats
   );
-  const farthestFirst = cats.toSorted(
-    (a, b) => bodyHeight(b) - bodyHeight(a) || (a.userId < b.userId ? -1 : 1)
-  );
+  const farthestFirst = cats
+    .filter((cat) => {
+      const reach = 240 * cat.k * view.scale;
+      const x = cat.x * view.scale + view.offsetX;
+      const y = cat.y * view.scale + view.offsetY;
+      return (
+        x >= -reach && x <= width + reach && y >= -reach && y <= height + reach
+      );
+    })
+    .toSorted(
+      (a, b) => bodyHeight(b) - bodyHeight(a) || (a.userId < b.userId ? -1 : 1)
+    );
+  const light = { resources, dpr, time, sunSide: sky?.sunSide ?? -0.7 };
   drawCats({
     draw,
+    ...light,
+    frost: true,
     cats: farthestFirst.map((cat) => ({
       cat,
       palette: getCoatPalette({ look: cat.look, userId: cat.userId }),
@@ -110,40 +148,23 @@ export function drawScene(options: {
       toys,
       cats: farthestFirst,
       marks: toyMarks,
-      time,
+      ...light,
+      drawPane,
       drawPrintsOnGlass,
       drawAirborne,
       drawToysOnGlass,
     });
   drawBoxes({ draw, toys, cats });
   drawFingers({ draw, resources, fingers: options.fingers, time });
-  cutGrain({
-    g: ink,
-    grain: resources.grain,
-    width,
-    height,
-    dpr,
-    strength: 0.7,
-  });
-
-  g.save();
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalAlpha = 1;
-  g.globalCompositeOperation = "source-over";
-  g.drawImage(paper, 0, 0);
-  g.globalCompositeOperation = "multiply";
-  g.drawImage(layer.canvas, 0, 0);
-  if (resources.night.isDark) g.drawImage(resources.night.canvas, 0, 0);
-  if (sky?.season === "summer") {
+  if (resources.night.isDark) {
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, -crop.x * dpr, -crop.y * dpr);
+    g.globalCompositeOperation = "multiply";
+    g.drawImage(resources.night.canvas, 0, 0, crop.width, crop.height);
+    g.restore();
+  }
+  if (sky?.season === "summer" && sky.lamp > 0) {
     g.globalCompositeOperation = "screen";
-    g.setTransform(
-      dpr * view.scale,
-      0,
-      0,
-      dpr * view.scale,
-      dpr * view.offsetX,
-      dpr * view.offsetY
-    );
     drawFireflies({ g, time, seed, strength: sky.lamp });
   }
   g.restore();

@@ -4,6 +4,6 @@ export const PAW_PRINT_BOX = {
   y0: -15,
   width: 33,
   height: 30,
-  texelsPerUnit: 5,
+  texelsPerUnit: 2,
   variants: 3,
 } as const;

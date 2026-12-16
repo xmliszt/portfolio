@@ -8,7 +8,7 @@ import { paintNight } from "./paint-night";
 import { paintSkyFar } from "./paint-sky-far";
 import { paintSunlight } from "./paint-sunlight";
 
-const REPAINTS_PER_SECOND = 4;
+const REPAINTS_PER_SECOND = 2;
 
 const rgb = (hex: string) =>
   [1, 3, 5]
@@ -25,7 +25,13 @@ export function paintPaper(options: {
   sky?: Sky;
 }) {
   const { resources, width, height, dpr, time, sky } = options;
-  const key = `${width}x${height}@${dpr}#${Math.floor(time * REPAINTS_PER_SECOND)}`;
+  const key = JSON.stringify([
+    width,
+    height,
+    dpr,
+    Math.floor(time * REPAINTS_PER_SECOND),
+    sky,
+  ]);
   const { paper, wash } = resources;
   if (paper.paintedFor === key) return paper.canvas;
   const deviceWidth = Math.max(1, Math.round(width * dpr));

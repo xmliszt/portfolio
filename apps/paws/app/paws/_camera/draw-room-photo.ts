@@ -23,6 +23,12 @@ export function drawRoomPhoto(options: {
     ...scene,
     g,
     dpr,
+    windowCrop: {
+      x: frame.x,
+      y: frame.y,
+      width: scene.width,
+      height: scene.height,
+    },
     width: frame.width,
     height: frame.height,
     view: {

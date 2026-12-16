@@ -1,3 +1,5 @@
+import { Path2D } from "@napi-rs/canvas";
+
 import type { CatLook } from "@/lib/paws/cat-look";
 import { poseGuideCat } from "@/lib/paws/guide/pose-guide-cat";
 import { runGuideTake } from "@/lib/paws/guide/run-guide-take";
@@ -11,7 +13,7 @@ const SPOT = { x: 800, y: 500 };
 const SPAN = 440;
 const PAPER_SEED = 0.37;
 
-/** Draw a cat with `look` curled up asleep in the middle of a `width` by `height` pixel canvas `g`, on the plain room paper, with scratch canvases from `createCanvas`. */
+/** Draw a cat with `look` curled up asleep in the middle of a `width` by `height` pixel canvas `g`, under the room glass, with scratch canvases from `createCanvas`. */
 export function drawCatCard(options: {
   g: CanvasRenderingContext2D;
   createCanvas: CreateCanvas;
@@ -55,6 +57,7 @@ export function drawCatCard(options: {
     resources: createSceneResources({
       createCanvas: options.createCanvas,
       paperSeed: PAPER_SEED,
+      createPath: (data) => new Path2D(data),
     }),
   });
 }
