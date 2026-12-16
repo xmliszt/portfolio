@@ -3,6 +3,7 @@ import type { DerivedCat } from "@/lib/paws/sim/derive-cat";
 import { getPuddleRadius } from "@/lib/paws/sim/get-puddle-radius";
 import type { ToySnapshot, ToySpill } from "@/lib/paws/wire-types";
 
+import type { SceneResources } from "./create-scene-resources";
 import { drawCats } from "./draw-cats";
 import { flattenCat } from "./flatten-cat";
 import { getCoatPalette } from "./get-coat-palette";
@@ -34,6 +35,10 @@ export function drawPuddles(options: {
   cats: DerivedCat[];
   marks: ToyMarks;
   time: number;
+  resources: SceneResources;
+  dpr: number;
+  sunSide: number;
+  drawPane: () => void;
   drawPrintsOnGlass: () => void;
   drawAirborne: () => void;
   drawToysOnGlass: () => void;
@@ -46,10 +51,7 @@ export function drawPuddles(options: {
     g.save();
     tracePuddle(g, spill);
     g.clip();
-    g.globalCompositeOperation = "destination-out";
-    g.fillStyle = "#000";
-    g.fill();
-    g.globalCompositeOperation = "source-over";
+    options.drawPane();
     g.globalAlpha = 0.12;
     g.fillStyle = WATER_INK;
     g.fill();
@@ -61,6 +63,11 @@ export function drawPuddles(options: {
     );
     drawCats({
       draw,
+      resources: options.resources,
+      dpr: options.dpr,
+      sunSide: options.sunSide,
+      time,
+      frost: false,
       cats: nearCats.map((cat) => ({
         cat: flattenCat({ cat, factor: CLEAR_HEIGHT_FACTOR }),
         palette: getCoatPalette({ look: cat.look, userId: cat.userId }),

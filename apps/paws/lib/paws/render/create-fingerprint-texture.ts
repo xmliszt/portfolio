@@ -7,7 +7,7 @@ import type { CreateCanvas } from "./render-types";
 
 const RX = 13;
 const RY = 16;
-const TEXELS_PER_UNIT = 5;
+const TEXELS_PER_UNIT = 3;
 
 /** Return how far along the ridge field the point `x, y` (relative to the core) lies for `ridges`' family, in world units. */
 function getRidgePhase(options: {
