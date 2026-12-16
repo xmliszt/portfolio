@@ -29,7 +29,7 @@ test("draws the cat in the middle of a server canvas", () => {
   );
 });
 
-test("serves the same single-cat JPEG at version 5 and 6 after a cache miss", async () => {
+test("serves the same single-cat JPEG at versions 5, 6 and 7 after a cache miss", async () => {
   function card({
     version,
     code = "010011101",
@@ -43,8 +43,9 @@ test("serves the same single-cat JPEG at version 5 and 6 after a cache miss", as
     );
   }
   const previous = await card({ version: "5" });
-  const current = await card({ version: "6" });
-  for (const response of [previous, current]) {
+  const line = await card({ version: "6" });
+  const current = await card({ version: "7" });
+  for (const response of [previous, line, current]) {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Content-Type"), "image/jpeg");
     assert.equal(
@@ -52,7 +53,9 @@ test("serves the same single-cat JPEG at version 5 and 6 after a cache miss", as
       "public, max-age=31536000, immutable"
     );
   }
-  assert.deepEqual(await previous.arrayBuffer(), await current.arrayBuffer());
+  const expected = await previous.arrayBuffer();
+  assert.deepEqual(await line.arrayBuffer(), expected);
+  assert.deepEqual(await current.arrayBuffer(), expected);
   assert.equal((await card({ version: "05" })).status, 404);
   assert.equal((await card({ version: "5", code: "invalid" })).status, 404);
 });

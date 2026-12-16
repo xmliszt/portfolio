@@ -7,8 +7,8 @@ import { test } from "node:test";
 import { CAT_CARD } from "./cat-card";
 
 const DRAWN_FROM = {
-  version: "6",
-  hash: "1c973592b51a6583ac79e5dbbd9b385afe47902426878fc82bc3261df3c4b686",
+  version: "7",
+  hash: "b2344be4b9472c922574213fd893e5d62548ff5364dc3295494df9e82d22da8c",
 };
 
 const SOURCE_DIRS = ["lib/paws/render", "lib/paws/sim"];

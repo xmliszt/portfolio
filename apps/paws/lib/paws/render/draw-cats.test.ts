@@ -130,7 +130,19 @@ test("a photo crops the room light and cat together, even across a change of wea
   const scene = {
     dpr: 1,
     time,
-    cats: [deriveCat({ snapshot, look, time })],
+    cats: [
+      deriveCat({ snapshot, look, time }),
+      deriveCat({
+        snapshot: buildSnapshot({
+          userId: "b",
+          x: 225,
+          y: 145,
+          pose: { stand: 0, sit: 0, sleep: 1 },
+        }),
+        look: buildLook({ coat: "white", pattern: "solid" }),
+        time,
+      }),
+    ],
     prints: [],
     fingers: [],
   };
@@ -225,5 +237,81 @@ test("scaling a smaller cat samples transparent pixels past both wash edges", ()
     const right = g.getImageData(edge, 0, width - edge, height).data;
     assert.ok(!bottom.some(Boolean), "previous ink below the cat");
     assert.ok(!right.some(Boolean), "previous ink to the right of the cat");
+  }
+});
+
+test("the nearest coat and planted paws hide the cat behind them in either input order", () => {
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 400,
+    height: 400,
+  });
+  const catAtCenter = ({
+    coat,
+    sleep,
+  }: {
+    coat: "white" | "black";
+    sleep: number;
+  }) => {
+    const look = buildLook({ coat, pattern: "solid", belly: "coat" });
+    const snapshot = buildSnapshot({
+      userId: coat,
+      x: 200,
+      y: 200,
+      pose: { stand: 1 - sleep, sit: 0, sleep },
+    });
+    return {
+      cat: deriveCat({ snapshot, look, time: 2 }),
+      palette: getCoatPalette({ look, userId: coat }),
+    };
+  };
+  function sample(cats: ReturnType<typeof catAtCenter>[]) {
+    g.fillStyle = "white";
+    g.fillRect(0, 0, 400, 400);
+    drawCats({
+      draw: { g, unitPx: 1 },
+      resources,
+      time: 2,
+      dpr: 1,
+      frost: true,
+      sunSide: 1,
+      cats,
+    });
+    return {
+      body: g.getImageData(192, 200, 1, 1).data,
+      pad: g.getImageData(228, 185, 1, 1).data,
+    };
+  }
+  for (const coat of ["black", "white"] as const) {
+    const resting = catAtCenter({ coat, sleep: 1 });
+    const standing = catAtCenter({
+      coat: coat === "black" ? "white" : "black",
+      sleep: 0,
+    });
+    const { body } = sample([resting]);
+    const { pad } = sample([standing]);
+    assert.ok(pad[0] > pad[1] + 50);
+    for (const pair of [
+      [resting, standing],
+      [standing, resting],
+    ]) {
+      const actual = sample(pair);
+      assert.ok(
+        actual.body.every((v, i) => Math.abs(v - body[i]) <= 2),
+        `coat ${actual.body} vs ${body}`
+      );
+      assert.ok(
+        actual.pad.every((v, i) => Math.abs(v - pad[i]) <= 2),
+        `pad ${actual.pad} vs ${pad}`
+      );
+    }
+    for (const leg of standing.cat.legs) leg.h = 10;
+    const lifted = sample([standing, resting]);
+    const covered = sample([resting]);
+    assert.ok(
+      lifted.pad.every((v, i) => Math.abs(v - covered.pad[i]) <= 2),
+      `raised paw ${lifted.pad} vs ${covered.pad}`
+    );
   }
 });
