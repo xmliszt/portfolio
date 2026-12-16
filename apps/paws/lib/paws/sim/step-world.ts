@@ -2,6 +2,7 @@ import type { PlayerPresence } from "@/lib/paws/wire-types";
 
 import { createSimCat } from "./create-sim-cat";
 import { getCatBuild } from "./get-cat-build";
+import { getPawReach } from "./get-paw-reach";
 import { getToyFingers } from "./get-toy-fingers";
 import { keepCatsOutOfBox } from "./keep-cats-out-of-box";
 import { moveCatBody } from "./move-cat-body";
@@ -63,6 +64,30 @@ export function stepWorld(options: {
   }
   separateCats(world);
   keepCatsOutOfBox(world);
+  for (const cat of Object.values(world.cats)) {
+    if (cat.state !== "paw" && cat.state !== "bat") continue;
+    for (const leg of cat.legs) {
+      if (!leg.front) continue;
+      const { dx, dy, distance, radius, reachable } = getPawReach({
+        cat,
+        leg,
+        point: leg,
+        lift: leg.h,
+      });
+      if (reachable) continue;
+      const excess = 1 - radius / distance;
+      leg.x -= dx * excess;
+      leg.y -= dy * excess;
+      leg.reach = undefined;
+      const index = leg.side < 0 ? 0 : 1;
+      tick.events = tick.events.filter(
+        (event) =>
+          event.kind !== "pawPrint" ||
+          event.userId !== cat.userId ||
+          event.leg !== index
+      );
+    }
+  }
   stepToys(tick);
   for (const cat of Object.values(world.cats)) {
     if (cat.isDeparting && cat.state === "offstage")

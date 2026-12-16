@@ -4,9 +4,12 @@ import { sampleCurve } from "@/lib/paws/render/sample-curve";
 import { traceOutline } from "@/lib/paws/render/trace-outline";
 import type { Vec2, Vec4 } from "@/lib/paws/sim/cat-poses";
 import type { DerivedCat } from "@/lib/paws/sim/derive-cat";
+import { smoothstep } from "@/lib/paws/sim/smoothstep";
 
 import type { SceneResources } from "./create-scene-resources";
+import { getCatReach } from "./get-cat-reach";
 import type { CoatPalette } from "./get-coat-palette";
+import { getLegOutline } from "./get-leg-outline";
 import { mixHex } from "./mix-hex";
 import type { AnyCanvas, AnyContext, DrawContext } from "./render-types";
 
@@ -28,13 +31,19 @@ type CatPaint = {
   unitPx: number;
 };
 type Pigment = string | CanvasGradient;
-function wash(
-  g: AnyContext,
-  color: Pigment,
-  alpha: number,
-  path: Path2D,
-  bleed = 0
-) {
+function wash({
+  g,
+  color,
+  alpha,
+  path,
+  bleed = 0,
+}: {
+  g: AnyContext;
+  color: Pigment;
+  alpha: number;
+  path: Path2D;
+  bleed?: number;
+}) {
   g.fillStyle = color;
   if (bleed > 0.1) {
     g.strokeStyle = color;
@@ -50,14 +59,21 @@ function wash(
   g.globalAlpha = 1;
 }
 
-function dab(
-  g: AnyContext,
-  x: number,
-  y: number,
-  r: number,
-  color: string,
-  alpha: number
-) {
+function dab({
+  g,
+  x,
+  y,
+  r,
+  color,
+  alpha,
+}: {
+  g: AnyContext;
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  alpha: number;
+}) {
   const shade = g.createRadialGradient(x, y, 0, x, y, r);
   shade.addColorStop(0, color);
   shade.addColorStop(0.5, color + "90");
@@ -68,7 +84,7 @@ function dab(
   g.globalAlpha = 1;
 }
 
-function contour(path: Path2D, points: Vec2[]) {
+function contour({ path, points }: { path: Path2D; points: Vec2[] }) {
   path.moveTo(...points[0]);
   for (let i = 0; i < points.length; i++) {
     const a = points.at(i - 1) ?? points[0],
@@ -87,7 +103,13 @@ function contour(path: Path2D, points: Vec2[]) {
   return path;
 }
 
-function tail({ g, cat, coat, createPath }: CatPaint) {
+function tail({
+  g,
+  cat,
+  coat,
+  createPath,
+  opacity,
+}: CatPaint & { opacity: number }) {
   const { k, build } = cat;
   const n = cat.tail.length - 1;
   const samples = sampleCurve({
@@ -116,15 +138,23 @@ function tail({ g, cat, coat, createPath }: CatPaint) {
   g.lineJoin = "round";
   for (const d of [8, 4, 2]) {
     g.lineWidth = d * k;
-    g.globalAlpha = 0.16;
+    g.globalAlpha = 0.16 * opacity;
     g.stroke();
   }
-  g.globalAlpha = 0.9;
+  g.globalAlpha = 0.9 * opacity;
   g.fill();
   g.clip();
   const tabby = cat.look.pattern === "tabby";
   const tip = samples.at(-1);
-  if (tip && tabby) dab(g, tip[0], tip[1], k * 18, coat.dark, 0.94);
+  if (tip && tabby)
+    dab({
+      g,
+      x: tip[0],
+      y: tip[1],
+      r: k * 18,
+      color: coat.dark,
+      alpha: 0.94 * opacity,
+    });
   for (let i = 1; i < samples.length; i++) {
     const [x, y, r] = samples[i],
       p = samples[i - 1];
@@ -137,14 +167,22 @@ function tail({ g, cat, coat, createPath }: CatPaint) {
       (cat.look.pattern === "calico" && i >= 13 && i <= 16)
     ) {
       g.scale(r, r);
-      wash(
+      wash({
         g,
-        tabby ? coat.dark : COAT_INKS.ginger,
-        0.76,
-        createPath("M-.7 -1.2 Q.1 0 -.5 1.2 L.4 1.2 Q.98 .2 .32 -1.3Z"),
-        0.18
-      );
-    } else if (i % 2 === 0) dab(g, 0, -r * 0.9, 1.3 * r, "#fff1bf", 0.22);
+        color: tabby ? coat.dark : COAT_INKS.ginger,
+        alpha: 0.76 * opacity,
+        path: createPath("M-.7 -1.2 Q.1 0 -.5 1.2 L.4 1.2 Q.98 .2 .32 -1.3Z"),
+        bleed: 0.18,
+      });
+    } else if (i % 2 === 0)
+      dab({
+        g,
+        x: 0,
+        y: -r * 0.9,
+        r: 1.3 * r,
+        color: "#fff1bf",
+        alpha: 0.22 * opacity,
+      });
     g.restore();
   }
   g.restore();
@@ -161,7 +199,7 @@ function body(options: CatPaint) {
   ];
   const [hx, hy] = local(head);
   const yaw = headDir - heading;
-  const skull = (x: number, y: number): Vec2 => [
+  const skull = ({ x, y }: { x: number; y: number }): Vec2 => [
     hx + x * Math.cos(yaw) - y * Math.sin(yaw),
     hy + x * Math.sin(yaw) + y * Math.cos(yaw),
   ];
@@ -175,45 +213,50 @@ function body(options: CatPaint) {
   const stand = Math.min(1, Math.max(0, (spine[4][0] - spine[0][0] - 58) / 82));
   const reach = Math.max(0, 1 - cat.headH / Math.max(1, cat.poseHeadH));
   function flank(s: number): Vec2[] {
-    const at = (i: number, r: number, x = 0): Vec2 => [
-      spine[i][0] + x,
-      spine[i][1] + s * (r + fur) * breath,
-    ];
-    const join = skull(-19, 27 * s);
-    const throat = at(4, 29, 0);
+    const at = ({
+      i,
+      r,
+      x = 0,
+    }: {
+      i: number;
+      r: number;
+      x?: number;
+    }): Vec2 => [spine[i][0] + x, spine[i][1] + s * (r + fur) * breath];
+    const join = skull({ x: -19, y: 27 * s });
+    const throat = at({ i: 4, r: 29, x: 0 });
     return [
-      at(0, 21 + 6 * (1 - stand), -24 - 9 * (1 - stand)),
-      at(0, 34 + 14 * (1 - stand), -7 - 7 * (1 - stand)),
-      at(1, 41 + 10 * (1 - stand)),
-      at(2, 35 + 10 * (1 - stand)),
-      at(3, 40 - (1 - stand) * 7),
+      at({ i: 0, r: 21 + 6 * (1 - stand), x: -24 - 9 * (1 - stand) }),
+      at({ i: 0, r: 34 + 14 * (1 - stand), x: -7 - 7 * (1 - stand) }),
+      at({ i: 1, r: 41 + 10 * (1 - stand) }),
+      at({ i: 2, r: 35 + 10 * (1 - stand) }),
+      at({ i: 3, r: 40 - (1 - stand) * 7 }),
       [throat[0] * 0.78 + join[0] * 0.22, throat[1] * 0.78 + join[1] * 0.22],
       [
         throat[0] * 0.34 + join[0] * 0.66,
         throat[1] * 0.34 + join[1] * 0.66 - s * (2 + reach * 3),
       ],
-      skull(-18, 28 * s),
-      skull(-25 * ear, s * 36 * ear),
-      skull((-31 + earTilt(s)) * ear, s * 47 * ear),
-      skull(-19 * ear, s * 46 * ear),
-      skull(-5, s * 40),
-      skull(2, s * 36),
-      skull(9, s * 36),
-      skull(16, s * 31),
-      skull(21, s * 21),
-      skull(27, s * 14),
-      skull(30, s * 8),
+      skull({ x: -18, y: 28 * s }),
+      skull({ x: -25 * ear, y: s * 36 * ear }),
+      skull({ x: (-31 + earTilt(s)) * ear, y: s * 47 * ear }),
+      skull({ x: -19 * ear, y: s * 46 * ear }),
+      skull({ x: -5, y: s * 40 }),
+      skull({ x: 2, y: s * 36 }),
+      skull({ x: 9, y: s * 36 }),
+      skull({ x: 16, y: s * 31 }),
+      skull({ x: 21, y: s * 21 }),
+      skull({ x: 27, y: s * 14 }),
+      skull({ x: 30, y: s * 8 }),
     ];
   }
   const standing: Vec2[] = [
     [spine[0][0] - 30 - 11 * (1 - stand), spine[0][1]],
     ...flank(-1),
-    skull(30, 0),
+    skull({ x: 30, y: 0 }),
     ...flank(1).toReversed(),
   ];
-  const outline = contour(
-    createPath(),
-    standing.map(([x, y], i): Vec2 => {
+  const outline = contour({
+    path: createPath(),
+    points: standing.map(([x, y], i): Vec2 => {
       const angle = (i / standing.length) * Math.PI * 2 + Math.PI;
       const r =
         1 +
@@ -223,8 +266,9 @@ function body(options: CatPaint) {
         x * (1 - sleep) + (Math.cos(angle) * 74 * r - 4) * sleep,
         y * (1 - sleep) + Math.sin(angle) * 71 * r * sleep * breath,
       ];
-    })
-  );
+    }),
+  });
+  const worldTransform = g.getTransform();
   g.save();
   g.translate(cat.x, cat.y);
   g.rotate(heading);
@@ -237,7 +281,7 @@ function body(options: CatPaint) {
   color.addColorStop(0.44, base);
   color.addColorStop(0.92, side > 0 ? coat.shadow : base);
   color.addColorStop(1, coat.shadow);
-  wash(g, color, 0.93, outline, wetness);
+  wash({ g, color, alpha: 0.93, path: outline, bleed: wetness });
   g.save();
   g.clip(outline);
   const a = spine[0][0],
@@ -255,16 +299,24 @@ function body(options: CatPaint) {
         const x = -91 + i * 15 + s * 3;
         const y = 14 + Math.sin(i * 4 + s) * 6;
         const bend = Math.sin(i * 0.6) * 7 + 5;
-        wash(
+        wash({
           g,
-          dark,
-          (1 - sleep) * 0.53,
-          createPath(
+          color: dark,
+          alpha: (1 - sleep) * 0.53,
+          path: createPath(
             `M${x - 8} 48 Q${x - 3} 30 ${x + bend} ${y} Q${x + 5} 32 ${x + 6} 48Z`
           ),
-          1.9
-        );
-        if (i % 3 === 0) dab(g, x + 6, 23, 4, dark, 0.48 * (1 - sleep));
+          bleed: 1.9,
+        });
+        if (i % 3 === 0)
+          dab({
+            g,
+            x: x + 6,
+            y: 23,
+            r: 4,
+            color: dark,
+            alpha: 0.48 * (1 - sleep),
+          });
       }
       g.restore();
     }
@@ -284,187 +336,222 @@ function body(options: CatPaint) {
       ],
       ["M23 50 Q10 18 36 21 C48 15 45 2 68 7 L96 40Z", palette.spine[0]],
     ])
-      wash(g, c, 0.95, createPath(d), 3);
-    dab(g, 11, -23, 14, palette.spine[0], 0.8);
+      wash({ g, color: c, alpha: 0.95, path: createPath(d), bleed: 3 });
+    dab({ g, x: 11, y: -23, r: 14, color: palette.spine[0], alpha: 0.8 });
   }
   if (palette.belly) {
     const belly =
       pattern === "tuxedo"
         ? "M88 -12 Q61 -34 51 -23 Q47 -29 39 -21 T17 -10 Q-11 -4 -37 -12 C-70 -22 -88 17 -45 14 Q-13 8 4 14 T46 26 Q62 35 86 14 Q96 0 88 -12Z"
         : "M-86 -2 Q-76 -19 -43 -14 T10 -18 Q51 -24 88 -15 L92 13 Q66 20 31 16 Q-3 22 -28 14 T-78 9Z";
-    wash(
+    wash({
       g,
-      palette.belly,
-      pattern === "calico" ? 0.18 : pattern === "tuxedo" ? 0.97 : 0.7,
-      createPath(belly),
-      6
-    );
+      color: palette.belly,
+      alpha: pattern === "calico" ? 0.18 : pattern === "tuxedo" ? 0.97 : 0.7,
+      path: createPath(belly),
+      bleed: 6,
+    });
   }
   g.restore();
   if (palette.belly && pattern !== "calico") {
     const [x, y] = spine[4];
-    wash(
+    wash({
       g,
-      palette.belly,
-      pattern === "tuxedo" ? 0.98 : 0.66,
-      contour(createPath(), [
-        [x - 26, y - 8],
-        [x, y - (pattern === "tuxedo" ? 22 : 15)],
-        skull(-8, -10),
-        skull(20, -8),
-        skull(24, 0),
-        skull(20, 8),
-        skull(-8, 10),
-        [x, y + (pattern === "tuxedo" ? 22 : 14)],
-        [x - 26, y + 8],
-      ]),
-      6
-    );
+      color: palette.belly,
+      alpha: pattern === "tuxedo" ? 0.98 : 0.66,
+      path: contour({
+        path: createPath(),
+        points: [
+          [x - 26, y - 8],
+          [x, y - (pattern === "tuxedo" ? 22 : 15)],
+          skull({ x: -8, y: -10 }),
+          skull({ x: 20, y: -8 }),
+          skull({ x: 24, y: 0 }),
+          skull({ x: 20, y: 8 }),
+          skull({ x: -8, y: 10 }),
+          [x, y + (pattern === "tuxedo" ? 22 : 14)],
+          [x - 26, y + 8],
+        ],
+      }),
+      bleed: 6,
+    });
   }
   if (sleep > 0.01) {
-    wash(g, base, sleep, outline);
+    wash({ g, color: base, alpha: sleep, path: outline });
     if (pattern === "tabby" || pattern === "calico") {
       for (let i = 0; i < 15; i++) {
         g.save();
         g.rotate(0.94 + i * 0.282 + Math.sin(i * 3) * 0.036);
         if (pattern === "tabby")
-          wash(
+          wash({
             g,
-            dark,
-            0.62 * sleep,
-            createPath(
+            color: dark,
+            alpha: 0.62 * sleep,
+            path: createPath(
               `M93 -12 Q63 -12 ${46 + Math.sin(i * 1.4) * 12} 6 Q67 1 88 4Z`
             ),
-            2.6
-          );
+            bleed: 2.6,
+          });
         else if (i % 4 === 0)
-          dab(
+          dab({
             g,
-            59,
-            0,
-            39,
-            i % 8 === 0 ? palette.head : COAT_INKS.ginger,
-            0.94 * sleep
-          );
+            x: 59,
+            y: 0,
+            r: 39,
+            color: i % 8 === 0 ? palette.head : COAT_INKS.ginger,
+            alpha: 0.94 * sleep,
+          });
         g.restore();
       }
     }
-    wash(
+    wash({
       g,
-      coat.shadow,
-      0.42 * sleep,
-      createPath("M-55 42 Q-13 65 31 21 Q-2 80 -55 42Z"),
-      5
-    );
-    wash(
+      color: coat.shadow,
+      alpha: 0.42 * sleep,
+      path: createPath("M-55 42 Q-13 65 31 21 Q-2 80 -55 42Z"),
+      bleed: 5,
+    });
+    wash({
       g,
-      coat.shadow,
-      sleep * 0.48,
-      createPath("M-20 -52 Q34 -46 49 -12 Q39 0 28 17 Q19 -34 -20 -52Z"),
-      4
-    );
-    dab(g, 24, 13, 49, coat.shadow, 0.93 * sleep);
+      color: coat.shadow,
+      alpha: sleep * 0.48,
+      path: createPath("M-20 -52 Q34 -46 49 -12 Q39 0 28 17 Q19 -34 -20 -52Z"),
+      bleed: 4,
+    });
+    dab({ g, x: 24, y: 13, r: 49, color: coat.shadow, alpha: 0.93 * sleep });
   }
   g.globalAlpha = 1;
   g.drawImage(coat.texture, -120, -80, 320, 160);
   g.translate(hx, hy);
   g.rotate(yaw);
   if (sleep > 0.01) {
-    const tucked = contour(createPath(), [
-      [-23, 0],
-      [-18, -23],
-      [-25, -38],
-      [-9, -35],
-      [2, -31],
-      [13, -32],
-      [21, -19],
-      [30, -9],
-      [30, 8],
-      [21, 18],
-      [14, 30],
-      [4, 35],
-      [-10, 34],
-      [-24, 40],
-      [-18, 19],
-    ]);
-    wash(g, pattern === "calico" ? palette.head : base, sleep, tucked, 3);
-    wash(
+    const tucked = contour({
+      path: createPath(),
+      points: [
+        [-23, 0],
+        [-18, -23],
+        [-25, -38],
+        [-9, -35],
+        [2, -31],
+        [13, -32],
+        [21, -19],
+        [30, -9],
+        [30, 8],
+        [21, 18],
+        [14, 30],
+        [4, 35],
+        [-10, 34],
+        [-24, 40],
+        [-18, 19],
+      ],
+    });
+    wash({
       g,
-      coat.shadow,
-      0.62 * sleep,
-      createPath("M-13 -24 Q4 -18 10 -12 L-1 -24Z M-13 24 Q4 18 10 12 L-1 24Z"),
-      2
-    );
-    dab(g, 12, 0, 28, palette.belly ?? base, 0.86 * sleep);
+      color: pattern === "calico" ? palette.head : base,
+      alpha: sleep,
+      path: tucked,
+      bleed: 3,
+    });
+    wash({
+      g,
+      color: coat.shadow,
+      alpha: 0.62 * sleep,
+      path: createPath(
+        "M-13 -24 Q4 -18 10 -12 L-1 -24Z M-13 24 Q4 18 10 12 L-1 24Z"
+      ),
+      bleed: 2,
+    });
+    dab({
+      g,
+      x: 12,
+      y: 0,
+      r: 28,
+      color: palette.belly ?? base,
+      alpha: 0.86 * sleep,
+    });
   }
-  if (pattern === "colorpoint") dab(g, 12, 0, 44, palette.ears, 0.9);
+  if (pattern === "colorpoint")
+    dab({ g, x: 12, y: 0, r: 44, color: palette.ears, alpha: 0.9 });
   if (pattern === "calico") {
-    wash(
+    wash({
       g,
-      palette.head,
-      0.95,
-      createPath("M-32 -48 Q-32 -13 -7 -17 T23 -6 L37 -41Z"),
-      4
-    );
-    wash(
+      color: palette.head,
+      alpha: 0.95,
+      path: createPath("M-32 -48 Q-32 -13 -7 -17 T23 -6 L37 -41Z"),
+      bleed: 4,
+    });
+    wash({
       g,
-      COAT_INKS.ginger,
-      0.9,
-      createPath("M-39 48 Q-17 4 2 10 Q22 18 33 6 L45 45Z"),
-      4
-    );
+      color: COAT_INKS.ginger,
+      alpha: 0.9,
+      path: createPath("M-39 48 Q-17 4 2 10 Q22 18 33 6 L45 45Z"),
+      bleed: 4,
+    });
   }
   for (const s of [-1, 1]) {
     g.save();
     g.scale(1, s);
-    wash(
+    wash({
       g,
-      pattern === "colorpoint" ? palette.ears : dark,
-      0.63,
-      createPath(
+      color: pattern === "colorpoint" ? palette.ears : dark,
+      alpha: 0.63,
+      path: createPath(
         `M-9 23 Q-18 25 ${(-31 + earTilt(s)) * ear} ${46 * ear} Q-13 44 0 33 Q-6 34 -9 23Z`
       ),
-      1.5
-    );
-    wash(
+      bleed: 1.5,
+    });
+    wash({
       g,
-      "#f29a8c",
-      0.62,
-      createPath(
+      color: "#f29a8c",
+      alpha: 0.62,
+      path: createPath(
         `M-12 28 Q-17 30 ${(-26 + earTilt(s)) * ear} ${43 * ear} Q-16 42 -6 35 Q-12 33 -12 28Z`
       ),
-      1
-    );
+      bleed: 1,
+    });
     if (pattern === "tabby") {
-      wash(
+      wash({
         g,
-        dark,
-        0.58,
-        createPath(
+        color: dark,
+        alpha: 0.58,
+        path: createPath(
           "M-12 36 Q-3 25 9 17 Q2 30 3 38Z M6 39 Q14 26 17 18 L18 31Z"
         ),
-        2
-      );
+        bleed: 2,
+      });
     }
-    dab(g, 19, 8, 15, "#fff0d2", 0.56 + 0.24 * reach);
-    wash(
+    dab({
       g,
-      "#ffe5c2",
-      0.42,
-      createPath("M12 6 Q19 0 28 4 Q27 14 16 18 Q20 13 12 6Z"),
-      3
-    );
+      x: 19,
+      y: 8,
+      r: 15,
+      color: "#fff0d2",
+      alpha: 0.56 + 0.24 * reach,
+    });
+    wash({
+      g,
+      color: "#ffe5c2",
+      alpha: 0.42,
+      path: createPath("M12 6 Q19 0 28 4 Q27 14 16 18 Q20 13 12 6Z"),
+      bleed: 3,
+    });
     if (sleep > 0.05)
-      wash(
+      wash({
         g,
-        "#582c38",
-        0.86 * sleep,
-        createPath("M9 12 Q6 18 12 24 Q3 19 9 12Z"),
-        0.6
-      );
+        color: "#582c38",
+        alpha: 0.86 * sleep,
+        path: createPath("M9 12 Q6 18 12 24 Q3 19 9 12Z"),
+        bleed: 0.6,
+      });
     g.restore();
   }
   g.restore();
+  const opacity = 1 - smoothstep(2, 8, cat.tailHeights.base);
+  if (opacity > 0) {
+    g.clip(outline);
+    g.setTransform(worldTransform);
+    tail({ ...options, opacity });
+  }
   g.restore();
 }
 
@@ -477,14 +564,14 @@ function muzzle(options: CatPaint) {
   g.scale(cat.k, cat.k);
   const clarity = frost ? 0.48 + 0.32 * reach : 1;
   const alpha = Math.max(0.36, 1 - cat.headH / 90) * clarity;
-  const ink = cat.look.pads === "black" ? "#41202c" : "#b34253";
-  wash(
+  const ink = coat.palette.nose;
+  wash({
     g,
-    ink,
-    0.55 * clarity + 0.45 * alpha,
-    createPath("M31 -4 Q33 -.4 31 4 Q27 4 25 0 Q27 -4 31 -4Z"),
-    0.85
-  );
+    color: ink,
+    alpha: 0.55 * clarity + 0.45 * alpha,
+    path: createPath("M31 -4 Q33 -.4 31 4 Q27 4 25 0 Q27 -4 31 -4Z"),
+    bleed: 0.85,
+  });
   g.strokeStyle = "#512739";
   g.lineWidth = 1.2;
   g.globalAlpha = 0.81 * alpha;
@@ -507,15 +594,15 @@ function muzzle(options: CatPaint) {
       filaments.addColorStop(0, pigment + "88");
       filaments.addColorStop(0.5, pigment);
       filaments.addColorStop(1, pigment + "1a");
-      wash(
+      wash({
         g,
-        filaments,
-        alpha * 0.87,
-        createPath(
+        color: filaments,
+        alpha: alpha * 0.87,
+        path: createPath(
           `M${x} ${y} Q${bend} 31 ${tipX} ${tipY} Q${bend - 1.1} 31 ${x - 0.72} ${y}Z`
-        )
-      );
-      dab(g, x, y, 1.05, pigment, 0.65 * alpha);
+        ),
+      });
+      dab({ g, x, y, r: 1.05, color: pigment, alpha: 0.65 * alpha });
     }
     g.restore();
   }
@@ -523,20 +610,23 @@ function muzzle(options: CatPaint) {
 }
 
 function footOutline(createPath: CatPaint["createPath"]) {
-  return contour(createPath(), [
-    [-15, 0],
-    [-9, -11],
-    [0, -13],
-    [8, -15],
-    [12, -11],
-    [17, -7],
-    [18, -1],
-    [17, 6],
-    [13, 10],
-    [8, 14],
-    [-2, 13],
-    [-10, 9],
-  ]);
+  return contour({
+    path: createPath(),
+    points: [
+      [-15, 0],
+      [-9, -11],
+      [0, -13],
+      [8, -15],
+      [12, -11],
+      [17, -7],
+      [18, -1],
+      [17, 6],
+      [13, 10],
+      [8, 14],
+      [-2, 13],
+      [-10, 9],
+    ],
+  });
 }
 
 function drawLeg(
@@ -559,9 +649,14 @@ function drawLeg(
   g.translate(a, b);
   g.rotate(angle);
   g.scale(k, k);
-  const limb = createPath(
-    `M${-r} 0 C${-r} ${-r * 1.2} ${l * 0.41} ${-r} ${l} -10 Q${l + 8} 0 ${l} 10 C${l * 0.33} 10 ${-r * 0.5} ${r * 1.6} ${-r} 0Z`
-  );
+  const { path, elbowY } = getLegOutline({
+    span: l,
+    height: h - leg.attach[2],
+    front: leg.front,
+    side,
+    radius: r,
+  });
+  const limb = createPath(path);
   if (options.overHeight !== undefined) {
     const lift = leg.hock?.[3] ?? leg.attach[2];
     const start =
@@ -585,19 +680,21 @@ function drawLeg(
     fade.addColorStop(0, color + "00");
     fade.addColorStop(0.5, color + "d0");
     fade.addColorStop(1, coat.palette.lowerLeg);
-    wash(g, fade, 0.95, limb, 3);
+    wash({ g, color: fade, alpha: 0.95, path: limb, bleed: 3 });
     if (look.pattern === "tabby" && l > 14) {
       g.save();
+      g.clip(limb);
+      g.translate(0, elbowY * 0.72);
       g.scale(l / 30, side);
-      wash(
+      wash({
         g,
-        coat.dark,
-        0.47,
-        createPath(
+        color: coat.dark,
+        alpha: 0.47,
+        path: createPath(
           "M0 13 Q4 4 3 -6 Q11 3 8 12Z M12 13 Q15 4 13 -4 Q21 3 19 12Z"
         ),
-        1.6
-      );
+        bleed: 1.6,
+      });
       g.restore();
     }
     if (look.pattern === "tuxedo" || look.pattern === "colorpoint") {
@@ -605,7 +702,7 @@ function drawLeg(
       const sock = g.createLinearGradient(0, 0, l + 1, 0);
       sock.addColorStop(0.28, c + "00");
       sock.addColorStop(0.66, c);
-      wash(g, sock, 1, limb, 2);
+      wash({ g, color: sock, alpha: 1, path: limb, bleed: 2 });
     }
   }
   g.restore();
@@ -614,7 +711,14 @@ function drawLeg(
   g.rotate(pawAngle);
   g.scale(k, k);
   if (options.overHeight === undefined)
-    dab(g, -4, 2, 23, coat.shadow, 0.31 + contact * 0.34);
+    dab({
+      g,
+      x: -4,
+      y: 2,
+      r: 23,
+      color: coat.shadow,
+      alpha: 0.31 + contact * 0.34,
+    });
   g.scale(
     (0.93 + 0.07 * contact) * compress,
     (0.86 + 0.14 * contact) * compress
@@ -630,7 +734,13 @@ function drawLeg(
     g.restore();
     return;
   }
-  wash(g, coat.palette.sock, 0.84 + 0.15 * contact, foot, 1.2 + h * 0.22);
+  wash({
+    g,
+    color: coat.palette.sock,
+    alpha: 0.84 + 0.15 * contact,
+    path: foot,
+    bleed: 1.2 + h * 0.22,
+  });
   g.restore();
   drawPads({
     draw: { g, unitPx },
@@ -645,7 +755,7 @@ function drawLeg(
 }
 
 function paintBody(
-  options: CatPaint & { resources: SceneResources; span: number }
+  options: CatPaint & { resources: SceneResources; span: number; reach: number }
 ) {
   const { resources, span } = options;
   const { g, cat, sunSide } = options;
@@ -654,15 +764,18 @@ function paintBody(
   g.translate(cat.x - sunSide * cat.k * 8, cat.y + 8 * cat.k);
   g.rotate(cat.heading);
   g.scale(cat.k, cat.k * 0.52);
-  dab(g, 0, 0, 135, "#6a4855", 0.24);
+  dab({ g, x: 0, y: 0, r: 135, color: "#6a4855", alpha: 0.24 });
   g.restore();
-  if (cat.tailHeights.base > 5) tail(options);
+  tail({ ...options, opacity: 1 });
   body(options);
-  if (cat.tailHeights.base <= 5) tail(options);
 
   if (options.frost) {
     const { canvas: sheet, g: buffer } = resources.diffusion;
-    const size = Math.round(153 + 76 * cat.sleepWeight);
+    const size = Math.round(
+      ((153 + 76 * cat.sleepWeight) * options.reach) / (228 * cat.k)
+    );
+    if (size > sheet.width)
+      sheet.width = sheet.height = Math.ceil(size / 64) * 64;
     buffer.imageSmoothingQuality = "medium";
     buffer.clearRect(0, 0, sheet.width, sheet.height);
     buffer.drawImage(g.canvas, 0, 0, span, span, 0, 0, size, size);
@@ -680,6 +793,8 @@ function paintBody(
 type CatLayer = {
   paint: Omit<CatPaint, "g">;
   height: number;
+  reach: number;
+  grainInset: number;
   left: number;
   top: number;
   span: number;
@@ -847,7 +962,7 @@ function clearContacts({
 
 export function drawCats(options: {
   draw: DrawContext;
-  cats: { cat: DerivedCat; palette: CoatPalette }[];
+  cats: { cat: DerivedCat; palette: CoatPalette; reach?: number }[];
   resources: SceneResources;
   time: number;
   sunSide: number;
@@ -864,37 +979,41 @@ export function drawCats(options: {
   } = options;
   const { canvas: sheet, g: ink } = resources.layer;
   const scale = Math.min(unitPx * (unitPx < 1 ? Math.min(1.12, dpr) : dpr), 5);
-  const layers = options.cats.map(({ cat, palette }) => {
-    const base =
-      cat.look.pattern === "calico" ? COAT_INKS.white : palette.spine[0];
-    const coat = {
-      palette,
-      base,
-      dark: mixHex({ from: base, to: "#341c29", amount: 0.64 }),
-      shadow: mixHex({ from: base, to: "#403552", amount: 0.41 }),
-      texture: resources.fur,
-    };
-    const reach = Math.ceil(228 * cat.k * scale);
-    const height =
-      cat.spine.reduce((total, point) => total + point[3], 0) /
-      cat.spine.length;
-    const paint = {
-      cat,
-      coat,
-      unitPx,
-      time,
-      sunSide,
-      frost,
-      createPath: resources.createPath,
-    };
-    return {
-      paint,
-      height,
-      left: cat.x * scale - reach,
-      top: cat.y * scale - reach,
-      span: 2 * reach,
-    };
-  });
+  const layers = options.cats.map(
+    ({ cat, palette, reach = getCatReach(cat) }) => {
+      const base =
+        cat.look.pattern === "calico" ? COAT_INKS.white : palette.spine[0];
+      const coat = {
+        palette,
+        base,
+        dark: mixHex({ from: base, to: "#341c29", amount: 0.64 }),
+        shadow: mixHex({ from: base, to: "#403552", amount: 0.41 }),
+        texture: resources.fur,
+      };
+      const radius = Math.ceil(reach * scale);
+      const height =
+        cat.spine.reduce((total, point) => total + point[3], 0) /
+        cat.spine.length;
+      const paint = {
+        cat,
+        coat,
+        unitPx,
+        time,
+        sunSide,
+        frost,
+        createPath: resources.createPath,
+      };
+      return {
+        paint,
+        height,
+        reach,
+        grainInset: radius - Math.ceil(228 * cat.k * scale),
+        left: Math.round(cat.x * scale) - radius,
+        top: Math.round(cat.y * scale) - radius,
+        span: 2 * radius,
+      };
+    }
+  );
 
   function paintLayer(layer: CatLayer) {
     const { paint, left, top, span } = layer;
@@ -903,15 +1022,32 @@ export function drawCats(options: {
     ink.setTransform(1, 0, 0, 1, 0, 0);
     ink.clearRect(0, 0, sheet.width, sheet.height);
     ink.setTransform(scale, 0, 0, scale, -left, -top);
-    paintBody({ ...paint, g: ink, resources, span });
+    paintBody({ ...paint, g: ink, resources, span, reach: layer.reach });
+  }
+
+  function grain(layer: CatLayer) {
+    const scalePx = scale / unitPx;
+    const { grainInset, span } = layer;
+    ink.save();
+    const { cat } = layer.paint;
+    const x = grainInset + cat.x * scale - Math.round(cat.x * scale);
+    const y = grainInset + cat.y * scale - Math.round(cat.y * scale);
+    ink.setTransform(scalePx, 0, 0, scalePx, x, y);
+    ink.globalCompositeOperation = "destination-out";
+    ink.globalAlpha = 0.62;
+    const tile = resources.grain;
+    const startX = Math.floor(-x / scalePx / tile.width) * tile.width;
+    const startY = Math.floor(-y / scalePx / tile.height) * tile.height;
+    for (let top = startY; top < (span - y) / scalePx; top += tile.height)
+      for (let left = startX; left < (span - x) / scalePx; left += tile.width)
+        ink.drawImage(tile, left, top);
+    ink.restore();
   }
 
   for (const group of overlappingLayers(layers)) {
     const shared = group.length > 1;
     const { canvas, g: target } = shared ? resources.overlap : resources.layer;
     let { left, top, span: width, span: height } = group[0];
-    let cropX = 0,
-      cropY = 0;
     if (shared) {
       const view = g.getTransform();
       const pixelScale = scale / view.a;
@@ -919,8 +1055,6 @@ export function drawCats(options: {
       const originY = Math.floor(Math.min(...group.map((layer) => layer.top)));
       left = Math.max(Math.floor(-view.e * pixelScale) - 64, originX);
       top = Math.max(Math.floor(-view.f * pixelScale) - 64, originY);
-      cropX = left - originX;
-      cropY = top - originY;
       const right = Math.min(
         (g.canvas.width - view.e) * pixelScale + 64,
         Math.max(...group.map((layer) => layer.left + layer.span))
@@ -946,7 +1080,10 @@ export function drawCats(options: {
       for (const index of paint.cat.legs.keys())
         drawLeg({ ...contact, index, shared });
       muzzle(contact);
-      if (!shared) continue;
+      if (!shared) {
+        grain(layer);
+        continue;
+      }
       if (i > 0 && paint.cat.headH > ordered[i - 1].height) {
         const { cat } = paint;
         ink.save();
@@ -985,23 +1122,10 @@ export function drawCats(options: {
         stamp();
         target.globalCompositeOperation = "source-over";
       }
+      grain(layer);
       stamp();
       target.restore();
     }
-    const grainScale = scale / unitPx;
-    target.setTransform(grainScale, 0, 0, grainScale, -cropX, -cropY);
-    target.globalCompositeOperation = "destination-out";
-    target.globalAlpha = 0.62;
-    target.fillStyle =
-      target.createPattern(resources.grain, "repeat") ?? "transparent";
-    target.fillRect(
-      cropX / grainScale,
-      cropY / grainScale,
-      width / grainScale,
-      height / grainScale
-    );
-    target.globalCompositeOperation = "source-over";
-    target.globalAlpha = 1;
     g.save();
     g.globalCompositeOperation = "multiply";
     g.drawImage(

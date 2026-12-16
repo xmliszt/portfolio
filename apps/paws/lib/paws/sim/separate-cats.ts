@@ -1,7 +1,7 @@
 import { isCatOnstage } from "./is-cat-onstage";
 import type { SimCat, World } from "./sim-types";
 
-const BODY_RADIUS = 72;
+export const BODY_RADIUS = 72;
 
 const isInBox = (cat: SimCat) =>
   cat.boxVisit !== undefined && cat.boxVisit.phase !== "go";

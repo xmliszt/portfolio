@@ -9,6 +9,7 @@ import type { AnyCanvas } from "@/lib/paws/render/render-types";
 import { buildLook } from "@/lib/paws/sim/testing/build-look";
 
 import { drawCatCard } from "./draw-cat-card";
+import { getCatCardPath } from "./get-cat-card-path";
 
 test("draws the cat in the middle of a server canvas", () => {
   const canvas = createCanvas(240, 126);
@@ -99,4 +100,19 @@ test("historical card URLs reject unknown versions and malformed look codes", as
       assert.equal(response.headers.has("Cache-Control"), false);
     }
   }
+});
+
+test("new invites use the current drawing while v7 remains available", async () => {
+  const path = getCatCardPath(buildLook());
+  assert.equal(path, "/cards/8/010011101");
+  const live = await card({ version: "8" });
+  const previous = await card({ version: "7" });
+  assert.equal(live.status, 200);
+  assert.equal(
+    live.headers.get("Cache-Control"),
+    "public, max-age=31536000, immutable"
+  );
+  assert.equal(live.headers.get("Content-Type"), "image/jpeg");
+  assert.notDeepEqual(await live.arrayBuffer(), await previous.arrayBuffer());
+  assert.equal((await card({ version: "8", code: "invalid" })).status, 404);
 });

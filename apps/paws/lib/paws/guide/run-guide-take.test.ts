@@ -77,3 +77,24 @@ test("the box take shows the cat going into the box and coming back out", () => 
     "the cat never came back out"
   );
 });
+
+test("the sharing poster shows both paws on the pressed fingers", () => {
+  const frame = runGuideTake(GUIDE_TAKES.share).at(
+    3.5 * GUIDE_STEPS_PER_SECOND
+  );
+  assert.ok(frame);
+  const cat = frame.cats.at(0);
+  assert.ok(cat);
+  assert.equal(frame.fingers.length, 2);
+  for (const finger of frame.fingers) {
+    assert.ok(finger.press > 0.9);
+    assert.ok(
+      cat.legs
+        .slice(0, 2)
+        .some(
+          (leg) =>
+            Math.hypot(leg.x - finger.x, leg.y - finger.y) < 1 && leg.h < 1
+        )
+    );
+  }
+});

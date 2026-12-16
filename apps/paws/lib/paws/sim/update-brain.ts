@@ -7,6 +7,9 @@ import { endSocial } from "./end-social";
 import { faceToward } from "./face-toward";
 import { FLEE_SPEED } from "./flee-speed";
 import { getCatFrame } from "./get-cat-frame";
+import { getPawApproach, STOP_DISTANCE } from "./get-paw-approach";
+import { getPawReach } from "./get-paw-reach";
+import { getSharedReach } from "./get-shared-reach";
 import { getToyFingerId } from "./get-toy-finger-id";
 import { holdStill } from "./hold-still";
 import { isCatLeaving } from "./is-cat-leaving";
@@ -25,6 +28,7 @@ import { startSocial } from "./start-social";
 import { startZoomies } from "./start-zoomies";
 import { turnToward } from "./turn-toward";
 import { updateBoxVisit } from "./update-box-visit";
+import { PAD_RADIUS } from "./update-reach";
 import { walkTo } from "./walk-to";
 import { worldToCat } from "./world-to-cat";
 
@@ -69,30 +73,26 @@ const frontLegOnSide = (cat: SimCat, localY: number) =>
   cat.legs.find((leg) => leg.front && leg.side === (localY < 0 ? -1 : 1)) ??
   cat.legs[0];
 
-const isReachingFinger = (cat: SimCat, fingerId: string) =>
-  cat.legs.some(
-    (leg) =>
-      leg.reach?.target.kind === "finger" &&
-      leg.reach.target.userId === fingerId
-  );
-
-const reposition = (tick: Tick, cat: SimCat, point: Point) => {
-  const k = cat.build.scale;
-  const gap = Math.max(1, Math.hypot(point.x - cat.x, point.y - cat.y));
-  if (cat.repositionDir === undefined || gap > 110 * k) {
-    cat.repositionDir =
-      gap < 80 * k
-        ? [Math.cos(cat.heading), Math.sin(cat.heading)]
-        : [(point.x - cat.x) / gap, (point.y - cat.y) / gap];
-  }
-  const goal = {
-    x: point.x - cat.repositionDir[0] * 95 * k,
-    y: point.y - cat.repositionDir[1] * 95 * k,
-  };
-  if (Math.hypot(cat.x - goal.x, cat.y - goal.y) > 14 * k)
+function reposition({
+  tick,
+  cat,
+  point,
+  pair,
+}: {
+  tick: Tick;
+  cat: SimCat;
+  point: Point;
+  pair?: Point[];
+}) {
+  const { dir, goal } = getPawApproach({ cat, point, pair });
+  cat.repositionDir = dir;
+  if (
+    Math.hypot(cat.x - goal.x, cat.y - goal.y) >
+    STOP_DISTANCE * cat.build.scale
+  )
     walkTo({ tick, cat, goal, pace: 0.7 });
   else faceToward({ tick, cat, point });
-};
+}
 
 const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
   const { world } = tick;
@@ -106,27 +106,15 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
       x: (held[0].x + held[1].x) / 2,
       y: (held[0].y + held[1].y) / 2,
     };
-    const locals = held.map((candidate) => ({
-      finger: candidate,
-      local: worldToCat(frame, candidate),
-    }));
-    const isInReach = locals.every(
-      ({ local }) =>
-        local[0] > attachX &&
-        local[0] < attachX + 170 &&
-        Math.abs(local[1]) < 130
-    );
+    const { pair, isInReach } = getSharedReach({ cat, fingers: held });
     if (isInReach) {
       cat.repositionDir = undefined;
-      const turn = faceToward({ tick, cat, point: mid });
-      const isReaching = cat.legs.some((leg) => leg.reach !== undefined);
-      if (!isReaching && turn > 0.5) return;
+      holdStill({ tick, cat });
       cat.rest = "sit";
-      const [left, right] = locals.toSorted((a, b) => a.local[1] - b.local[1]);
-      for (const [leg, target] of [
-        [frontLegOnSide(cat, -1), left.finger],
-        [frontLegOnSide(cat, 1), right.finger],
-      ] as const) {
+      for (const {
+        leg,
+        target: { finger: target },
+      } of pair) {
         const isOnIt =
           leg.reach?.target.kind === "finger" &&
           leg.reach.target.userId === target.userId;
@@ -145,23 +133,36 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
     }
     releasePaws(cat);
     cat.rest = undefined;
-    reposition(tick, cat, mid);
+    reposition({ tick, cat, point: mid, pair: held });
     return;
   }
   const fingerId = cat.pawFingerIds[0];
   const [localX, localY] = worldToCat(frame, finger);
-  const isGood =
-    localX > attachX + 18 && localX < attachX + 120 && Math.abs(localY) < 42;
-  const isKept =
-    localX > attachX + 6 && localX < attachX + 135 && Math.abs(localY) < 58;
-  const isReaching = fingerId !== undefined && isReachingFinger(cat, fingerId);
-  if (fingerId !== undefined && (isReaching ? isKept : isGood)) {
+  const heldLeg = cat.legs.find(
+    (candidate) =>
+      candidate.reach?.target.kind === "finger" &&
+      candidate.reach.target.userId === fingerId
+  );
+  const leg = heldLeg ?? frontLegOnSide(cat, localY);
+  const isReaching = heldLeg !== undefined;
+  const onPad =
+    heldLeg?.reach?.phase === "planted" &&
+    Math.hypot(heldLeg.x - finger.x, heldLeg.y - finger.y) <=
+      PAD_RADIUS * cat.build.scale;
+  const inFront =
+    localX > attachX + (isReaching ? 6 : 18) &&
+    Math.abs(localY) < (isReaching ? 58 : 42);
+  if (
+    fingerId !== undefined &&
+    (inFront || onPad) &&
+    getPawReach({ cat, leg, point: finger }).reachable
+  ) {
     cat.repositionDir = undefined;
     holdStill({ tick, cat });
     if (!isReaching) {
       startReach({
         world,
-        leg: frontLegOnSide(cat, localY),
+        leg,
         phase: "extend",
         durationSeconds: 0.34,
         lift: 12,
@@ -172,7 +173,7 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
   }
   releasePaws(cat);
   cat.rest = undefined;
-  reposition(tick, cat, finger);
+  reposition({ tick, cat, point: finger });
 };
 
 /** Decide what `cat` does this step, from its state, the finger it is curious about, and the cats around it. */
