@@ -48,6 +48,15 @@ export function updateAttention(tick: Tick) {
       )
         dropFinger(cat, fingerId);
     }
+    const [first, second] = cat.pawFingerIds;
+    if (
+      second !== undefined &&
+      !findSharedFingers({
+        cat,
+        fingers: [world.fingers[first], world.fingers[second]],
+      })
+    )
+      dropFinger(cat, second);
     const heldId = cat.pawFingerIds.at(0);
     if (heldId !== undefined && !cat.pawFingerIds.includes(cat.focusId ?? ""))
       cat.focusId = heldId;

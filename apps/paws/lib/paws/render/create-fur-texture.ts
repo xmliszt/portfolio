@@ -9,6 +9,7 @@ export function createFurTexture(createCanvas: CreateCanvas) {
     width: 640,
     height: 320,
   });
+  g.setTransform(2, 0, 0, 2, 240, 160);
   const random = createSeededRandom({ seed: 871 });
   const length = 8;
   for (let i = 0; i < 125; i++) {

@@ -15,7 +15,7 @@ const rgb = (hex: string) =>
     .map((start) => Number.parseInt(hex.slice(start, start + 2), 16))
     .join(",");
 
-/** Paint the paper with the ink washes from `getPaperWashes` at `time` seconds onto `resources.paper` for a `width` by `height` CSS pixel viewport, with the far sky, the sunlight and `resources.night` from `sky` when it is given, unless it is already painted for that size within the same `1 / REPAINTS_PER_SECOND` step. */
+/** Reuse `resources.paper` when `width`, `height`, `dpr`, `sky` and the `time` step match, otherwise repaint the paper and night layer. */
 export function paintPaper(options: {
   resources: SceneResources;
   width: number;
@@ -41,11 +41,11 @@ export function paintPaper(options: {
   wash.canvas.width = deviceWidth;
   wash.canvas.height = deviceHeight;
   const g = paper.g;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
   g.fillStyle = RISO.paper;
-  g.fillRect(0, 0, width, height);
+  g.fillRect(0, 0, deviceWidth, deviceHeight);
   const washes = getPaperWashes({
     seed: resources.paperSeed,
     time,
@@ -124,6 +124,39 @@ export function paintPaper(options: {
     sky !== undefined &&
     paintNight({ night: resources.night, sky, width, height, dpr });
   g.globalCompositeOperation = "source-over";
+  g.save();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = width,
+    h = height,
+    u = Math.min(w, h);
+  const sun = sky?.sunlight ?? 1;
+  const sx = w * (0.5 + 0.4 * (sky?.sunSide ?? -0.7)),
+    sy = h * 0.06;
+  const radius = u * 0.72;
+  const halo = g.createRadialGradient(sx, sy, radius * 0.08, sx, sy, radius);
+  halo.addColorStop(0, "#fffce5");
+  halo.addColorStop(1, "#fffce500");
+  g.globalAlpha = 0.62 * sun;
+  g.fillStyle = halo;
+  g.fillRect(0, 0, w, h);
+  g.save();
+  g.translate(sx, sy);
+  g.rotate(-0.38);
+  for (const [x, span] of [
+    [-u * 0.15, u * 0.27],
+    [u * 0.24, u * 0.073],
+    [u * 0.66, u * 0.52],
+  ]) {
+    const ray = g.createLinearGradient(x, 0, x + span, 0);
+    ray.addColorStop(0, "#ffffff00");
+    ray.addColorStop(0.12, "#fffff4c9");
+    ray.addColorStop(1, "#fff4d100");
+    g.globalAlpha = 0.24 * sun;
+    g.fillStyle = ray;
+    g.fillRect(x, -h, span, h * 3);
+  }
+  g.restore();
+  g.restore();
   paper.paintedFor = key;
   return paper.canvas;
 }

@@ -1,11 +1,13 @@
 import { damp } from "./damp";
 import { emitCatSound } from "./emit-cat-sound";
+import { getPawReach } from "./get-paw-reach";
 import { lerp } from "./lerp";
 import { resolveReachTarget } from "./resolve-reach-target";
 import type { Reach, SimCat, SimLeg, Tick } from "./sim-types";
 import { startReach } from "./start-reach";
 
 const MEOW_ON_TOUCH_CHANCE = 0.5;
+const PAD_RADIUS = 10;
 
 /** Move `leg` one step along its paw movement: keep a planted paw on its target, re-reach when the target slides away, knead now and then, and sometimes meow when a paw lands on a finger. */
 export function updateReach(options: {
@@ -18,14 +20,19 @@ export function updateReach(options: {
   const { tick, cat, leg, reach } = options;
   const { world, dtSeconds } = tick;
   reach.t += dtSeconds;
-  const goal = resolveReachTarget({ world, target: reach.target }) ?? {
-    x: leg.x,
-    y: leg.y,
-  };
+  const goal = resolveReachTarget({ world, target: reach.target });
+  if (
+    goal === undefined ||
+    !getPawReach({ cat, leg, point: goal }).reachable ||
+    !getPawReach({ cat, leg, point: { x: reach.toX, y: reach.toY } }).reachable
+  ) {
+    leg.reach = undefined;
+    return;
+  }
   if (reach.phase === "planted") {
     leg.h = damp({ from: leg.h, to: 0, rate: 14, dtSeconds });
     const off = Math.hypot(leg.x - goal.x, leg.y - goal.y);
-    if (off <= 10) {
+    if (off <= PAD_RADIUS * cat.build.scale) {
       reach.notice = 0;
       if (reach.t > reach.kneadSeconds) {
         startReach({
@@ -87,6 +94,13 @@ export function updateReach(options: {
   if (reach.phase === "retract") {
     reach.phase = "hold";
     reach.t = 0;
+    return;
+  }
+  if (
+    Math.hypot(goal.x - leg.x, goal.y - leg.y) >
+    PAD_RADIUS * cat.build.scale
+  ) {
+    leg.reach = undefined;
     return;
   }
   leg.h = 0;

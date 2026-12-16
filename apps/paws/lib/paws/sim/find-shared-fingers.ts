@@ -1,7 +1,13 @@
+import { CAT_POSES } from "./cat-poses";
+import { getForelegReach } from "./get-foreleg-reach";
 import type { SimCat, SimFinger } from "./sim-types";
 
 const REACH = 220;
-const MAX_SPAN = 260;
+const [, shoulderY, height] = CAT_POSES.sit.frontAttach[1];
+export const PAW_DISTANCE = 72;
+const forward = PAW_DISTANCE - CAT_POSES.sit.frontAttach[1][0];
+const MAX_SPAN =
+  2 * (shoulderY + Math.sqrt(getForelegReach(height) ** 2 - forward ** 2));
 
 /** Return the two nearest pressed fingers of different players that `cat` can put a front paw on at once, or `undefined` when there are not two. */
 export function findSharedFingers(options: {

@@ -12,6 +12,7 @@ import { drawPrints } from "./draw-prints";
 import { drawPuddles } from "./draw-puddles";
 import { drawToyMarks } from "./draw-toy-marks";
 import { drawToys } from "./draw-toys";
+import { getCatReach } from "./get-cat-reach";
 import { getCoatPalette } from "./get-coat-palette";
 import { liftCatOverBox } from "./lift-cat-over-box";
 import { paintGlass } from "./paint-glass";
@@ -70,10 +71,16 @@ export function drawScene(options: {
   }
   function drawPane() {
     g.save();
-    g.setTransform(dpr, 0, 0, dpr, -crop.x * dpr, -crop.y * dpr);
+    g.setTransform(1, 0, 0, 1, -crop.x * dpr, -crop.y * dpr);
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
-    g.drawImage(background, 0, 0, crop.width, crop.height);
+    g.drawImage(
+      background,
+      0,
+      0,
+      Math.round(crop.width * dpr),
+      Math.round(crop.height * dpr)
+    );
     g.restore();
   }
   g.save();
@@ -117,21 +124,24 @@ export function drawScene(options: {
         : lifted,
     options.cats
   );
-  const visibleCats = cats.filter((cat) => {
-    const reach = 240 * cat.k * view.scale;
-    const x = cat.x * view.scale + view.offsetX;
-    const y = cat.y * view.scale + view.offsetY;
-    return (
-      x >= -reach && x <= width + reach && y >= -reach && y <= height + reach
-    );
-  });
+  const visibleCats = cats
+    .map((cat) => ({ cat, reach: getCatReach(cat) }))
+    .filter(({ cat, reach: worldReach }) => {
+      const reach = worldReach * view.scale;
+      const x = cat.x * view.scale + view.offsetX;
+      const y = cat.y * view.scale + view.offsetY;
+      return (
+        x >= -reach && x <= width + reach && y >= -reach && y <= height + reach
+      );
+    });
   const light = { resources, dpr, time, sunSide: sky?.sunSide ?? -0.7 };
   drawCats({
     draw,
     ...light,
     frost: true,
-    cats: visibleCats.map((cat) => ({
+    cats: visibleCats.map(({ cat, reach }) => ({
       cat,
+      reach,
       palette: getCoatPalette({ look: cat.look, userId: cat.userId }),
     })),
   });
@@ -140,7 +150,7 @@ export function drawScene(options: {
     drawPuddles({
       draw,
       toys,
-      cats: visibleCats,
+      cats: visibleCats.map(({ cat }) => cat),
       marks: toyMarks,
       ...light,
       drawPane,

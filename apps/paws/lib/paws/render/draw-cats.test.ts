@@ -2,6 +2,7 @@ import { createCanvas, Path2D } from "@napi-rs/canvas";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { GUIDE_TAKES } from "@/lib/paws/guide/guide-takes";
 import { deriveCat } from "@/lib/paws/sim/derive-cat";
 import { buildLook } from "@/lib/paws/sim/testing/build-look";
 import { buildSnapshot } from "@/lib/paws/sim/testing/build-snapshot";
@@ -16,21 +17,6 @@ import { getTintedPrint } from "./get-tinted-print";
 import type { AnyCanvas } from "./render-types";
 
 const look = buildLook({ belly: "coat" });
-const base = getCoatPalette({ look, userId: "a" });
-const palette = {
-  ...base,
-  spine: ["#000001", "#000002", "#000003", "#000004"],
-  neck: "#000005",
-  head: "#000006",
-  ears: "#000007",
-  thighs: ["#000008", "#000009"],
-  leg: "#00000a",
-  lowerLeg: "#00000b",
-  sock: "#00000c",
-  nose: "#00000d",
-  tail: base.tail.map((_, i) => `#0001${i.toString(16).padStart(2, "0")}`),
-} satisfies typeof base;
-
 function buildResources() {
   return createSceneResources({
     createCanvas: ({ width, height }) =>
@@ -39,63 +25,49 @@ function buildResources() {
     paperSeed: 0.37,
   });
 }
-function getFillOrder(options: {
-  pose: { stand: number; sit: number; sleep: number };
-  sniff: number;
-}) {
+
+test("sniffing keeps the rear pad visible over the belly in every pose", () => {
   const resources = buildResources();
-  const g = resources.layer.g;
-  const order: string[] = [];
-  const record = () => {
-    const style = typeof g.fillStyle === "string" ? g.fillStyle : "gradient";
-    if (order.at(-1) !== style) order.push(style);
-  };
-  const fill = g.fill.bind(g);
-  const stroke = g.stroke.bind(g);
-  g.fill = () => {
-    record();
-    fill();
-  };
-  g.stroke = () => {
-    record();
-    stroke();
-  };
-  const output = createSurface({
+  const { g } = createSurface({
     createCanvas: resources.createCanvas,
     width: 400,
     height: 400,
   });
-  const snapshot = {
-    ...buildSnapshot({ userId: "a", x: 0, y: 0, pose: options.pose }),
-    sniff: options.sniff,
-  };
-  drawCats({
-    draw: { g: output.g, unitPx: 1 },
-    resources,
-    time: 3,
-    dpr: 1,
-    frost: true,
-    sunSide: 1,
-    cats: [{ cat: deriveCat({ snapshot, look, time: 3 }), palette }],
-  });
-  assert.ok(order.length > 10);
-  return order.join(" ");
-}
-
-test("sniffing never changes which parts of a cat cover which", () => {
+  g.scale(2, 2);
   for (const pose of [
     { stand: 1, sit: 0, sleep: 0 },
     { stand: 0, sit: 1, sleep: 0 },
     { stand: 0, sit: 0, sleep: 1 },
-  ]) {
-    const still = getFillOrder({ pose, sniff: 0 });
-    for (const sniff of [0.5, 0.9, 1])
-      assert.equal(
-        getFillOrder({ pose, sniff }),
-        still,
+  ])
+    for (const sniff of [0, 0.5, 0.9, 1]) {
+      const snapshot = {
+        ...buildSnapshot({ userId: "a", x: 100, y: 100, pose }),
+        sniff,
+      };
+      const cat = deriveCat({ snapshot, look, time: 3 });
+      const leg = cat.legs[3];
+      const palette = getCoatPalette({ look, userId: "a" });
+      const padGreen = (color: string) => {
+        g.clearRect(0, 0, 200, 200);
+        palette.pads[3] = color;
+        drawCats({
+          draw: { g, unitPx: 2 },
+          resources,
+          time: 3,
+          dpr: 1,
+          frost: true,
+          sunSide: 1,
+          cats: [{ cat, palette }],
+        });
+        const x = Math.round(2 * leg.x - 4 * Math.cos(leg.pawAngle));
+        const y = Math.round(2 * leg.y - 4 * Math.sin(leg.pawAngle));
+        return g.getImageData(x, y, 1, 1).data[1];
+      };
+      assert.ok(
+        padGreen("#00ff00") - padGreen("#000000") > 50,
         `${JSON.stringify(pose)} at sniff ${sniff}`
       );
-  }
+    }
 });
 
 test("a paw print makes just the requested mask and reuses it for another ink", () => {
@@ -444,6 +416,7 @@ test("kneading lifts the paw behind a sleeper without moving the upper leg in fr
   const leg = { x: 250, y: 190 };
   const pad = { x: 268, y: 198 };
   const covered = render([sleeper])(pad);
+  const behind = render([sleeper])(leg);
   const samples = [2.36, 3.04].map((h) => {
     const reaching = buildOverlapCat({
       userId: "front",
@@ -453,8 +426,7 @@ test("kneading lifts the paw behind a sleeper without moving the upper leg in fr
     const sample = render([reaching, sleeper]);
     return { leg: sample(leg), pad: sample(pad) };
   });
-  assert.ok(samples[0].leg[0] < 80);
-  assert.ok(Math.abs(samples[0].leg[0] - samples[1].leg[0]) < 5);
+  for (const sample of samples) assert.deepEqual(sample.leg, behind);
   assert.notDeepEqual(samples[0].pad, covered);
   assert.deepEqual(samples[1].pad, covered);
 });
@@ -551,4 +523,225 @@ test("a seated cat lowers its head past the standing coat", () => {
       assert.deepEqual(render([standing, seated])(point), near);
     }
   }
+});
+
+test("a received paw outside the resting silhouette stays visible without shifting the coat", () => {
+  const x = 800,
+    y = 500;
+  const snapshot = buildSnapshot({
+    userId: "a",
+    x,
+    y,
+    pose: { stand: 0, sit: 1, sleep: 0 },
+    activity: "paw",
+  });
+  snapshot.legs[0] = { x: x + 136, y: y - 1, h: 0 };
+  const cat = deriveCat({ snapshot, time: 3, look });
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 360,
+    height: 360,
+  });
+  g.translate(180 - x, 180 - y);
+  function bodyPixels() {
+    g.clearRect(x - 180, y - 180, 360, 360);
+    drawCats({
+      draw: { g, unitPx: 1 },
+      resources,
+      time: 3,
+      dpr: 1,
+      frost: true,
+      sunSide: 1,
+      cats: [{ cat, palette: getCoatPalette({ look, userId: "a" }) }],
+    });
+    return g.getImageData(165, 165, 30, 30).data;
+  }
+  const grain = bodyPixels();
+  assert.ok(g.getImageData(320, 179, 1, 1).data[3] > 100);
+  cat.legs[0].x -= 20;
+  const other = bodyPixels();
+  const shifted = grain.filter(
+    (value, i) => i % 4 === 3 && Math.abs(value - other[i]) > 10
+  );
+  assert.ok(shifted.length < 20, `${shifted.length} body pixels shifted`);
+});
+
+test("a neighbour joining the wash keeps grain on the same body pixels", () => {
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 640,
+    height: 400,
+  });
+  const fixed = buildOverlapCat({
+    userId: "a",
+    coat: "black",
+    x: 400.25,
+    sit: 1,
+  });
+  function sample(x: number) {
+    g.clearRect(0, 0, 640, 400);
+    const neighbour = buildOverlapCat({
+      userId: "b",
+      coat: "white",
+      x,
+      sleep: 1,
+    });
+    drawCats({
+      draw: { g, unitPx: 1 },
+      cats: [fixed, neighbour],
+      resources,
+      dpr: 1,
+      time: 3,
+      sunSide: 1,
+      frost: true,
+    });
+    return g.getImageData(385, 185, 30, 30).data;
+  }
+  const before = sample(125);
+  assert.deepEqual(sample(128), before);
+  assert.deepEqual(sample(150), before);
+});
+
+test("the tail eases over the body and the muzzle uses the selected nose ink", () => {
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 400,
+    height: 400,
+  });
+  const render = ({ stand, nose }: { stand: number; nose: string }) => {
+    const snapshot = buildSnapshot({
+      x: 200,
+      y: 200,
+      userId: "a",
+      pose: { stand, sit: 1 - stand, sleep: 0 },
+    });
+    const cat = deriveCat({ snapshot, look, time: 3 });
+    const palette = { ...getCoatPalette({ look, userId: "a" }), nose };
+    g.clearRect(0, 0, 400, 400);
+    drawCats({
+      draw: { g, unitPx: 1 },
+      resources,
+      time: 3,
+      dpr: 1,
+      frost: true,
+      sunSide: 1,
+      cats: [{ cat, palette }],
+    });
+    return g.getImageData(0, 0, 400, 400).data;
+  };
+  const stand = 3 / 26;
+  const before = render({ stand: stand - 0.000001, nose: "#ffffff" });
+  const after = render({ stand: stand + 0.000001, nose: "#ffffff" });
+  assert.ok(
+    before.filter((value, i) => Math.abs(value - after[i]) > 10).length < 20
+  );
+  const other = render({ stand: stand + 0.000001, nose: "#000000" });
+  assert.ok(after.some((value, i) => Math.abs(value - other[i]) > 70));
+});
+
+test("rounded paper edges stay opaque and the lighting guide reuses the pane", () => {
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 2880,
+    height: 1800,
+  });
+  const scene = {
+    g,
+    resources,
+    view: { scale: 1, offsetX: 0, offsetY: 0 },
+    cats: [],
+    fingers: [],
+    prints: [],
+    dpr: 2,
+  };
+  for (const [width, height, dpr] of [
+    [1440, 900, 2],
+    [1366, 768, 1.25],
+    [375, 812, 1.5],
+  ]) {
+    g.canvas.width = Math.round(width * dpr);
+    g.canvas.height = Math.round(height * dpr);
+    for (let i = 0; i < 2; i++) {
+      drawScene({ ...scene, time: 0, width, height, dpr });
+      assert.equal(
+        g.getImageData(g.canvas.width - 1, g.canvas.height - 1, 1, 1).data[3],
+        255
+      );
+    }
+  }
+  g.canvas.width = 960;
+  g.canvas.height = 640;
+  const paper = new Set(),
+    glass = new Set();
+  for (let i = 0; i < 12; i++) {
+    const time = i / 60;
+    drawScene({
+      ...scene,
+      time,
+      width: 480,
+      height: 320,
+      sky: GUIDE_TAKES.light.skyAt(time),
+    });
+    paper.add(resources.paper.paintedFor);
+    glass.add(resources.glass.paintedFor);
+  }
+  assert.equal(glass.size, 1);
+  assert.equal(paper.size, 2);
+  const light = GUIDE_TAKES.light;
+  for (let i = 0; i < 48; i++) {
+    assert.deepEqual(
+      light.skyAt(i / 60),
+      light.skyAt((i + light.loopSeconds * 60) / 60)
+    );
+  }
+  const rain = { ...scene, time: 1, width: 480, height: 320 };
+  function drops(hour: number) {
+    const sky = getSky({
+      date: new Date(2026, 4, 8),
+      latitude: 30,
+      override: { hour, season: "summer", weather: "rain" },
+    });
+    drawScene({ ...rain, sky });
+    return resources.glass.g.getImageData(0, 0, 960, 640).data;
+  }
+  const clear = resources.glass.g.getImageData(0, 0, 960, 640).data;
+  const first = drops(16 + 37 / 60 + 10 / 3600);
+  assert.ok(first.some((value, i) => value !== clear[i]));
+  assert.ok(!glass.has(resources.glass.paintedFor));
+  resources.glass.paintedFor = undefined;
+  assert.deepEqual(first, drops(16 + 37 / 60 + 11 / 3600));
+});
+
+test("fur covers the belly as well as the back", () => {
+  const resources = buildResources();
+  const { g } = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 400,
+    height: 400,
+  });
+  const cat = deriveCat({
+    snapshot: buildSnapshot({ userId: "a", x: 200, y: 200 }),
+    look: buildLook({ coat: "black", pattern: "solid", belly: "coat" }),
+    time: 3,
+  });
+  function belly() {
+    g.clearRect(0, 0, 400, 400);
+    drawCats({
+      draw: { g, unitPx: 1 },
+      resources,
+      time: 3,
+      dpr: 1,
+      frost: true,
+      sunSide: 1,
+      cats: [{ cat, palette: getCoatPalette({ look: cat.look, userId: "a" }) }],
+    });
+    return g.getImageData(190, 195, 20, 10).data;
+  }
+  const textured = belly();
+  resources.fur = resources.createCanvas({ width: 640, height: 320 });
+  assert.notDeepEqual(textured, belly());
 });

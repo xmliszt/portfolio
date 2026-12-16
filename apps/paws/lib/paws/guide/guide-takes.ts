@@ -619,7 +619,7 @@ export const GUIDE_TAKES = {
         date: new Date(2026, 6, 15, 12),
         latitude: 40,
         override: {
-          hour: (5 + (t / 12) * 24) % 24,
+          hour: ((15 + Math.floor(t * 6)) % 72) / 3,
           season: "summer",
           weather: "clear",
         },
