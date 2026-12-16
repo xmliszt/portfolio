@@ -522,26 +522,65 @@ function muzzle(options: CatPaint) {
   g.restore();
 }
 
-function limbs(options: CatPaint) {
+function footOutline(createPath: CatPaint["createPath"]) {
+  return contour(createPath(), [
+    [-15, 0],
+    [-9, -11],
+    [0, -13],
+    [8, -15],
+    [12, -11],
+    [17, -7],
+    [18, -1],
+    [17, 6],
+    [13, 10],
+    [8, 14],
+    [-2, 13],
+    [-10, 9],
+  ]);
+}
+
+function drawLeg(
+  options: CatPaint & { index: number; overHeight?: number; shared?: boolean }
+) {
   const { g, cat, coat, unitPx, createPath } = options;
   const { k, look } = cat;
   const compress = 1 - cat.soleWeight * 0.28;
-  for (const [i, leg] of cat.legs.entries()) {
-    const { x, y, h, side, pawAngle } = leg;
-    const [a, b] = leg.hock ?? leg.attach;
-    const l = Math.hypot(x - a, y - b) / k;
-    const angle = Math.atan2(y - b, x - a);
-    const r = leg.front ? 14 : 18;
-    const color =
-      look.pattern === "calico" ? coat.palette.thighs[i % 2] : coat.base;
-    const contact = Math.exp(-h * 0.2);
-    g.save();
-    g.translate(a, b);
-    g.rotate(angle);
-    g.scale(k, k);
-    const limb = createPath(
-      `M${-r} 0 C${-r} ${-r * 1.2} ${l * 0.41} ${-r} ${l} -10 Q${l + 8} 0 ${l} 10 C${l * 0.33} 10 ${-r * 0.5} ${r * 1.6} ${-r} 0Z`
-    );
+  const i = options.index;
+  const leg = cat.legs[i];
+  const { x, y, h, side, pawAngle } = leg;
+  const [a, b] = leg.hock ?? leg.attach;
+  const l = Math.hypot(x - a, y - b) / k;
+  const angle = Math.atan2(y - b, x - a);
+  const r = leg.front ? 14 : 18;
+  const color =
+    look.pattern === "calico" ? coat.palette.thighs[i % 2] : coat.base;
+  const contact = Math.exp(-h * 0.2);
+  g.save();
+  g.translate(a, b);
+  g.rotate(angle);
+  g.scale(k, k);
+  const limb = createPath(
+    `M${-r} 0 C${-r} ${-r * 1.2} ${l * 0.41} ${-r} ${l} -10 Q${l + 8} 0 ${l} 10 C${l * 0.33} 10 ${-r * 0.5} ${r * 1.6} ${-r} 0Z`
+  );
+  if (options.overHeight !== undefined) {
+    const lift = leg.hock?.[3] ?? leg.attach[2];
+    const start =
+      lift > options.overHeight
+        ? (l * (lift - options.overHeight)) / (lift - h)
+        : 0;
+    const mask = g.createLinearGradient(start - 2, 0, start + 2, 0);
+    mask.addColorStop(0, "#0000");
+    mask.addColorStop(1, "#000");
+    g.fillStyle = mask;
+    g.fill(limb);
+  } else {
+    if (options.shared && leg.front && l > r) {
+      g.save();
+      g.globalCompositeOperation = "destination-over";
+      g.fillStyle = "white";
+      g.fill(limb);
+      g.restore();
+    }
     const fade = g.createLinearGradient(-r, 0, l, 0);
     fade.addColorStop(0, color + "00");
     fade.addColorStop(0.5, color + "d0");
@@ -568,46 +607,44 @@ function limbs(options: CatPaint) {
       sock.addColorStop(0.66, c);
       wash(g, sock, 1, limb, 2);
     }
-    g.restore();
-    g.save();
-    g.translate(x, y);
-    g.rotate(pawAngle);
-    g.scale(k, k);
-    dab(g, -4, 2, 23, coat.shadow, 0.31 + contact * 0.34);
-    g.scale(
-      (0.93 + 0.07 * contact) * compress,
-      (0.86 + 0.14 * contact) * compress
-    );
-    const foot = contour(createPath(), [
-      [-15, 0],
-      [-9, -11],
-      [0, -13],
-      [8, -15],
-      [12, -11],
-      [17, -7],
-      [18, -1],
-      [17, 6],
-      [13, 10],
-      [8, 14],
-      [-2, 13],
-      [-10, 9],
-    ]);
-    wash(g, coat.palette.sock, 0.84 + 0.15 * contact, foot, 1.2 + h * 0.22);
-    g.restore();
-    drawPads({
-      draw: { g, unitPx },
-      x,
-      y,
-      angle: pawAngle,
-      k: k * 0.89 * compress,
-      h: h * 0.5,
-      color: coat.palette.pads[i],
-      alpha: leg.padVisibility * (0.86 + 0.14 * contact),
-    });
   }
+  g.restore();
+  g.save();
+  g.translate(x, y);
+  g.rotate(pawAngle);
+  g.scale(k, k);
+  if (options.overHeight === undefined)
+    dab(g, -4, 2, 23, coat.shadow, 0.31 + contact * 0.34);
+  g.scale(
+    (0.93 + 0.07 * contact) * compress,
+    (0.86 + 0.14 * contact) * compress
+  );
+  const foot = footOutline(createPath);
+  if (options.overHeight !== undefined) {
+    g.fillStyle = "#000";
+    g.fill(foot);
+    g.globalAlpha = 0.35;
+    g.strokeStyle = "#000";
+    g.lineWidth = 3;
+    g.stroke(foot);
+    g.restore();
+    return;
+  }
+  wash(g, coat.palette.sock, 0.84 + 0.15 * contact, foot, 1.2 + h * 0.22);
+  g.restore();
+  drawPads({
+    draw: { g, unitPx },
+    x,
+    y,
+    angle: pawAngle,
+    k: k * 0.89 * compress,
+    h: h * 0.5,
+    color: coat.palette.pads[i],
+    alpha: leg.padVisibility * (0.86 + 0.14 * contact),
+  });
 }
 
-function paintCat(
+function paintBody(
   options: CatPaint & { resources: SceneResources; span: number }
 ) {
   const { resources, span } = options;
@@ -637,9 +674,175 @@ function paintCat(
     g.drawImage(sheet, 0, 0, size, size, 0, 0, span, span);
     g.restore();
   }
-  limbs(options);
-  muzzle(options);
   g.restore();
+}
+
+type CatLayer = {
+  paint: Omit<CatPaint, "g">;
+  height: number;
+  left: number;
+  top: number;
+  span: number;
+};
+
+function overlappingLayers(layers: CatLayer[]) {
+  const groups: CatLayer[][] = [];
+  const pending = new Set(layers);
+  for (const first of pending) {
+    pending.delete(first);
+    const group = [first];
+    for (const layer of group) {
+      for (const next of pending) {
+        if (
+          next.left >= layer.left + layer.span ||
+          layer.left >= next.left + next.span ||
+          next.top >= layer.top + layer.span ||
+          layer.top >= next.top + next.span
+        )
+          continue;
+        pending.delete(next);
+        group.push(next);
+      }
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
+function compareDepth(a: CatLayer, b: CatLayer) {
+  return (
+    b.height - a.height ||
+    (a.paint.cat.userId < b.paint.cat.userId
+      ? -1
+      : a.paint.cat.userId > b.paint.cat.userId
+        ? 1
+        : 0)
+  );
+}
+
+function clearHead({ g, cat }: Pick<CatPaint, "g" | "cat">) {
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  g.translate(cat.head[0], cat.head[1]);
+  g.rotate(cat.headDir);
+  g.scale(cat.k, cat.k);
+  const skull = g.createRadialGradient(1, 0, 28, 1, 0, 34);
+  skull.addColorStop(0, "#000");
+  skull.addColorStop(1, "#0000");
+  g.fillStyle = skull;
+  g.fillRect(-34, -34, 70, 68);
+  g.restore();
+}
+
+function protectPaws({
+  g,
+  layer,
+  x,
+  y,
+  h,
+  radius,
+  root,
+}: {
+  g: AnyContext;
+  layer: CatLayer;
+  x: number;
+  y: number;
+  h: number;
+  radius: number;
+  root?: [number, number, number];
+}) {
+  const { cat, createPath } = layer.paint;
+  for (const leg of cat.legs) {
+    if (
+      Math.abs(leg.x - x) > radius + 20 * cat.k ||
+      Math.abs(leg.y - y) > radius + 20 * cat.k
+    )
+      continue;
+    let contactHeight = h;
+    if (root) {
+      const dx = root[0] - x,
+        dy = root[1] - y;
+      const t = Math.min(
+        1,
+        Math.max(
+          0,
+          ((leg.x - x) * dx + (leg.y - y) * dy) / Math.max(1, dx * dx + dy * dy)
+        )
+      );
+      contactHeight += t * (root[2] - h);
+    }
+    if (leg.h > contactHeight) continue;
+    const view = g.getTransform();
+    const contact = Math.exp(-leg.h * 0.2);
+    const k = cat.k * (1 - cat.soleWeight * 0.28);
+    g.translate(leg.x, leg.y);
+    g.rotate(leg.pawAngle);
+    g.scale((0.93 + 0.07 * contact) * k, (0.86 + 0.14 * contact) * k);
+    const outside = footOutline(createPath);
+    outside.rect(-1024, -1024, 2048, 2048);
+    g.clip(outside, "evenodd");
+    g.setTransform(view);
+  }
+}
+
+function clearContacts({
+  g,
+  paint,
+  layer,
+  scale,
+}: {
+  g: AnyContext;
+  paint: CatLayer["paint"];
+  layer: CatLayer;
+  scale: number;
+}) {
+  const { cat } = layer.paint;
+  const { height } = layer;
+  const other = paint.cat;
+  const reach = layer.span / (2 * scale);
+
+  if (
+    other.headH < height &&
+    Math.abs(other.head[0] - cat.x) < reach + 35 * other.k &&
+    Math.abs(other.head[1] - cat.y) < reach + 35 * other.k
+  ) {
+    g.save();
+    protectPaws({
+      g,
+      layer,
+      x: other.head[0],
+      y: other.head[1],
+      h: other.headH,
+      radius: 35 * other.k,
+    });
+    clearHead({ g, cat: other });
+    g.restore();
+  }
+  for (const [index, leg] of other.legs.entries()) {
+    if (leg.h >= height) continue;
+    const [x, y] = leg.hock ?? leg.attach;
+    const bound = reach + 22 * other.k;
+    if (
+      Math.min(x, leg.x) > cat.x + bound ||
+      Math.max(x, leg.x) < cat.x - bound ||
+      Math.min(y, leg.y) > cat.y + bound ||
+      Math.max(y, leg.y) < cat.y - bound
+    )
+      continue;
+    g.save();
+    g.globalCompositeOperation = "destination-out";
+    protectPaws({
+      g,
+      layer,
+      x: leg.x,
+      y: leg.y,
+      h: leg.h,
+      radius: Math.hypot(x - leg.x, y - leg.y) + 22 * other.k,
+      root: [x, y, leg.hock?.[3] ?? leg.attach[2]],
+    });
+    drawLeg({ ...paint, g, index, overHeight: height });
+    g.restore();
+  }
 }
 
 export function drawCats(options: {
@@ -661,7 +864,7 @@ export function drawCats(options: {
   } = options;
   const { canvas: sheet, g: ink } = resources.layer;
   const scale = Math.min(unitPx * (unitPx < 1 ? Math.min(1.12, dpr) : dpr), 5);
-  for (const { cat, palette } of options.cats) {
+  const layers = options.cats.map(({ cat, palette }) => {
     const base =
       cat.look.pattern === "calico" ? COAT_INKS.white : palette.spine[0];
     const coat = {
@@ -672,52 +875,145 @@ export function drawCats(options: {
       texture: resources.fur,
     };
     const reach = Math.ceil(228 * cat.k * scale);
-    const size = 2 * reach;
-    if (sheet.width < size || sheet.height < size)
-      sheet.width = sheet.height = Math.ceil(size / 64) * 64;
-    ink.setTransform(1, 0, 0, 1, 0, 0);
-    ink.clearRect(0, 0, sheet.width, sheet.height);
-    ink.setTransform(
-      scale,
-      0,
-      0,
-      scale,
-      reach - cat.x * scale,
-      reach - cat.y * scale
-    );
-    paintCat({
-      g: ink,
-      createPath: resources.createPath,
+    const height =
+      cat.spine.reduce((total, point) => total + point[3], 0) /
+      cat.spine.length;
+    const paint = {
       cat,
-      unitPx,
       coat,
-      frost,
+      unitPx,
       time,
       sunSide,
-      resources,
-      span: size,
-    });
+      frost,
+      createPath: resources.createPath,
+    };
+    return {
+      paint,
+      height,
+      left: cat.x * scale - reach,
+      top: cat.y * scale - reach,
+      span: 2 * reach,
+    };
+  });
+
+  function paintLayer(layer: CatLayer) {
+    const { paint, left, top, span } = layer;
+    if (sheet.width < span || sheet.height < span)
+      sheet.width = sheet.height = Math.ceil(span / 64) * 64;
+    ink.setTransform(1, 0, 0, 1, 0, 0);
+    ink.clearRect(0, 0, sheet.width, sheet.height);
+    ink.setTransform(scale, 0, 0, scale, -left, -top);
+    paintBody({ ...paint, g: ink, resources, span });
+  }
+
+  for (const group of overlappingLayers(layers)) {
+    const shared = group.length > 1;
+    const { canvas, g: target } = shared ? resources.overlap : resources.layer;
+    let { left, top, span: width, span: height } = group[0];
+    let cropX = 0,
+      cropY = 0;
+    if (shared) {
+      const view = g.getTransform();
+      const pixelScale = scale / view.a;
+      const originX = Math.floor(Math.min(...group.map((layer) => layer.left)));
+      const originY = Math.floor(Math.min(...group.map((layer) => layer.top)));
+      left = Math.max(Math.floor(-view.e * pixelScale) - 64, originX);
+      top = Math.max(Math.floor(-view.f * pixelScale) - 64, originY);
+      cropX = left - originX;
+      cropY = top - originY;
+      const right = Math.min(
+        (g.canvas.width - view.e) * pixelScale + 64,
+        Math.max(...group.map((layer) => layer.left + layer.span))
+      );
+      const bottom = Math.min(
+        (g.canvas.height - view.f) * pixelScale + 64,
+        Math.max(...group.map((layer) => layer.top + layer.span))
+      );
+      width = Math.ceil(right - left);
+      height = Math.ceil(bottom - top);
+      if (width <= 0 || height <= 0) continue;
+      if (canvas.width < width) canvas.width = 64 * Math.ceil(width / 64);
+      if (canvas.height < height) canvas.height = 64 * Math.ceil(height / 64);
+      target.setTransform(1, 0, 0, 1, 0, 0);
+      target.clearRect(0, 0, canvas.width, canvas.height);
+      target.setTransform(scale, 0, 0, scale, -left, -top);
+    }
+    const ordered = group.toSorted(compareDepth);
+    for (const [i, layer] of ordered.entries()) {
+      const { paint, span } = layer;
+      paintLayer(layer);
+      const contact = { ...paint, g: ink };
+      for (const index of paint.cat.legs.keys())
+        drawLeg({ ...contact, index, shared });
+      muzzle(contact);
+      if (!shared) continue;
+      if (i > 0 && paint.cat.headH > ordered[i - 1].height) {
+        const { cat } = paint;
+        ink.save();
+        protectPaws({
+          g: ink,
+          layer,
+          x: cat.head[0],
+          y: cat.head[1],
+          h: ordered[i - 1].height,
+          radius: 32 * cat.k,
+        });
+        ink.beginPath();
+        ink.arc(cat.head[0], cat.head[1], 32 * cat.k, 0, Math.PI * 2);
+        ink.clip();
+        ink.globalCompositeOperation = "destination-out";
+        ink.setTransform(1, 0, 0, 1, left - layer.left, top - layer.top);
+        const radius = Math.ceil(32 * cat.k * scale) + 1;
+        const x = Math.floor(cat.head[0] * scale - left) - radius;
+        const y = Math.floor(cat.head[1] * scale - top) - radius;
+        const size = radius * 2;
+        for (let pass = 0; pass < 3; pass++)
+          ink.drawImage(canvas, x, y, size, size, x, y, size, size);
+        ink.restore();
+      }
+      for (const other of ordered.slice(0, i)) {
+        clearContacts({ g: ink, paint: other.paint, layer, scale });
+      }
+      target.save();
+      target.setTransform(1, 0, 0, 1, layer.left - left, layer.top - top);
+      function stamp() {
+        target.drawImage(sheet, 0, 0, span, span, 0, 0, span, span);
+      }
+      if (i > 0) {
+        target.globalCompositeOperation = "destination-out";
+        stamp();
+        stamp();
+        target.globalCompositeOperation = "source-over";
+      }
+      stamp();
+      target.restore();
+    }
     const grainScale = scale / unitPx;
-    ink.setTransform(grainScale, 0, 0, grainScale, 0, 0);
-    ink.globalCompositeOperation = "destination-out";
-    ink.globalAlpha = 0.62;
-    ink.fillStyle =
-      ink.createPattern(resources.grain, "repeat") ?? "transparent";
-    ink.fillRect(0, 0, size / grainScale, size / grainScale);
-    ink.globalCompositeOperation = "source-over";
-    ink.globalAlpha = 1;
+    target.setTransform(grainScale, 0, 0, grainScale, -cropX, -cropY);
+    target.globalCompositeOperation = "destination-out";
+    target.globalAlpha = 0.62;
+    target.fillStyle =
+      target.createPattern(resources.grain, "repeat") ?? "transparent";
+    target.fillRect(
+      cropX / grainScale,
+      cropY / grainScale,
+      width / grainScale,
+      height / grainScale
+    );
+    target.globalCompositeOperation = "source-over";
+    target.globalAlpha = 1;
     g.save();
     g.globalCompositeOperation = "multiply";
     g.drawImage(
-      sheet,
+      canvas,
       0,
       0,
-      size,
-      size,
-      cat.x - reach / scale,
-      cat.y - reach / scale,
-      size / scale,
-      size / scale
+      width,
+      height,
+      left / scale,
+      top / scale,
+      width / scale,
+      height / scale
     );
     g.restore();
   }

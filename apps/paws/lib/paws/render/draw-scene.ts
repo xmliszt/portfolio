@@ -110,8 +110,6 @@ export function drawScene(options: {
     drawToys({ draw, toys, isAirborne: true });
   }
   drawAirborne();
-  const bodyHeight = (cat: DerivedCat) =>
-    cat.spine.reduce((total, point) => total + point[3], 0) / cat.spine.length;
   const cats = toys.reduce(
     (lifted, box) =>
       box.kind === "box"
@@ -119,24 +117,20 @@ export function drawScene(options: {
         : lifted,
     options.cats
   );
-  const farthestFirst = cats
-    .filter((cat) => {
-      const reach = 240 * cat.k * view.scale;
-      const x = cat.x * view.scale + view.offsetX;
-      const y = cat.y * view.scale + view.offsetY;
-      return (
-        x >= -reach && x <= width + reach && y >= -reach && y <= height + reach
-      );
-    })
-    .toSorted(
-      (a, b) => bodyHeight(b) - bodyHeight(a) || (a.userId < b.userId ? -1 : 1)
+  const visibleCats = cats.filter((cat) => {
+    const reach = 240 * cat.k * view.scale;
+    const x = cat.x * view.scale + view.offsetX;
+    const y = cat.y * view.scale + view.offsetY;
+    return (
+      x >= -reach && x <= width + reach && y >= -reach && y <= height + reach
     );
+  });
   const light = { resources, dpr, time, sunSide: sky?.sunSide ?? -0.7 };
   drawCats({
     draw,
     ...light,
     frost: true,
-    cats: farthestFirst.map((cat) => ({
+    cats: visibleCats.map((cat) => ({
       cat,
       palette: getCoatPalette({ look: cat.look, userId: cat.userId }),
     })),
@@ -146,7 +140,7 @@ export function drawScene(options: {
     drawPuddles({
       draw,
       toys,
-      cats: farthestFirst,
+      cats: visibleCats,
       marks: toyMarks,
       ...light,
       drawPane,

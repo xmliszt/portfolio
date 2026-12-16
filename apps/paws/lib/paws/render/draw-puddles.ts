@@ -28,7 +28,7 @@ function tracePuddle(g: AnyContext, spill: ToySpill) {
   g.closePath();
 }
 
-/** Draw each spilled bowl's puddle over what is already drawn: inside it the frost is gone, so the water tint shows, `drawPrintsOnGlass` and `drawAirborne` draw the prints and what is in the air again, those of `cats`, in the order given, that stand near it are drawn again nearly sharp, and `drawToysOnGlass` draws the toys over them again, with ripples where paws touched it, all kept inside the water's edge. */
+/** Draw each spilled bowl's puddle over what is already drawn: inside it the frost is gone, so the water tint shows, `drawPrintsOnGlass` and `drawAirborne` draw the prints and what is in the air again, those of `cats` that stand near it are drawn again nearly sharp, and `drawToysOnGlass` draws the toys over them again, with ripples where paws touched it, all kept inside the water's edge. */
 export function drawPuddles(options: {
   draw: DrawContext;
   toys: ToySnapshot[];

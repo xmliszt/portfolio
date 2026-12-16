@@ -27,6 +27,7 @@ export type SceneResources = {
   /** Scratch canvas each ink wash is graded on before it is printed onto the paper. */
   wash: Surface;
   layer: Surface;
+  overlap: Surface;
   /** Small canvases the far sky is painted on before it is scaled up, and the sunlight patch mask. */
   skyFar: Surface;
   skySoft: Surface;
@@ -62,6 +63,7 @@ export function createSceneResources(options: {
     },
     wash: createSurface({ createCanvas, width: 1, height: 1 }),
     layer: createSurface({ createCanvas, width: 1, height: 1 }),
+    overlap: createSurface({ createCanvas, width: 1, height: 1 }),
     skyFar: createSurface({ createCanvas, width: 1, height: 1 }),
     skySoft: createSurface({ createCanvas, width: 1, height: 1 }),
     sunMask: createSurface({ createCanvas, width: 1, height: 1 }),
