@@ -1097,6 +1097,7 @@ export function createAutumnPlanet(container, options = {}) {
       vec(ch.v);
     }
     for (const f of c.feet) {
+      point(f.anchor);
       point(f.p);
       point(f.from);
       point(f.to);
@@ -1228,6 +1229,7 @@ export function createAutumnPlanet(container, options = {}) {
       frame: makeFrame(o.n),
       pos: new THREE.Vector3(),
       bodyYaw: o.heading,
+      turnRate: 0,
       speed: 0,
       gait: 0,
       burst: 0,
@@ -1258,7 +1260,11 @@ export function createAutumnPlanet(container, options = {}) {
     for (const front of [true, false]) {
       for (const side of [1, -1]) {
         const base = front ? c.chest : c.rump;
-        const p = new THREE.Vector3(base.p.x + side * S.hipW, 0, base.p.z);
+        const p = new THREE.Vector3(
+          base.p.x + dir[1] * side * S.hipW,
+          0,
+          base.p.z - dir[0] * side * S.hipW
+        );
         c.feet.push({
           front,
           side,
@@ -1271,6 +1277,7 @@ export function createAutumnPlanet(container, options = {}) {
           dur: 0.15,
           lifted: false,
           swing: false,
+          inSwingPhase: false,
           bendDown: 0,
         });
       }
@@ -1458,6 +1465,7 @@ export function createAutumnPlanet(container, options = {}) {
     if (c.wantSpeed < 0.05) return 0;
     let turn = 0;
     for (const o of obstacles) {
+      if (o.p.dot(c.frame.up) <= 0) continue;
       _ob.copy(o.p).sub(c.frame.o);
       const dx = _ob.dot(c.frame.ex) - c.pos.x,
         dz = _ob.dot(c.frame.ez) - c.pos.z;
@@ -1479,6 +1487,7 @@ export function createAutumnPlanet(container, options = {}) {
     const mx = Math.sin(c.bodyYaw) * c.speed * h,
       mz = Math.cos(c.bodyYaw) * c.speed * h;
     for (const o of obstacles) {
+      if (o.p.dot(c.frame.up) <= 0) continue;
       _ob.copy(o.p).sub(c.frame.o);
       const dx = c.pos.x - _ob.dot(c.frame.ex),
         dz = c.pos.z - _ob.dot(c.frame.ez);
@@ -1508,24 +1517,26 @@ export function createAutumnPlanet(container, options = {}) {
       P = c.pose;
     if (!c.air) {
       const run = smoothstep(0.35, 0.7, c.speed);
-      c.bodyYaw = turnToward(
-        c.bodyYaw,
-        c.wantHeading + avoidTurn(c),
-        lerp(4.5, 2.4, run) * h
-      );
-      const acc = c.wantSpeed > c.speed ? 2.6 : 4.5;
-      c.speed += clamp(c.wantSpeed - c.speed, -acc * h, acc * h);
+      const turn = wrap(c.wantHeading + avoidTurn(c) - c.bodyYaw);
+      const limit = lerp(5.8, 2.8, run);
+      const rate = clamp(turn * 9, -limit, limit);
+      c.turnRate = lerp(c.turnRate, rate, 1 - Math.exp(-18 * h));
+      c.bodyYaw += c.turnRate * h;
+      const speed = c.wantSpeed * (1 - smoothstep(0.5, 1.9, Math.abs(turn)));
+      const acceleration = clamp((speed - c.speed) * 10, -4.5, 3.2);
+      c.speed += acceleration * h;
       const fx = Math.sin(c.bodyYaw),
         fz = Math.cos(c.bodyYaw);
       c.pos.x += fx * c.speed * h;
       c.pos.z += fz * c.speed * h;
       pushOutOfObstacles(c, h);
-      const half =
-        (S.L1 * T.reach * (1 + 0.12 * Math.sin(c.gait * Math.PI * 2) * run)) /
-        2;
+      const phase = c.gait * Math.PI * 2;
+      const half = (S.L1 * T.reach * (1 + 0.26 * Math.sin(phase) * run)) / 2;
+      const pitch = K * (0.004 * acceleration + 0.024 * run * Math.cos(phase));
+      const lean = K * c.turnRate * c.speed * 0.005;
       const wig = Math.sin(t * 15) * 0.012 * K * P.wiggle;
       const bob =
-        run * 0.016 * K * Math.max(0, Math.sin(c.gait * Math.PI * 2 + 0.6)) -
+        run * 0.014 * K * Math.sin(phase) -
         (1 - run) *
           smoothstep(0.03, 0.15, c.speed) *
           0.004 *
@@ -1535,9 +1546,9 @@ export function createAutumnPlanet(container, options = {}) {
         vz = fz * c.speed;
       springTo(
         chest,
-        c.pos.x + fx * half,
-        T.chest + bob,
-        c.pos.z + fz * half,
+        c.pos.x + fx * half + fz * lean,
+        T.chest + bob + pitch,
+        c.pos.z + fz * half - fx * lean,
         vx,
         0,
         vz,
@@ -1548,7 +1559,7 @@ export function createAutumnPlanet(container, options = {}) {
       springTo(
         rump,
         c.pos.x - fx * half + fz * wig,
-        T.rump + bob * 0.6,
+        T.rump + bob * 0.6 - pitch * 0.65,
         c.pos.z - fz * half - fx * wig,
         vx,
         0,
@@ -1605,14 +1616,14 @@ export function createAutumnPlanet(container, options = {}) {
   }
 
   // foot phase offsets, in feet order [front L, front R, hind L, hind R]
-  const GAIT = { walk: [0.25, 0.75, 0, 0.5], run: [0.5, 0.6, 0, 0.1] };
+  const GAIT = { walk: [0.75, 0.25, 0, 0.5], run: [0.5, 0.6, 0, 0.1] };
   function updateFeet(c, dt, t) {
     const P = c.pose;
     bodyFrame(c);
-    const speed = c.air ? 0 : c.speed;
-    const run = smoothstep(0.35, 0.7, speed);
-    const stride = lerp(0.17, 0.42, run) * (1 + Math.max(0, speed - 0.8) * 0.5);
-    const duty = lerp(0.62, 0.38, run);
+    const speed = c.air ? 0 : Math.hypot(c.speed, c.turnRate * S.L1 * 0.5);
+    const run = smoothstep(0.35, 0.7, c.speed);
+    const stride = lerp(0.17, 0.39, run) * (1 + Math.max(0, speed - 0.8) * 0.4);
+    const duty = lerp(0.62, 0.32, run);
     const moving = speed > 0.025;
     if (moving) c.gait = (c.gait + (speed / stride) * dt) % 1;
     const lift = lerp(0.034, 0.05, run) * K;
@@ -1637,10 +1648,14 @@ export function createAutumnPlanet(container, options = {}) {
       if (c.air) {
         f.t = -1;
         f.swing = false;
-        f.p
-          .copy(f.anchor)
-          .addScaledVector(_fwd, f.front ? 0.085 * K : -0.08 * K);
-        f.p.y -= 0.05 * K;
+        const descending = smoothstep(0, -1, base.v.y);
+        _a.copy(f.anchor).addScaledVector(
+          _fwd,
+          K * (f.front ? 0.09 - 0.05 * descending : -0.075 + 0.09 * descending)
+        );
+        _a.y -= K * (0.065 + (f.front ? 0.065 : 0.035) * descending);
+        _a.y = Math.max(0, _a.y);
+        f.p.lerp(_a, 1 - Math.exp(-dt * 28));
         f.lifted = true;
         return;
       }
@@ -1691,19 +1706,19 @@ export function createAutumnPlanet(container, options = {}) {
         f.t = 0;
         f.dur = dur;
         f.from.copy(f.p);
-        f.from.y = 0;
         f.to.copy(f.home);
         settling = true;
       };
       if (f.lifted) {
         f.lifted = false;
-        settle(0.14);
+        settle(f.front ? 0.08 : 0.13);
       }
       if (f.t >= 0) {
+        if (moving) f.to.copy(f.home);
         f.t += dt / f.dur;
         const u = Math.min(1, f.t);
         f.p.lerpVectors(f.from, f.to, u * u * (3 - 2 * u));
-        f.p.y = Math.sin(Math.PI * u) * 0.025 * K;
+        f.p.y += Math.sin(Math.PI * u) * Math.max(0, 0.025 * K - f.from.y);
         if (u >= 1) {
           f.t = -1;
           f.p.y = 0;
@@ -1712,22 +1727,33 @@ export function createAutumnPlanet(container, options = {}) {
       }
       if (moving) {
         const ph = (c.gait + lerp(GAIT.walk[i], GAIT.run[i], run)) % 1;
-        if (ph < duty) {
-          if (f.swing) {
-            f.swing = false;
-            f.p.copy(f.to);
-            f.p.y = 0;
-          }
-        } else {
-          const u = (ph - duty) / (1 - duty);
-          if (!f.swing) {
-            f.swing = true;
-            f.from.copy(f.p);
-            f.from.y = 0;
-          }
-          f.to.copy(f.home).addScaledVector(_fwd, stride * duty * 0.5);
-          f.p.lerpVectors(f.from, f.to, u * u * (3 - 2 * u));
-          f.p.y = Math.sin(Math.PI * Math.pow(u, 0.7)) * lift;
+        const liftOff = ph >= duty && !f.inSwingPhase;
+        f.inSwingPhase = ph >= duty;
+        if (
+          !f.swing &&
+          (liftOff || f.p.distanceToSquared(f.home) > (0.085 * K) ** 2)
+        ) {
+          f.swing = true;
+          f.from.copy(f.p);
+          f.progress = 0;
+        }
+        if (f.swing) {
+          const lead = (stride * duty * 0.5) / speed;
+          f.to
+            .copy(f.home)
+            .addScaledVector(
+              _fwd,
+              lead * (c.speed - f.side * S.hipW * c.turnRate)
+            )
+            .addScaledVector(
+              _side,
+              lead * c.turnRate * S.L1 * (f.front ? 0.5 : -0.5)
+            );
+          f.progress += dt * Math.max(4, speed / (stride * (1 - duty)));
+          const u = Math.min(1, f.progress);
+          f.p.lerpVectors(f.from, f.to, smoothstep(0, 1, u));
+          f.p.y += Math.sin(Math.PI * u) * lift;
+          if (u >= 1) f.swing = false;
         }
       } else if (f.swing) {
         f.swing = false;
@@ -1736,14 +1762,13 @@ export function createAutumnPlanet(container, options = {}) {
         const dx = f.p.x - f.home.x,
           dz = f.p.z - f.home.z;
         if (!settling && dx * dx + dz * dz > (0.022 * K) ** 2) settle(0.13);
-        else
+        else if (!f.front && P.wiggle > 0.3)
           f.p.y =
-            !f.front && P.wiggle > 0.3
-              ? Math.max(0, Math.sin(t * 16 + (f.side > 0 ? 0 : Math.PI))) *
-                0.012 *
-                K *
-                P.wiggle
-              : 0;
+            Math.max(0, Math.sin(t * 16 + (f.side > 0 ? 0 : Math.PI))) *
+            0.012 *
+            K *
+            P.wiggle;
+        else if (f.p.y > 0.005) settle(0.08);
       }
     });
   }
@@ -1847,6 +1872,7 @@ export function createAutumnPlanet(container, options = {}) {
     let d = _a.length();
     const L = (S.upper + S.lower) * 0.999;
     if (d > L) {
+      hip.addScaledVector(_a, Math.min(0.035 * K, d - L) / d);
       _a.multiplyScalar(L / d);
       foot.copy(hip).add(_a);
       d = L;
@@ -1879,10 +1905,10 @@ export function createAutumnPlanet(container, options = {}) {
     L(c.rump.p, m.rump.position);
     L(c.chest.p, m.chest.position);
     const archV =
-      (P.arch * 0.035 +
-        Math.sin(c.gait * Math.PI * 2) *
+      (P.arch * 0.035 -
+        Math.sin(c.gait * Math.PI * 2 - 0.7) *
           smoothstep(0.35, 0.7, c.speed) *
-          0.012 -
+          0.016 -
         P.crouch * 0.008) *
       K;
     L(c.rump.p, _r1);
@@ -2040,7 +2066,7 @@ export function createAutumnPlanet(container, options = {}) {
     }
   }
 
-  function poseCat(c, dt, t) {
+  function stepBody(c, dt, t) {
     if (dt < 1e-4) return;
     for (const k in c.pose)
       c.pose[k] +=
@@ -2049,6 +2075,9 @@ export function createAutumnPlanet(container, options = {}) {
     const h = dt / 2;
     stepCat(c, h, t, T);
     stepCat(c, h, t, T);
+  }
+  function poseCat(c, dt, t) {
+    if (dt < 1e-4) return;
     updateFeet(c, dt, t);
     updateTail(c, dt, t);
     recenter(c);
@@ -2078,22 +2107,27 @@ export function createAutumnPlanet(container, options = {}) {
   const _wa = new THREE.Vector3(),
     _wb = new THREE.Vector3(),
     _wd = new THREE.Vector3();
+  function separate(c, offset, scale) {
+    const dx = offset.dot(c.frame.ex) * scale;
+    const dz = offset.dot(c.frame.ez) * scale;
+    for (const p of [c.pos, c.rump.p, c.chest.p, c.head.p]) {
+      p.x += dx;
+      p.z += dz;
+    }
+  }
   function catContacts() {
     const [a, b] = cats;
-    if (a.air || b.air) return;
     for (const ca of [a.rump, a.chest, a.head]) {
-      toWorld(a, ca.p, _wa);
       for (const cb of [b.rump, b.chest, b.head]) {
+        toWorld(a, ca.p, _wa);
         toWorld(b, cb.p, _wb);
         _wd.subVectors(_wb, _wa);
         const d = _wd.length(),
           min = ca.r + cb.r;
         if (d < min && d > 1e-5) {
-          _wd.multiplyScalar(((min - d) / d) * 0.5);
-          a.pos.x -= _wd.dot(a.frame.ex);
-          a.pos.z -= _wd.dot(a.frame.ez);
-          b.pos.x += _wd.dot(b.frame.ex);
-          b.pos.z += _wd.dot(b.frame.ez);
+          const shift = (min - d) / (2 * d);
+          separate(a, _wd, -shift);
+          separate(b, _wd, shift);
         }
       }
     }
@@ -2112,6 +2146,7 @@ export function createAutumnPlanet(container, options = {}) {
       ch.v.set(dx * horiz, up, dz * horiz);
     c.chest.v.y += 0.35;
     c.air = true;
+    c.turnRate = 0;
     c.airT = 0;
     c.speed = 0;
   }
@@ -2185,11 +2220,10 @@ export function createAutumnPlanet(container, options = {}) {
       att,
       Math.sin(att.gazeAngle),
       Math.cos(att.gazeAngle),
-      clamp(dist - 0.35, 0.12, 0.8) / flight,
+      clamp(dist - 0.49, 0.04, 0.55) / flight,
       (GRAV * flight) / 2
     );
-    const a = def.gazeAngle + Math.PI + (Math.random() < 0.5 ? -0.9 : 0.9);
-    launch(def, Math.sin(a), Math.cos(a), 0.5, 1.0);
+    play.dodgeAt = rand(0.12, 0.19);
     play.att = att;
     play.def = def;
     setMode("pounce", 1.5);
@@ -2224,7 +2258,6 @@ export function createAutumnPlanet(container, options = {}) {
           c.wantSpeed = !isFar ? 0 : dist > 1.6 ? 0.6 : 0.3;
           c.target.tailUp = 0.8;
         }
-        catContacts();
         return;
       }
       play.gatherTo = undefined;
@@ -2235,7 +2268,7 @@ export function createAutumnPlanet(container, options = {}) {
       case "greet": {
         face(A);
         face(B);
-        A.wantSpeed = B.wantSpeed = dist > 1.6 ? 0.6 : dist > 0.6 ? 0.22 : 0;
+        A.wantSpeed = B.wantSpeed = dist > 1.6 ? 0.6 : dist > 0.62 ? 0.22 : 0;
         A.target.tailUp = B.target.tailUp = 0.9;
         if (dist < 0.75)
           for (const c of [A, B]) {
@@ -2316,25 +2349,27 @@ export function createAutumnPlanet(container, options = {}) {
             A.burstT = rand(0.4, 0.8);
           } else {
             A.burst = 0;
-            A.burstT = rand(0.4, 0.7);
+            A.burstT = rand(0.9, 1.25);
           }
         }
         A.wanderH += Math.sin(t * 0.8 + A.seed) * 1.3 * dt;
-        if (dist < 0.9)
+        if (dist < 0.9 && A.burst > 0)
           A.wanderH = turnToward(A.wanderH, A.gazeAngle + Math.PI, dt * 3);
         else if (dist > CHASE_LEASH)
           A.wanderH = turnToward(A.wanderH, A.gazeAngle, dt * 2.5);
-        A.wantHeading = A.burst === 0 ? A.gazeAngle : A.wanderH;
+        const waiting = A.burst === 0;
+        A.wantHeading = waiting ? A.gazeAngle : A.wanderH;
         A.wantSpeed = dist > CHASE_LEASH ? Math.min(A.burst, 0.6) : A.burst;
-        A.target.tailUp = A.burst > 0.5 ? 0.45 : 0.6;
+        A.target.headYaw = clamp(wrap(A.wantHeading - A.heading), -0.65, 0.65);
+        A.target.tailUp = A.burst > 0.5 ? 0.74 : 0.9;
         A.target.happy = 0.7;
-        const waiting = A.burst === 0 && dist < 1.1;
         face(B);
-        B.wantSpeed = waiting ? 0 : clamp((dist - 0.45) * 2.2, 0, 1.3);
-        B.target.tailUp = 0.5;
-        if (waiting) B.target.crouch = 0.5;
+        const reacting = play.t - play.tagAt < 0.2;
+        B.wantSpeed = reacting ? 0 : clamp((dist - 0.59) * 3, 0, 1.35);
+        B.target.tailUp = 0.68;
+        if (reacting || (waiting && dist < 0.8)) B.target.crouch = 0.5;
         if (
-          dist < 0.5 &&
+          dist < 0.63 &&
           A.burst > 0.5 &&
           play.t - (play.tagAt ?? 0) > TAG_COOLDOWN
         ) {
@@ -2390,6 +2425,14 @@ export function createAutumnPlanet(container, options = {}) {
       }
       case "pounce": {
         const { att, def } = play;
+        if (play.t < play.dodgeAt) {
+          def.target.crouch = 0.8;
+        } else if (play.t - dt < play.dodgeAt) {
+          const a =
+            def.gazeAngle + Math.PI + (Math.random() < 0.5 ? -1.1 : 1.1);
+          launch(def, Math.sin(a), Math.cos(a), 0.55, 0.62);
+        }
+        if (!att.air) att.target.crouch = 0.7;
         att.target.tailUp = 0.5;
         att.target.earsBack = 0.5;
         def.target.tailUp = 1;
@@ -2397,18 +2440,21 @@ export function createAutumnPlanet(container, options = {}) {
         def.target.surprise = play.t < 0.7 ? 1 : 0;
         face(A);
         face(B);
-        if ((play.t > 0.4 && !A.air && !B.air) || play.t > play.dur)
+        if ((play.t > 0.68 && !A.air && !B.air) || play.t > play.dur)
           setMode("wrestle", rand(1.6, 2.6));
         break;
       }
       case "wrestle": {
         for (const c of [A, B]) {
           face(c);
-          c.wantSpeed = dist > 0.5 ? 0.2 : 0;
-          c.target.rear = 1;
+          const beat = c === play.att ? play.t : play.t - 0.22;
+          c.wantSpeed = dist > 0.35 && beat > 0 ? 0.2 : 0;
+          c.target.rear = smoothstep(0, 0.18, beat);
           c.target.earsBack = 0.8;
           c.target.tailUp = 0.45;
-          const sw = Math.sin(play.t * 7 + (c === A ? 0 : 2.1));
+          const sw =
+            Math.sin(Math.max(0, beat) * (c === play.att ? 7 : 6)) *
+            c.target.rear;
           c.target.pawL = sw > 0.35 ? sw : 0;
           c.target.pawR = sw < -0.35 ? -sw : 0;
         }
@@ -2484,7 +2530,6 @@ export function createAutumnPlanet(container, options = {}) {
         break;
       }
     }
-    catContacts();
   }
 
   const _wl = new THREE.Vector3(),
@@ -2768,6 +2813,7 @@ export function createAutumnPlanet(container, options = {}) {
     c.gazeAngle = c.bodyYaw;
     c.wantHeading = c.bodyYaw;
     c.wantSpeed = gaitControl.speed;
+    stepBody(c, dt, t);
     poseCat(c, dt, t);
   }
   function placeGaitCamera(dt) {
@@ -2862,6 +2908,8 @@ export function createAutumnPlanet(container, options = {}) {
     if (GAIT_MODE) gaitStep(dt, t);
     else {
       direct(dt, t);
+      for (const c of cats) stepBody(c, dt, t);
+      catContacts();
       for (const c of cats) poseCat(c, dt, t);
     }
     if (!GAIT_MODE) updateProps(dt, t);
