@@ -8,7 +8,7 @@ import { CAT_CARD } from "./cat-card";
 
 const DRAWN_FROM = {
   version: "7",
-  hash: "b2344be4b9472c922574213fd893e5d62548ff5364dc3295494df9e82d22da8c",
+  hash: "6fbabccd8564cae1285f8c34629327c2355e75e2be9c1fea5ed3c8375873c79f",
 };
 
 const SOURCE_DIRS = ["lib/paws/render", "lib/paws/sim"];

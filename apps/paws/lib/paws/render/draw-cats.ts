@@ -522,7 +522,7 @@ function muzzle(options: CatPaint) {
   g.restore();
 }
 
-function drawLeg(options: CatPaint & { index: number }) {
+function drawLeg(options: CatPaint & { index: number; overHeight?: number }) {
   const { g, cat, coat, unitPx, createPath } = options;
   const { k, look } = cat;
   const compress = 1 - cat.soleWeight * 0.28;
@@ -543,36 +543,51 @@ function drawLeg(options: CatPaint & { index: number }) {
   const limb = createPath(
     `M${-r} 0 C${-r} ${-r * 1.2} ${l * 0.41} ${-r} ${l} -10 Q${l + 8} 0 ${l} 10 C${l * 0.33} 10 ${-r * 0.5} ${r * 1.6} ${-r} 0Z`
   );
-  const fade = g.createLinearGradient(-r, 0, l, 0);
-  fade.addColorStop(0, color + "00");
-  fade.addColorStop(0.5, color + "d0");
-  fade.addColorStop(1, coat.palette.lowerLeg);
-  wash(g, fade, 0.95, limb, 3);
-  if (look.pattern === "tabby" && l > 14) {
-    g.save();
-    g.scale(l / 30, side);
-    wash(
-      g,
-      coat.dark,
-      0.47,
-      createPath("M0 13 Q4 4 3 -6 Q11 3 8 12Z M12 13 Q15 4 13 -4 Q21 3 19 12Z"),
-      1.6
-    );
-    g.restore();
-  }
-  if (look.pattern === "tuxedo" || look.pattern === "colorpoint") {
-    const c = coat.palette.sock;
-    const sock = g.createLinearGradient(0, 0, l + 1, 0);
-    sock.addColorStop(0.28, c + "00");
-    sock.addColorStop(0.66, c);
-    wash(g, sock, 1, limb, 2);
+  if (options.overHeight !== undefined) {
+    const lift = leg.hock?.[3] ?? leg.attach[2];
+    const start =
+      lift > options.overHeight
+        ? (l * (lift - options.overHeight)) / (lift - h)
+        : -r;
+    const mask = g.createLinearGradient(start - 2, 0, start + 2, 0);
+    mask.addColorStop(0, "#0000");
+    mask.addColorStop(1, "#000");
+    wash(g, mask, 1, limb, 2);
+  } else {
+    const fade = g.createLinearGradient(-r, 0, l, 0);
+    fade.addColorStop(0, color + "00");
+    fade.addColorStop(0.5, color + "d0");
+    fade.addColorStop(1, coat.palette.lowerLeg);
+    wash(g, fade, 0.95, limb, 3);
+    if (look.pattern === "tabby" && l > 14) {
+      g.save();
+      g.scale(l / 30, side);
+      wash(
+        g,
+        coat.dark,
+        0.47,
+        createPath(
+          "M0 13 Q4 4 3 -6 Q11 3 8 12Z M12 13 Q15 4 13 -4 Q21 3 19 12Z"
+        ),
+        1.6
+      );
+      g.restore();
+    }
+    if (look.pattern === "tuxedo" || look.pattern === "colorpoint") {
+      const c = coat.palette.sock;
+      const sock = g.createLinearGradient(0, 0, l + 1, 0);
+      sock.addColorStop(0.28, c + "00");
+      sock.addColorStop(0.66, c);
+      wash(g, sock, 1, limb, 2);
+    }
   }
   g.restore();
   g.save();
   g.translate(x, y);
   g.rotate(pawAngle);
   g.scale(k, k);
-  dab(g, -4, 2, 23, coat.shadow, 0.31 + contact * 0.34);
+  if (options.overHeight === undefined)
+    dab(g, -4, 2, 23, coat.shadow, 0.31 + contact * 0.34);
   g.scale(
     (0.93 + 0.07 * contact) * compress,
     (0.86 + 0.14 * contact) * compress
@@ -591,6 +606,11 @@ function drawLeg(options: CatPaint & { index: number }) {
     [-2, 13],
     [-10, 9],
   ]);
+  if (options.overHeight !== undefined) {
+    wash(g, "#000", 1, foot, 2);
+    g.restore();
+    return;
+  }
   wash(g, coat.palette.sock, 0.84 + 0.15 * contact, foot, 1.2 + h * 0.22);
   g.restore();
   drawPads({
@@ -681,6 +701,38 @@ function compareDepth(a: CatLayer, b: CatLayer) {
   );
 }
 
+function clearHead({ g, cat }: Pick<CatPaint, "g" | "cat">) {
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  g.translate(cat.head[0], cat.head[1]);
+  g.rotate(cat.headDir);
+  g.scale(cat.k, cat.k);
+  const skull = g.createRadialGradient(1, 0, 28, 1, 0, 34);
+  skull.addColorStop(0, "#000");
+  skull.addColorStop(1, "#0000");
+  g.fillStyle = skull;
+  g.fillRect(-34, -34, 70, 68);
+  g.restore();
+}
+
+function clearContacts({
+  g,
+  paint,
+  height,
+}: {
+  g: AnyContext;
+  paint: CatLayer["paint"];
+  height: number;
+}) {
+  if (paint.cat.headH < height) clearHead({ g, cat: paint.cat });
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  for (const [index, leg] of paint.cat.legs.entries()) {
+    if (leg.h < height) drawLeg({ ...paint, g, index, overHeight: height });
+  }
+  g.restore();
+}
+
 export function drawCats(options: {
   draw: DrawContext;
   cats: { cat: DerivedCat; palette: CoatPalette }[];
@@ -744,7 +796,7 @@ export function drawCats(options: {
 
   for (const group of overlappingLayers(layers)) {
     const shared = group.length > 1;
-    const { canvas, g: target } = shared ? resources.wash : resources.layer;
+    const { canvas, g: target } = shared ? resources.overlap : resources.layer;
     let { left, top, span: width, span: height } = group[0];
     let cropX = 0,
       cropY = 0;
@@ -774,39 +826,31 @@ export function drawCats(options: {
       target.clearRect(0, 0, canvas.width, canvas.height);
       target.setTransform(scale, 0, 0, scale, -left, -top);
     }
-    const passes = group.toSorted(compareDepth).flatMap((layer) => {
-      const { paint, span, height: bodyHeight } = layer;
-      const contact = { ...paint, g: target };
-      function drawBody() {
-        paintLayer(layer);
-        if (!shared) return;
-        target.save();
-        target.setTransform(1, 0, 0, 1, layer.left - left, layer.top - top);
-        function stamp() {
-          target.drawImage(sheet, 0, 0, span, span, 0, 0, span, span);
-        }
+    const ordered = group.toSorted(compareDepth);
+    for (const [i, layer] of ordered.entries()) {
+      const { paint, span } = layer;
+      paintLayer(layer);
+      const contact = { ...paint, g: ink };
+      for (const index of paint.cat.legs.keys()) drawLeg({ ...contact, index });
+      muzzle(contact);
+      if (!shared) continue;
+      for (const other of ordered.slice(0, i)) {
+        clearContacts({ g: ink, paint: other.paint, height: layer.height });
+      }
+      target.save();
+      target.setTransform(1, 0, 0, 1, layer.left - left, layer.top - top);
+      function stamp() {
+        target.drawImage(sheet, 0, 0, span, span, 0, 0, span, span);
+      }
+      if (i > 0) {
         target.globalCompositeOperation = "destination-out";
         stamp();
-        target.globalCompositeOperation = "source-over";
         stamp();
-        target.restore();
+        target.globalCompositeOperation = "source-over";
       }
-      return [
-        { height: bodyHeight, draw: drawBody },
-        ...paint.cat.legs.map((leg, index) => ({
-          height: Math.min(bodyHeight, leg.h),
-          draw: () => drawLeg({ ...contact, index }),
-        })),
-        {
-          height: Math.min(bodyHeight, paint.cat.headH),
-          draw: () => muzzle(contact),
-        },
-      ];
-    });
-    for (const pass of shared
-      ? passes.toSorted((a, b) => b.height - a.height)
-      : passes)
-      pass.draw();
+      stamp();
+      target.restore();
+    }
     const grainScale = scale / unitPx;
     target.setTransform(grainScale, 0, 0, grainScale, -cropX, -cropY);
     target.globalCompositeOperation = "destination-out";

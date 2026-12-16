@@ -43,9 +43,9 @@ test("serves the same single-cat JPEG at versions 5, 6 and 7 after a cache miss"
     );
   }
   const previous = await card({ version: "5" });
-  const line = await card({ version: "6" });
+  const version6 = await card({ version: "6" });
   const current = await card({ version: "7" });
-  for (const response of [previous, line, current]) {
+  for (const response of [previous, version6, current]) {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Content-Type"), "image/jpeg");
     assert.equal(
@@ -54,7 +54,7 @@ test("serves the same single-cat JPEG at versions 5, 6 and 7 after a cache miss"
     );
   }
   const expected = await previous.arrayBuffer();
-  assert.deepEqual(await line.arrayBuffer(), expected);
+  assert.deepEqual(await version6.arrayBuffer(), expected);
   assert.deepEqual(await current.arrayBuffer(), expected);
   assert.equal((await card({ version: "05" })).status, 404);
   assert.equal((await card({ version: "5", code: "invalid" })).status, 404);
