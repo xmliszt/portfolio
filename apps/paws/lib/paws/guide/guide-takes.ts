@@ -383,7 +383,7 @@ export const GUIDE_TAKES = {
         inAt: 0.4,
         outAt: 6.4,
         presses: [[1.2, 6]],
-        path: () => ({ x: 870, y: 445 }),
+        path: () => ({ x: 870, y: 475 }),
       }),
       guideFinger({
         userId: "guide-leo",
@@ -391,7 +391,7 @@ export const GUIDE_TAKES = {
         inAt: 0.7,
         outAt: 6.4,
         presses: [[1.5, 6]],
-        path: () => ({ x: 870, y: 600 }),
+        path: () => ({ x: 870, y: 565 }),
       }),
     ],
     directions: [

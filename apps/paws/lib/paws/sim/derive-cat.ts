@@ -161,7 +161,11 @@ export function deriveCat(options: {
     const attachLocal = (place.front ? pose.frontAttach : pose.hindAttach)[
       sideIndex
     ];
-    const baseH = place.front ? pose.frontH : pose.hindH;
+    const baseH = !place.front
+      ? pose.hindH
+      : snapshot.activity === "paw" || snapshot.activity === "bat"
+        ? 0
+        : pose.frontH;
     const hockLocal = pose.hock[sideIndex];
     return {
       front: place.front,

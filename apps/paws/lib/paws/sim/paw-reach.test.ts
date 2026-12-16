@@ -14,6 +14,8 @@ import { toCatSnapshot } from "./to-cat-snapshot";
 
 function replay(options: {
   size: CatLook["size"];
+  asleep?: boolean;
+  neighbourX?: number;
   targets: (_frame: number) => [number, number][];
 }) {
   const look = buildLook({ size: options.size });
@@ -34,12 +36,14 @@ function replay(options: {
         userId: "a",
         x,
         y,
-        pose: { stand: 0, sit: 1, sleep: 0 },
-        activity: "sit",
+        pose: options.asleep
+          ? { stand: 0, sit: 0, sleep: 1 }
+          : { stand: 0, sit: 1, sleep: 0 },
+        activity: options.asleep ? "sleep" : "sit",
       }),
       buildSnapshot({
         userId: "neighbour",
-        x: x - 174,
+        x: options.neighbourX ?? x - 174,
         y,
         pose: { stand: 0, sit: 0, sleep: 1 },
         activity: "sleep",
@@ -48,7 +52,9 @@ function replay(options: {
   });
   const cat = world.cats.a;
   const contacts = new Set<string>();
-  for (let frame = 0; frame < 300; frame++) {
+  let simultaneous = false;
+  const plantedAfterSlide = new Set<string>();
+  for (let frame = 0; frame < (options.neighbourX ? 540 : 300); frame++) {
     const fingers = options.targets(frame).map(([dx, dy], index) => ({
       userId: String(index),
       x: x + dx * k,
@@ -62,6 +68,16 @@ function replay(options: {
       fingers,
       dtSeconds: 1 / 60,
     });
+    const planted = (
+      options.neighbourX ? world.cats.neighbour : cat
+    ).legs.flatMap(({ reach }) =>
+      reach?.phase === "planted" && reach.target.kind === "finger"
+        ? [reach.target.userId]
+        : []
+    );
+    if (new Set(planted).size === 2) simultaneous = true;
+    if (frame === 65)
+      for (const finger of planted) plantedAfterSlide.add(finger);
     const pose = deriveCat({
       snapshot: toCatSnapshot(cat),
       look,
@@ -87,19 +103,24 @@ function replay(options: {
       if (target?.kind !== "finger") continue;
       const finger = fingers.find((item) => item.userId === target.userId);
       assert.ok(finger);
-      assert.equal(leg.h, 0);
+      assert.equal(pose.legs[event.leg].h, 0);
       assert.equal(event.x, leg.x);
       assert.equal(event.y, leg.y);
       assert.ok(Math.hypot(finger.x - event.x, finger.y - event.y) <= 10 * k);
       contacts.add(target.userId);
     }
   }
-  return { contacts, travel: Math.hypot(cat.x - x, cat.y - y) / k };
+  return {
+    plantedAfterSlide,
+    simultaneous,
+    contacts,
+    travel: Math.hypot(cat.x - x, cat.y - y) / k,
+  };
 }
 
 for (const size of ["small", "medium", "large"] as const) {
   test(`a ${size} cat reaches both nearby fingers without walking`, () => {
-    const { contacts, travel } = replay({
+    const { simultaneous, contacts, travel } = replay({
       size,
       targets: () => [
         [94, -42],
@@ -107,6 +128,7 @@ for (const size of ["small", "medium", "large"] as const) {
       ],
     });
     assert.equal(contacts.size, 2);
+    assert.ok(simultaneous);
     assert.equal(travel, 0);
   });
   test(`a ${size} cat walks to both distant fingers and turns for an inline pair`, () => {
@@ -120,16 +142,32 @@ for (const size of ["small", "medium", "large"] as const) {
         [145, 0],
       ],
     ] as const) {
-      const { contacts, travel } = replay({
+      const { simultaneous, contacts, travel } = replay({
         size,
         targets: () => pair.map(([x, y]) => [x, y]),
       });
       assert.equal(contacts.size, 2);
+      assert.ok(simultaneous);
       assert.ok(travel > 20);
     }
   });
+  test(`a ${size} cat reaches both fingers near the span limit`, () => {
+    for (const [forward, side] of [
+      [55, 85],
+      [94, 82],
+    ]) {
+      const { simultaneous } = replay({
+        size,
+        targets: () => [
+          [forward, -side],
+          [forward, side],
+        ],
+      });
+      assert.ok(simultaneous, `missed ${forward} ±${side}`);
+    }
+  });
   test(`a ${size} cat chooses a reachable finger when the pair is too wide`, () => {
-    const { contacts, travel } = replay({
+    const { simultaneous, contacts, travel } = replay({
       size,
       targets: () => [
         [190, -125],
@@ -137,6 +175,7 @@ for (const size of ["small", "medium", "large"] as const) {
       ],
     });
     assert.equal(contacts.size, 1);
+    assert.ok(!simultaneous);
     assert.ok(travel > 20);
   });
 }
@@ -155,4 +194,85 @@ test("a finger sliding away during extension leaves no print at its old position
           ],
   });
   assert.equal(contacts.size, 1);
+});
+
+test("a slide inside the reach cancels the old landing", () => {
+  const { simultaneous } = replay({
+    size: "medium",
+    targets: (frame) => [
+      [frame < 12 ? 94 : 78, -42],
+      [frame < 12 ? 94 : 78, 42],
+    ],
+  });
+  assert.ok(simultaneous);
+});
+test("the cat beside both fingers can land even when the first cat is blocked", () => {
+  const players = ["a", "b"].map((userId) => ({ userId, look: buildLook() }));
+  const world = createWorldFromSnapshots({
+    random: createSeededRandom({ seed: 9 }),
+    players,
+    toys: [],
+    trails: [],
+    snapshots: players.map(({ userId }, i) =>
+      buildSnapshot({
+        userId,
+        x: i ? 930 : 800,
+        y: 500,
+        heading: i ? Math.PI : 0,
+        pose: { stand: 0, sit: 1, sleep: 0 },
+        activity: "sit",
+      })
+    ),
+  });
+  const fingers = [474.8, 525.2].map((y, i) => ({
+    userId: String(i),
+    x: 908,
+    y,
+    pressed: true,
+  }));
+  for (let frame = 0; frame < 180; frame++) {
+    stepWorld({ world, players, fingers, dtSeconds: 1 / 60 });
+    if (
+      world.cats.b.legs
+        .slice(0, 2)
+        .every((leg) => leg.reach?.phase === "planted")
+    )
+      return;
+  }
+  assert.fail("the closer cat never reached the pair");
+});
+
+test("a cat waking to one touch lands on the glass before leaving a print", () => {
+  const { contacts } = replay({
+    size: "medium",
+    asleep: true,
+    targets: () => [[90, -10]],
+  });
+  assert.equal(contacts.size, 1);
+});
+test("a neighbour can land both paws when it blocks the other cat’s approach", () => {
+  for (const size of ["medium", "large"] as const) {
+    const { simultaneous } = replay({
+      size,
+      neighbourX: 900,
+      targets: () => [
+        [100, -20],
+        [188, 20],
+      ],
+    });
+    assert.ok(simultaneous);
+  }
+});
+test("either planted paw can stay when the other finger leaves reach", () => {
+  for (const moving of [0, 1]) {
+    const { plantedAfterSlide } = replay({
+      size: "medium",
+      targets: (frame) =>
+        [-42, 42].map((dy, index) => [
+          frame >= 50 && index === moving ? 395 : 94,
+          dy,
+        ]),
+    });
+    assert.ok(plantedAfterSlide.has(String(1 - moving)));
+  }
 });

@@ -574,13 +574,13 @@ test("a neighbour joining the wash keeps grain on the same body pixels", () => {
     width: 640,
     height: 400,
   });
-  const fixed = buildOverlapCat({
-    userId: "a",
-    coat: "black",
-    x: 400.25,
-    sit: 1,
-  });
-  function sample(x: number) {
+  function sample(x: number, catX = 400.25) {
+    const fixed = buildOverlapCat({
+      userId: "a",
+      coat: "black",
+      x: catX,
+      sit: 1,
+    });
     g.clearRect(0, 0, 640, 400);
     const neighbour = buildOverlapCat({
       userId: "b",
@@ -602,6 +602,9 @@ test("a neighbour joining the wash keeps grain on the same body pixels", () => {
   const before = sample(125);
   assert.deepEqual(sample(128), before);
   assert.deepEqual(sample(150), before);
+  const start = sample(150, 400.499);
+  const end = sample(150, 400.501);
+  assert.ok(start.every((value, i) => Math.abs(value - end[i]) <= 10));
 });
 
 test("the tail eases over the body and the muzzle uses the selected nose ink", () => {

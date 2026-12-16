@@ -72,7 +72,7 @@ export function stepWorld(options: {
         cat,
         leg,
         point: leg,
-        lift: leg.h + cat.pose.frontH,
+        lift: leg.h,
       });
       if (reachable) continue;
       const excess = 1 - radius / distance;

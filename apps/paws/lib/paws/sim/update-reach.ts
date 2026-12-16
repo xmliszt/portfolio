@@ -7,7 +7,7 @@ import type { Reach, SimCat, SimLeg, Tick } from "./sim-types";
 import { startReach } from "./start-reach";
 
 const MEOW_ON_TOUCH_CHANCE = 0.5;
-const PAD_RADIUS = 10;
+export const PAD_RADIUS = 10;
 
 /** Move `leg` one step along its paw movement: keep a planted paw on its target, re-reach when the target slides away, knead now and then, and sometimes meow when a paw lands on a finger. */
 export function updateReach(options: {

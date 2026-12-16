@@ -4,11 +4,14 @@ import { endCuriosity } from "./end-curiosity";
 import { findSharedFingers } from "./find-shared-fingers";
 import { FLEE_SPEED } from "./flee-speed";
 import { getCuriosityRate } from "./get-curiosity-rate";
+import { getPawReach } from "./get-paw-reach";
+import { getSharedReach } from "./get-shared-reach";
 import { isCatLeaving } from "./is-cat-leaving";
 import { isCatOnstage } from "./is-cat-onstage";
 import { isToyFingerId } from "./is-toy-finger-id";
 import { makeCurious } from "./make-curious";
-import type { SimCat, Tick } from "./sim-types";
+import type { SimCat, SimFinger, Tick } from "./sim-types";
+import { PAD_RADIUS } from "./update-reach";
 
 const PAW_RANGE = 220;
 const FORGET_ABSENT_SECONDS = 3;
@@ -26,6 +29,22 @@ const dropFinger = (cat: SimCat, fingerId: string) => {
       leg.reach = undefined;
   }
 };
+
+function contactPriority({ cat, point }: { cat: SimCat; point: SimFinger }) {
+  const legs = cat.legs.slice(0, 2);
+  if (
+    legs.some(
+      (leg) =>
+        leg.reach?.phase === "planted" &&
+        leg.reach.target.kind === "finger" &&
+        leg.reach.target.userId === point.userId &&
+        Math.hypot(leg.x - point.x, leg.y - point.y) <=
+          PAD_RADIUS * cat.build.scale
+    )
+  )
+    return 2;
+  return Number(legs.some((leg) => getPawReach({ cat, leg, point }).reachable));
+}
 
 /** Decide which cats are curious about which finger, and which cat puts its paws on each pressed finger. */
 export function updateAttention(tick: Tick) {
@@ -53,10 +72,24 @@ export function updateAttention(tick: Tick) {
       second !== undefined &&
       !findSharedFingers({
         cat,
+        cats,
         fingers: [world.fingers[first], world.fingers[second]],
       })
-    )
-      dropFinger(cat, second);
+    ) {
+      const [keep, release] = [
+        world.fingers[first],
+        world.fingers[second],
+      ].toSorted((a, b) => {
+        return (
+          contactPriority({ cat, point: b }) -
+            contactPriority({ cat, point: a }) ||
+          Math.hypot(a.x - cat.x, a.y - cat.y) -
+            Math.hypot(b.x - cat.x, b.y - cat.y)
+        );
+      });
+      dropFinger(cat, release.userId);
+      cat.focusId = keep.userId;
+    }
     const heldId = cat.pawFingerIds.at(0);
     if (heldId !== undefined && !cat.pawFingerIds.includes(cat.focusId ?? ""))
       cat.focusId = heldId;
@@ -65,14 +98,27 @@ export function updateAttention(tick: Tick) {
   for (const cat of cats.filter(
     (candidate) => isAvailable(candidate) && candidate.pawFingerIds.length < 2
   )) {
-    const shared = findSharedFingers({ cat, fingers: playerFingers });
+    const shared = findSharedFingers({ cat, cats, fingers: playerFingers });
     if (shared === undefined) continue;
     const holders = cats.filter(
       (other) =>
         other !== cat &&
         shared.some((finger) => other.pawFingerIds.includes(finger.userId))
     );
-    if (holders.some((holder) => holder.pawFingerIds.length > 1)) continue;
+    if (holders.some((holder) => holder.pawFingerIds.length > 1)) {
+      if (!getSharedReach({ cat, fingers: shared }).isInReach) continue;
+      if (
+        holders.some(
+          (holder) =>
+            holder.pawFingerIds.length > 1 &&
+            (holder.pawFingerIds.some(
+              (id) => !shared.some((f) => f.userId === id)
+            ) ||
+              getSharedReach({ cat: holder, fingers: shared }).isInReach)
+        )
+      )
+        continue;
+    }
     for (const holder of holders)
       for (const finger of shared) dropFinger(holder, finger.userId);
     if (cat.focusId !== shared[0].userId)

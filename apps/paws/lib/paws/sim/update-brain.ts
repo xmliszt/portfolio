@@ -1,4 +1,3 @@
-import { CAT_POSES } from "./cat-poses";
 import { catToWorld } from "./cat-to-world";
 import { clamp } from "./clamp";
 import { damp } from "./damp";
@@ -6,11 +5,11 @@ import { emitCatSound } from "./emit-cat-sound";
 import { endCuriosity } from "./end-curiosity";
 import { endSocial } from "./end-social";
 import { faceToward } from "./face-toward";
-import { PAW_DISTANCE } from "./find-shared-fingers";
 import { FLEE_SPEED } from "./flee-speed";
 import { getCatFrame } from "./get-cat-frame";
-import { getForelegReach } from "./get-foreleg-reach";
+import { getPawApproach, STOP_DISTANCE } from "./get-paw-approach";
 import { getPawReach } from "./get-paw-reach";
+import { getSharedReach } from "./get-shared-reach";
 import { getToyFingerId } from "./get-toy-finger-id";
 import { holdStill } from "./hold-still";
 import { isCatLeaving } from "./is-cat-leaving";
@@ -84,29 +83,12 @@ function reposition({
   point: Point;
   pair?: Point[];
 }) {
-  const k = cat.build.scale;
-  const gap = Math.max(1, Math.hypot(point.x - cat.x, point.y - cat.y));
-  const dx = pair ? pair[1].x - pair[0].x : 0;
-  const dy = pair ? pair[1].y - pair[0].y : 0;
-  const span = Math.hypot(dx, dy);
-  if (span > k) {
-    const [towardX, towardY] = cat.repositionDir ?? [
-      point.x - cat.x,
-      point.y - cat.y,
-    ];
-    const sign = towardX * dy - towardY * dx >= 0 ? 1 : -1;
-    cat.repositionDir = [(sign * dy) / span, (-sign * dx) / span];
-  } else if (cat.repositionDir === undefined || gap > 110 * k) {
-    cat.repositionDir =
-      gap < 80 * k
-        ? [Math.cos(cat.heading), Math.sin(cat.heading)]
-        : [(point.x - cat.x) / gap, (point.y - cat.y) / gap];
-  }
-  const goal = {
-    x: point.x - cat.repositionDir[0] * PAW_DISTANCE * k,
-    y: point.y - cat.repositionDir[1] * PAW_DISTANCE * k,
-  };
-  if (Math.hypot(cat.x - goal.x, cat.y - goal.y) > 6 * k)
+  const { dir, goal } = getPawApproach({ cat, point, pair });
+  cat.repositionDir = dir;
+  if (
+    Math.hypot(cat.x - goal.x, cat.y - goal.y) >
+    STOP_DISTANCE * cat.build.scale
+  )
     walkTo({ tick, cat, goal, pace: 0.7 });
   else faceToward({ tick, cat, point });
 }
@@ -123,24 +105,7 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
       x: (held[0].x + held[1].x) / 2,
       y: (held[0].y + held[1].y) / 2,
     };
-    const locals = held.map((candidate) => ({
-      finger: candidate,
-      local: worldToCat(frame, candidate),
-    }));
-    const [left, right] = locals.toSorted((a, b) => a.local[1] - b.local[1]);
-    const pair = [
-      { leg: cat.legs[0], target: left },
-      { leg: cat.legs[1], target: right },
-    ];
-    const isInReach = pair.every(({ leg, target }, index) => {
-      const [x, y, h] = CAT_POSES.sit.frontAttach[index];
-      const [fx, fy] = target.local;
-      return (
-        fx > x &&
-        Math.hypot(fx - x, fy - y) <= getForelegReach(h) &&
-        getPawReach({ cat, leg, point: target.finger }).reachable
-      );
-    });
+    const { pair, isInReach } = getSharedReach({ cat, fingers: held });
     if (isInReach) {
       cat.repositionDir = undefined;
       const turn = faceToward({ tick, cat, point: mid });
