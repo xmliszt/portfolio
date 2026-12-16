@@ -126,8 +126,8 @@ try {
             contents: modules
               .get(path)
               .source.replace(
-                /^export const RISO_CSS_VARIABLES = \{(?:\s+"--pw-[a-z-]+": RISO\.\w+,)+\s*\} as const;$/m,
-                ""
+                /^export const RISO_CSS_VARIABLES = (\{(?:\s+"--pw-[a-z-]+": RISO\.\w+,)+\s*\}) as const;$/m,
+                "export const RISO_CSS_VARIABLES = /* @__PURE__ */ (() => ($1))();"
               ),
             loader: "ts",
           }));

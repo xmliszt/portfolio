@@ -45,7 +45,7 @@ function card({
 
 const versions = ["1", "2", "3", "4", "5", "6", "7"];
 
-test("the checked-in server archive matches the pinned releases", () => {
+test("the checked-in server archive has the expected checksum", () => {
   const archive = readFileSync("app/cards/_archive/build/handlers.mjs");
   assert.equal(
     createHash("sha256").update(archive).digest("hex"),
