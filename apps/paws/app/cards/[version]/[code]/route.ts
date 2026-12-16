@@ -16,7 +16,10 @@ function createServerCanvas(options: { width: number; height: number }) {
 
 export async function GET(_request: Request, context: CatCardContext) {
   const { version, code } = await context.params;
-  const look = version === CAT_CARD.version ? decodeCatLook(code) : undefined;
+  const look =
+    version === "5" || version === CAT_CARD.version
+      ? decodeCatLook(code)
+      : undefined;
   if (look === undefined) return new Response(null, { status: 404 });
   const canvas = createCanvas(CAT_CARD.width, CAT_CARD.height);
   drawCatCard({
