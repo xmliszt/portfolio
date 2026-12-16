@@ -892,7 +892,7 @@ export function createAutumnPlanet(container, options = {}) {
     rumpR: 0.066 * K,
     chestR: 0.07 * K,
     headR: 0.07 * K,
-    head: [0.09 * K, 0.07 * K, 0.074 * K],
+    head: [0.081 * K, 0.068 * K, 0.072 * K],
     L1: 0.11 * K,
     upper: 0.064 * K,
     lower: 0.068 * K,
@@ -922,9 +922,65 @@ export function createAutumnPlanet(container, options = {}) {
     for (const k of ["rump", "chest", "headF", "headU"]) p[k] *= K;
   const TAIL_N = 13,
     TAIL_RING = 10,
-    TAIL_SEG = 0.026 * K;
+    TAIL_SEG = 0.022 * K;
 
-  const sphereGeo = new THREE.SphereGeometry(1, 24, 16);
+  const sphereGeo = new THREE.SphereGeometry(1, 12, 8);
+  const noseGeo = new THREE.SphereGeometry(1, 10, 6);
+  const nosePoints = noseGeo.attributes.position;
+  for (let i = 0; i < nosePoints.count; i++)
+    nosePoints.setX(i, nosePoints.getX(i) * (0.85 + 0.58 * nosePoints.getY(i)));
+  const skull = new THREE.SphereGeometry(1, 24, 18);
+  const face = skull.attributes.position;
+  for (let i = 0; i < face.count; i++) {
+    const x = face.getX(i),
+      y = face.getY(i),
+      z = face.getZ(i);
+    const muzzle = smoothstep(0.62, 0.94, z) * smoothstep(-0.12, -0.36, y);
+    face.setXYZ(i, x * (1 - 0.16 * Math.max(0, -y)), y, z + 0.21 * muzzle);
+  }
+
+  const bodyProfile = [
+    [-1, 0],
+    [-0.9, 0.48],
+    [-0.65, 0.83],
+    [-0.3, 0.99],
+    [0, 1],
+    [0.24, 0.93],
+    [0.44, 0.87],
+    [0.67, 0.92],
+    [0.88, 0.98],
+    [1, 0.98],
+    [1.35, 0.92],
+    [1.7, 0.7],
+    [1.92, 0.4],
+    [2, 0],
+  ];
+  const BODY_RING = 16;
+  const bodyRing = Array.from({ length: BODY_RING + 1 }, (_, i) => {
+    const angle = (i * Math.PI * 2) / BODY_RING;
+    return new THREE.Vector2(Math.cos(angle) * 0.92, Math.sin(angle) * 1.06);
+  });
+  function fillBody(c, arch) {
+    const pos = c.m.body.geometry.attributes.position;
+    const axis = _r1.subVectors(c.chest.p, c.rump.p).normalize();
+    const up = _r2.crossVectors(axis, _side);
+    for (let i = 0; i < bodyProfile.length; i++) {
+      const [along, width] = bodyProfile[i];
+      const u = clamp(along, 0, 1);
+      const r = width * S.chestR;
+      _r3
+        .lerpVectors(c.rump.p, c.chest.p, u)
+        .addScaledVector(axis, (along - u) * S.chestR)
+        .addScaledVector(up, 4 * u * (1 - u) * (arch + 0.006 * K));
+      for (let j = 0; j <= BODY_RING; j++) {
+        _a.copy(_r3)
+          .addScaledVector(_side, bodyRing[j].x * r)
+          .addScaledVector(up, bodyRing[j].y * r);
+        pos.setXYZ(i * (BODY_RING + 1) + j, _a.x, _a.y, _a.z);
+      }
+    }
+    pos.needsUpdate = true;
+  }
   function taperGeo(r0, r1) {
     const g = new THREE.CylinderGeometry(r1, r0, 1, 18, 1, true);
     g.translate(0, 0.5, 0);
@@ -993,7 +1049,8 @@ export function createAutumnPlanet(container, options = {}) {
     _ln = new THREE.Vector3(),
     _lb = new THREE.Vector3(),
     _lc = new THREE.Vector3();
-  function fillLeg(mesh, hip, knee, foot, r0, r1) {
+  function fillLeg(mesh, hip, knee, foot, r0, r1, front) {
+    const bend = front ? 0 : 0.08 * K;
     _lc.addVectors(hip, foot).multiplyScalar(0.5);
     _lc.lerp(_lt.copy(knee).multiplyScalar(2).sub(_lc), 0.3);
     const pos = mesh.geometry.attributes.position;
@@ -1006,17 +1063,19 @@ export function createAutumnPlanet(container, options = {}) {
         .addScaledVector(hip, u * u)
         .addScaledVector(_lc, 2 * u * t)
         .addScaledVector(foot, t * t);
+      _lp.addScaledVector(_fwd, bend * t * u * (1 - 2 * t));
       _lt
         .set(0, 0, 0)
         .addScaledVector(hip, -2 * u)
         .addScaledVector(_lc, 2 * (u - t))
         .addScaledVector(foot, 2 * t)
+        .addScaledVector(_fwd, bend * (1 - 6 * t * u))
         .normalize();
       _ln.addScaledVector(_lt, -_ln.dot(_lt));
       if (_ln.lengthSq() < 1e-8) _ln.set(0, 0, 1).addScaledVector(_lt, -_lt.z);
       _ln.normalize();
       _lb.crossVectors(_lt, _ln);
-      const r = lerp(r0, r1, Math.pow(t, 0.8));
+      const r = lerp(r0, r1, smoothstep(0, front ? 0.85 : 0.72, t));
       for (let k = 0; k < LEG_RING; k++) {
         const a = (k / LEG_RING) * Math.PI * 2,
           ca = Math.cos(a) * r,
@@ -1108,7 +1167,30 @@ export function createAutumnPlanet(container, options = {}) {
   }
 
   function makeCat(o) {
-    const mat = new THREE.MeshBasicMaterial({ color: o.color });
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: {
+        coat: { value: new THREE.Color(o.color) },
+        shade: { value: new THREE.Color(o.shade) },
+        ground: { value: R },
+      },
+      vertexShader: `
+        uniform float ground;
+        varying float height;
+        void main() {
+          vec4 world = modelMatrix * vec4(position, 1.);
+          height = length(world.xyz) - ground;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 coat, shade;
+        varying float height;
+        void main() {
+          gl_FragColor = vec4(mix(shade, coat, smoothstep(0.03, 0.29, height)), 1.);
+        }
+      `,
+    });
     const pink = new THREE.MeshBasicMaterial({ color: "#e8a3a8" });
     const group = new THREE.Group();
     planet.add(group);
@@ -1122,32 +1204,37 @@ export function createAutumnPlanet(container, options = {}) {
     };
 
     const m = {};
-    m.rump = add(sphereGeo);
-    m.rump.scale.setScalar(S.rumpR);
-    m.chest = add(sphereGeo);
-    m.chest.scale.setScalar(S.chestR);
-    const midR = (S.rumpR + S.chestR) * 0.47;
-    m.mid = add(sphereGeo);
-    m.mid.scale.setScalar(midR);
-    m.body1 = add(taperGeo(S.rumpR, midR));
-    m.body2 = add(taperGeo(midR, S.chestR));
-    m.neck = add(taperGeo(S.chestR * 0.72, 0.045 * K));
+    m.coat = mat;
+    m.mid = new THREE.Vector3();
+    m.body = add(
+      new THREE.SphereGeometry(1, BODY_RING, bodyProfile.length - 1)
+    );
+    m.body.frustumCulled = false;
+    m.neck = add(taperGeo(S.chestR * 0.88, 0.051 * K));
     m.head = new THREE.Group();
     rollGroup.add(m.head);
-    add(sphereGeo, m.head).scale.set(...S.head);
+    add(skull, m.head).scale.set(...S.head);
+    const nose = new THREE.Mesh(
+      noseGeo,
+      new THREE.MeshBasicMaterial({ color: o.nose })
+    );
+    nose.scale.set(0.011 * K, 0.007 * K, 0.006 * K);
+    nose.position.set(0, -0.021 * K, 0.08 * K);
+    m.head.add(nose);
     m.ears = [];
     for (const s of [1, -1]) {
       const ear = new THREE.Group();
-      ear.position.set(s * 0.058 * K, 0.046 * K, -0.004 * K);
-      const outer = add(new THREE.ConeGeometry(0.03 * K, 0.055 * K, 14), ear);
-      outer.scale.z = 0.4;
-      outer.position.y = 0.022 * K;
+      ear.position.set(s * 0.046 * K, 0.038 * K, -0.012 * K);
+      const outer = add(new THREE.ConeGeometry(0.043 * K, 0.084 * K, 12), ear);
+      outer.scale.z = 0.76;
+      outer.position.y = 0.03 * K;
       const inner = new THREE.Mesh(
-        new THREE.ConeGeometry(0.017 * K, 0.033 * K, 12),
+        new THREE.ConeGeometry(0.025 * K, 0.046 * K, 10),
         pink
       );
-      inner.scale.z = 0.3;
-      inner.position.set(0, 0.016 * K, 0.008 * K);
+      inner.scale.z = 0.48;
+      inner.position.set(0, 0.032 * K, 0.013 * K);
+      inner.rotation.x = -0.28;
       ear.add(inner);
       m.head.add(ear);
       m.ears.push({ g: ear, side: s });
@@ -1155,7 +1242,7 @@ export function createAutumnPlanet(container, options = {}) {
     m.eyes = [];
     for (const s of [1, -1]) {
       const eye = makeEye(o);
-      eye.position.set(s * 0.033 * K, -0.004 * K, 0.0655 * K);
+      eye.position.set(s * 0.033 * K, 0.003 * K, 0.0655 * K);
       m.head.add(eye);
       Object.assign(eye.userData, {
         side: s,
@@ -1164,20 +1251,16 @@ export function createAutumnPlanet(container, options = {}) {
       });
       m.eyes.push(eye);
     }
-    const softMat = new THREE.MeshBasicMaterial({
-      color: o.color,
-      side: THREE.DoubleSide,
-    });
     m.legs = [];
     for (let i = 0; i < 4; i++) {
-      const tube = makeLegMesh(softMat);
+      const tube = makeLegMesh(mat);
       rollGroup.add(tube);
       const foot = add(sphereGeo);
-      foot.scale.setScalar(S.footR);
+      foot.scale.set(1.08 * S.footR, S.footR, 1.29 * S.footR);
       const hip = add(sphereGeo);
       m.legs.push({ tube, foot, hip });
     }
-    m.tail = makeTailMesh(softMat);
+    m.tail = makeTailMesh(mat);
     rollGroup.add(m.tail);
     m.roll = rollGroup;
 
@@ -1287,15 +1370,19 @@ export function createAutumnPlanet(container, options = {}) {
 
   const cats = [
     makeCat({
-      color: "#f4ede0",
+      color: "#faf6ed",
+      shade: "#d5c5b8",
+      nose: "#96584e",
       eye: "#2a272c",
       n: clearingDir(0.45, 0.25),
       heading: -1.6,
       tailSide: 1,
     }),
     makeCat({
-      color: "#232127",
-      eye: "#dfe2d6",
+      color: "#39353c",
+      shade: "#151319",
+      nose: "#100e12",
+      eye: "#f4dc90",
       n: clearingDir(-0.5, -0.2),
       heading: 1.4,
       tailSide: -1,
@@ -1361,8 +1448,7 @@ export function createAutumnPlanet(container, options = {}) {
     c.skeleton = { lines, joints };
   }
   function updateSkeleton(c) {
-    const head = _r1.copy(c.head.p);
-    const spine = [c.rump.p, c.m.mid.position, c.chest.p, head];
+    const spine = [c.rump.p, c.m.mid, c.chest.p, c.m.head.position];
     const lp = c.skeleton.lines.geometry.attributes.position,
       jp = c.skeleton.joints.geometry.attributes.position;
     let li = 0,
@@ -1412,8 +1498,7 @@ export function createAutumnPlanet(container, options = {}) {
     _hint = new THREE.Vector3();
   const _r1 = new THREE.Vector3(),
     _r2 = new THREE.Vector3(),
-    _r3 = new THREE.Vector3(),
-    _wind = new THREE.Vector3();
+    _r3 = new THREE.Vector3();
   const _eyeN = new THREE.Vector3(),
     _rollQ = new THREE.Quaternion();
   const turnToward = (cur, want, step) =>
@@ -1774,85 +1859,57 @@ export function createAutumnPlanet(container, options = {}) {
   }
 
   const TAIL_SEGS = TAIL_N - 1;
-  const _relP = new Float32Array(TAIL_SEGS),
-    _relY = new Float32Array(TAIL_SEGS);
-  function tailShape(c, t) {
-    const P = c.pose,
-      rest = Math.min(1, P.sit + P.lie + P.flop);
-    const run = smoothstep(0.35, 0.7, c.speed);
-    const k1 = Math.min(1, P.tailUp * 2),
-      k2 = Math.max(0, P.tailUp * 2 - 1);
-    let root = lerp(lerp(-0.2, -0.65, k1), 0.75, k2);
-    let seg = lerp(lerp(0, 0.11, k1), 0.085, k2);
-    let tip = lerp(lerp(0, 0.12, k1), 0.35, k2);
-    root = lerp(root, -0.05, run * (1 - k2));
-    seg = lerp(seg, 0.045, run);
-    root = lerp(root, P.sit > P.lie ? -1.2 : -0.45, rest);
-    seg = lerp(seg, 0.03, rest);
-    tip = lerp(tip, 0.1, rest);
-    const curl = c.tailSide * 0.3 * rest;
-    const lash = smoothstep(0.4, 0.8, P.earsBack) * (1 - rest);
-    const amp = lerp(0.07, 0.03, run) + 0.12 * lash;
-    const freq = (lerp(1.6, 4.5, lash) * c.tailFreq) / 1.9;
-    const stepping = smoothstep(0.02, 0.15, c.speed);
-    for (let i = 0; i < TAIL_SEGS; i++) {
-      const s = i / (TAIL_SEGS - 1);
-      _relP[i] = i === 0 ? root : seg + tip * smoothstep(0.7, 1, s);
-      _relY[i] =
-        curl + amp * Math.sin(t * freq - i * 0.55) * (i === 0 ? 0.5 : 1);
-      if (s > 0.7) _relY[i] += Math.sin(t * 13 + c.seed) * 0.35 * P.wiggle;
-      _relP[i] +=
-        Math.sin(c.gait * Math.PI * 2 * (run > 0.5 ? 1 : 2) - i * 0.5) *
-        lerp(0.04, 0.1, run) *
-        stepping *
-        s;
-    }
-  }
   function updateTail(c, dt, t) {
-    const T = c.tail;
+    const T = c.tail,
+      P = c.pose;
     bodyFrame(c);
-    tailShape(c, t);
     const baseYaw = Math.atan2(-_fwd.x, -_fwd.z);
-    const basePitch = -Math.atan2(
-      c.chest.p.y - c.rump.p.y,
-      Math.hypot(c.chest.p.x - c.rump.p.x, c.chest.p.z - c.rump.p.z)
+    const rest = Math.min(1, P.sit + P.lie + P.flop);
+    const run = smoothstep(0.35, 0.85, c.speed);
+    const lifted = smoothstep(0.15, 0.95, P.tailUp);
+    const brake = clamp(((c.tailLastSpeed ?? c.speed) - c.speed) / dt, -3, 4);
+    c.tailLastSpeed = c.speed;
+    const bound = Math.cos(c.gait * Math.PI * 2 + 2.3);
+    const sway = Math.sin(t * c.tailFreq + c.seed);
+    const carry = lerp(-0.32 + 1.25 * lifted, 0.52 + 0.43 * bound, run);
+    const root = lerp(
+      carry + 0.09 * brake + 0.13 * sway,
+      -0.38,
+      Math.max(rest, P.rear)
+    );
+    const curl = lerp(
+      0.28 + 1.25 * lifted + 0.2 * sway,
+      0.55 + 0.34 * bound,
+      run
     );
     windVec(c.frame.o, t, _r2);
-    _wind.set(_r2.dot(c.frame.ex), _r2.dot(c.frame.up), _r2.dot(c.frame.ez));
-    const lift = (c.rump.v.y - (c.tailLastVy ?? c.rump.v.y)) / dt;
-    const surge = (c.speed - (c.tailLastSpeed ?? c.speed)) / dt;
-    c.tailLastVy = c.rump.v.y;
-    c.tailLastSpeed = c.speed;
-    const h = dt / 2;
-    for (let sub = 0; sub < 2; sub++) {
-      for (let i = 0; i < TAIL_SEGS; i++) {
-        const s = i / (TAIL_SEGS - 1);
-        const py = i === 0 ? baseYaw : T.yaw[i - 1],
-          pp = i === 0 ? basePitch : T.pitch[i - 1];
-        const k = lerp(260, 70, s),
-          d = 2 * Math.sqrt(k) * 0.75;
-        const windTorque =
-          (_wind.x * Math.cos(T.yaw[i]) - _wind.z * Math.sin(T.yaw[i])) * 6 * s;
-        T.vy[i] +=
-          (k * wrap(py + _relY[i] - T.yaw[i]) - d * T.vy[i] + windTorque) * h;
-        T.vp[i] +=
-          (k * (pp + _relP[i] - T.pitch[i]) -
-            d * T.vp[i] -
-            1.5 * Math.cos(T.pitch[i]) * s -
-            clamp(lift, -20, 20) * 0.35 * Math.cos(T.pitch[i]) * s -
-            clamp(surge, -6, 6) * 0.25 * Math.sin(T.pitch[i]) * s) *
-          h;
-        T.yaw[i] += T.vy[i] * h;
-        T.pitch[i] = clamp(T.pitch[i] + T.vp[i] * h, -1.5, 2.6);
-      }
-    }
+    const wind = _r2.dot(c.frame.ex) * _side.x + _r2.dot(c.frame.ez) * _side.z;
     const pts = T.pts;
-    pts[0].copy(c.rump.p).addScaledVector(_fwd, -0.035 * K);
-    pts[0].y += 0.02 * K;
+    pts[0].copy(c.rump.p).addScaledVector(_fwd, -0.049 * K);
+    pts[0].y += 0.029 * K;
+    const h = dt / 2;
     for (let i = 0; i < TAIL_SEGS; i++) {
-      const r = tailRadius(i + 1);
-      if (pts[i].y + Math.sin(T.pitch[i]) * TAIL_SEG < r) {
-        T.pitch[i] = Math.asin(clamp((r - pts[i].y) / TAIL_SEG, -1, 1));
+      const s = i / (TAIL_SEGS - 1);
+      const tip = smoothstep(0.55, 1, s);
+      const pitch =
+        root + (1 - rest) * curl * (0.48 * s + 0.52 * tip) + rest * 0.45 * s;
+      const yaw =
+        baseYaw +
+        c.tailSide * (rest * 3.5 + P.rear * 0.9) * s +
+        (0.32 * sway - 0.13 * wind - 0.1 * c.turnRate) * s +
+        Math.sin(t * 13 + c.seed) * 0.55 * P.wiggle * tip;
+      const freq = lerp(31, 11, s);
+      for (let sub = 0; sub < 2; sub++) {
+        T.vy[i] += (freq * wrap(yaw - T.yaw[i]) - 1.7 * T.vy[i]) * freq * h;
+        T.vp[i] += (freq * (pitch - T.pitch[i]) - 1.7 * T.vp[i]) * freq * h;
+        T.yaw[i] += T.vy[i] * h;
+        T.pitch[i] += T.vp[i] * h;
+      }
+      const floor = Math.asin(
+        clamp((tailRadius(i + 1) - pts[i].y) / TAIL_SEG, -1, 0)
+      );
+      if (T.pitch[i] < floor) {
+        T.pitch[i] = floor;
         T.vp[i] = Math.max(T.vp[i], 0);
       }
       const cp = Math.cos(T.pitch[i]) * TAIL_SEG;
@@ -1863,9 +1920,10 @@ export function createAutumnPlanet(container, options = {}) {
       );
     }
   }
-  const tailRadius = (i) =>
-    lerp(0.022 * K, 0.016 * K, i / (TAIL_N - 1)) +
-    0.008 * K * Math.max(0, 1 - i / 2);
+  const tailRadius = (i) => {
+    const s = i / TAIL_SEGS;
+    return K * (0.021 - 0.009 * s - 0.005 * smoothstep(0.82, 1, s));
+  };
 
   function legIK(hip, foot, hint, knee) {
     _a.subVectors(foot, hip);
@@ -1902,8 +1960,7 @@ export function createAutumnPlanet(container, options = {}) {
     m.roll.quaternion.copy(_rollQ);
     m.roll.position.copy(_r1).sub(_r2.copy(_r1).applyQuaternion(_rollQ));
 
-    L(c.rump.p, m.rump.position);
-    L(c.chest.p, m.chest.position);
+    m.coat.uniforms.ground.value = F.o.length();
     const archV =
       (P.arch * 0.035 -
         Math.sin(c.gait * Math.PI * 2 - 0.7) *
@@ -1911,14 +1968,13 @@ export function createAutumnPlanet(container, options = {}) {
           0.016 -
         P.crouch * 0.008) *
       K;
-    L(c.rump.p, _r1);
-    L(c.chest.p, _r2);
-    m.mid.position.addVectors(_r1, _r2).multiplyScalar(0.5);
-    m.mid.position.y += archV;
-    setSpan(m.body1, _r1, m.mid.position);
-    setSpan(m.body2, m.mid.position, _r2);
-    L(c.head.p, _r3);
-    setSpan(m.neck, _r2, _r3);
+    m.mid.addVectors(c.rump.p, c.chest.p).multiplyScalar(0.5);
+    m.mid.y += archV;
+    fillBody(c, archV);
+    L(c.head.p, _r3).addScaledVector(_fwd, -0.017 * K * P.rear);
+    const running = smoothstep(0.35, 0.9, c.speed);
+    _r3.y -= 0.024 * K * running;
+    setSpan(m.neck, c.chest.p, _r3);
     m.head.position.copy(_r3);
     m.head.rotation.set(
       0.35 * P.headPitch + 0.3 * P.groom,
@@ -1933,8 +1989,8 @@ export function createAutumnPlanet(container, options = {}) {
       e.g.rotation.set(
         -0.6 * P.earsBack -
           (e.side > 0 ? 0.35 * c.earTwitch * Math.sin(t * 28) : 0),
-        0,
-        -e.side * (0.35 + 0.5 * P.earsBack)
+        e.side * 0.45,
+        -e.side * (0.24 + 0.6 * P.earsBack)
       );
     }
 
@@ -1951,11 +2007,12 @@ export function createAutumnPlanet(container, options = {}) {
       // never let the joint poke out ahead of the shoulder or hip
       const ahead = _r2.subVectors(_knee, _hip).dot(_fwd) - 0.01 * K;
       if (ahead > 0) _knee.addScaledVector(_fwd, -ahead);
-      const r0 = f.front ? S.legR : S.legR * 1.35;
-      fillLeg(leg.tube, _hip, _knee, _foot, r0, S.footR * 1.05);
+      const r0 = f.front ? S.legR * 0.88 : S.legR * 1.42;
+      fillLeg(leg.tube, _hip, _knee, _foot, r0, S.footR * 0.95, f.front);
       leg.foot.position.copy(_foot);
+      leg.foot.rotation.y = c.heading;
       leg.hip.position.copy(_hip);
-      leg.hip.scale.setScalar(r0);
+      leg.hip.scale.set(r0, r0 * 1.35, r0);
       if (c.skeleton) {
         leg.hipAt = (leg.hipAt ?? new THREE.Vector3()).copy(_hip);
         leg.kneeAt = (leg.kneeAt ?? new THREE.Vector3()).copy(_knee);
@@ -1990,9 +2047,9 @@ export function createAutumnPlanet(container, options = {}) {
     }
     pos.setXYZ(
       TAIL_N * TAIL_RING,
-      _r1.x + _r2.x * 0.016 * K,
-      _r1.y + _r2.y * 0.016 * K,
-      _r1.z + _r2.z * 0.016 * K
+      _r1.x + _r2.x * 0.008 * K,
+      _r1.y + _r2.y * 0.008 * K,
+      _r1.z + _r2.z * 0.008 * K
     );
     pos.needsUpdate = true;
     if (c.skeleton) updateSkeleton(c);
@@ -2044,8 +2101,8 @@ export function createAutumnPlanet(container, options = {}) {
     e.dy += (dy - e.dy) * (1 - Math.exp(-dt * 22));
     for (const eye of m.eyes) {
       const u = eye.userData;
-      const w = 0.015 * K * e.thick,
-        l = Math.max(0.042 * K * e.len, w);
+      const w = 0.019 * K * e.thick,
+        l = Math.max(0.03 * K * e.len, w);
       const { body, top, bottom } = u.parts;
       body.scale.set(w, Math.max(l - w, 1e-5), 1);
       top.scale.setScalar(w / 2);
@@ -2059,6 +2116,7 @@ export function createAutumnPlanet(container, options = {}) {
         hc * Math.sqrt(Math.max(0.05, 1 - (x / ha) ** 2 - (y / hb) ** 2)) +
         0.002 * K;
       eye.position.set(x, y, z);
+      eye.scale.y = 1 - 0.82 * blink;
       _eyeN.set(x / (ha * ha), y / (hb * hb), z / (hc * hc)).normalize();
       eye.quaternion
         .setFromUnitVectors(ZAXIS, _eyeN)
