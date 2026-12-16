@@ -627,7 +627,7 @@ function paintCat(
     const { canvas: sheet, g: buffer } = resources.diffusion;
     const size = Math.round(153 + 76 * cat.sleepWeight);
     buffer.imageSmoothingQuality = "medium";
-    buffer.clearRect(0, 0, size, size);
+    buffer.clearRect(0, 0, sheet.width, sheet.height);
     buffer.drawImage(g.canvas, 0, 0, span, span, 0, 0, size, size);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -676,7 +676,7 @@ export function drawCats(options: {
     if (sheet.width < size || sheet.height < size)
       sheet.width = sheet.height = Math.ceil(size / 64) * 64;
     ink.setTransform(1, 0, 0, 1, 0, 0);
-    ink.clearRect(0, 0, size, size);
+    ink.clearRect(0, 0, sheet.width, sheet.height);
     ink.setTransform(
       scale,
       0,

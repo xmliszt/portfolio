@@ -2,6 +2,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { GET } from "@/app/cards/[version]/[code]/route";
 import type { AnyCanvas } from "@/lib/paws/render/render-types";
 import { buildLook } from "@/lib/paws/sim/testing/build-look";
 
@@ -26,4 +27,32 @@ test("draws the cat in the middle of a server canvas", () => {
     lightness(120, 63) < lightness(5, 5) - 150,
     "the middle should hold a dark cat on light paper"
   );
+});
+
+test("serves the same single-cat JPEG at version 5 and 6 after a cache miss", async () => {
+  function card({
+    version,
+    code = "010011101",
+  }: {
+    version: string;
+    code?: string;
+  }) {
+    return GET(
+      new Request("https://paws.garden/cards/" + version + "/" + code),
+      { params: Promise.resolve({ version, code }) }
+    );
+  }
+  const previous = await card({ version: "5" });
+  const current = await card({ version: "6" });
+  for (const response of [previous, current]) {
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Content-Type"), "image/jpeg");
+    assert.equal(
+      response.headers.get("Cache-Control"),
+      "public, max-age=31536000, immutable"
+    );
+  }
+  assert.deepEqual(await previous.arrayBuffer(), await current.arrayBuffer());
+  assert.equal((await card({ version: "05" })).status, 404);
+  assert.equal((await card({ version: "5", code: "invalid" })).status, 404);
 });

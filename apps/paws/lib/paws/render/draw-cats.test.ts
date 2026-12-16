@@ -182,3 +182,48 @@ test("a photo crops the room light and cat together, even across a change of wea
   const night = draw(22);
   assert.notDeepEqual(morning, night);
 });
+
+test("scaling a smaller cat samples transparent pixels past both wash edges", () => {
+  const resources = buildResources();
+  const output = createSurface({
+    createCanvas: resources.createCanvas,
+    width: 400,
+    height: 400,
+  });
+  function paint({ size, sleep }: { size: "large" | "small"; sleep: number }) {
+    const look = buildLook({ size, coat: "black" });
+    const snapshot = buildSnapshot({
+      userId: "a",
+      x: 200,
+      y: 200,
+      heading: Math.PI / 2,
+      pose: { stand: 1 - sleep, sit: 0, sleep },
+    });
+    drawCats({
+      draw: { g: output.g, unitPx: 1 },
+      resources,
+      time: 3,
+      dpr: 1,
+      frost: true,
+      sunSide: 1,
+      cats: [
+        {
+          cat: deriveCat({ snapshot, look, time: 3 }),
+          palette: getCoatPalette({ look, userId: "a" }),
+        },
+      ],
+    });
+  }
+  paint({ size: "large", sleep: 1 });
+  paint({ size: "large", sleep: 0 });
+  paint({ size: "small", sleep: 0 });
+  for (const { g, canvas } of [resources.layer, resources.diffusion]) {
+    const { width, height } = canvas;
+    const edge = canvas === resources.layer.canvas ? 242 : 153;
+    assert.ok(g.getImageData(edge / 2, edge / 2, 1, 1).data[3] > 0);
+    const bottom = g.getImageData(0, edge, width, height - edge).data;
+    const right = g.getImageData(edge, 0, width - edge, height).data;
+    assert.ok(!bottom.some(Boolean), "previous ink below the cat");
+    assert.ok(!right.some(Boolean), "previous ink to the right of the cat");
+  }
+});
