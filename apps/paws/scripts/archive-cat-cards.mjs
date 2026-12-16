@@ -2,10 +2,12 @@ import { build, version } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,6 +31,7 @@ const destination = new URL(
   "../app/cards/_archive/build/handlers.mjs",
   import.meta.url
 );
+const check = process.argv.includes("--check");
 const temp = mkdtempSync(join(tmpdir(), "paws-cards-"));
 const modules = new Map();
 const options = {
@@ -56,7 +59,13 @@ async function archive({ name, commit }) {
   );
   if (lock.packages["node_modules/@napi-rs/canvas"].version !== "1.0.11")
     throw new Error("Check the native canvas version at " + commit);
-  const entry = name + "/" + root + route + "/[version]/[code]/route.ts";
+  const current = root + route + "/_current/route.ts";
+  const entry =
+    name +
+    "/" +
+    (existsSync(join(folder, current))
+      ? current
+      : root + route + "/[version]/[code]/route.ts");
   const tsconfig = join(folder, root, "tsconfig.json");
   writeFileSync(
     tsconfig,
@@ -66,12 +75,14 @@ async function archive({ name, commit }) {
   );
   const {
     metafile: { inputs },
+    outputFiles,
   } = await build({
     ...options,
     tsconfig,
     entryPoints: [entry],
     metafile: true,
   });
+  if (check) writeFileSync(join(temp, name + ".mjs"), outputFiles[0].contents);
   const keys = new Map();
   function pin(path) {
     if (keys.has(path)) return keys.get(path);
@@ -120,11 +131,23 @@ try {
     ],
   });
   const bytes = result.outputFiles[0].contents;
-  if (process.argv.includes("--check")) {
+  if (check) {
     if (!readFileSync(destination).equals(bytes))
       throw new Error(
         "The archived card handlers differ from the release sources."
       );
+    symlinkSync(join(repo, "node_modules"), join(temp, "node_modules"), "dir");
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "./lib/paws/testing/register-ts-resolution.mjs",
+        "./scripts/verify-cat-cards.mjs",
+        temp,
+        ...Object.keys(releases),
+      ],
+      { cwd: join(repo, "apps/paws"), stdio: "inherit" }
+    );
   } else {
     writeFileSync(destination, bytes);
   }
