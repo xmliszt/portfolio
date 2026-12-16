@@ -1,5 +1,7 @@
 import { createCanvas } from "@napi-rs/canvas";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { GET } from "@/app/cards/[version]/[code]/route";
@@ -29,33 +31,72 @@ test("draws the cat in the middle of a server canvas", () => {
   );
 });
 
-test("serves the same single-cat JPEG at versions 5, 6 and 7 after a cache miss", async () => {
-  function card({
-    version,
-    code = "010011101",
-  }: {
-    version: string;
-    code?: string;
-  }) {
-    return GET(
-      new Request("https://paws.garden/cards/" + version + "/" + code),
-      { params: Promise.resolve({ version, code }) }
-    );
-  }
-  const previous = await card({ version: "5" });
-  const version6 = await card({ version: "6" });
-  const current = await card({ version: "7" });
-  for (const response of [previous, version6, current]) {
+function card({
+  version,
+  code = "010011101",
+}: {
+  version: string;
+  code?: string;
+}) {
+  return GET(new Request("https://paws.garden/cards/" + version + "/" + code), {
+    params: Promise.resolve({ version, code }),
+  });
+}
+
+const versions = ["1", "2", "3", "4", "5", "6", "7"];
+
+test("the checked-in server archive has the expected checksum", () => {
+  const archive = readFileSync("app/cards/_archive/build/handlers.mjs");
+  assert.equal(
+    createHash("sha256").update(archive).digest("hex"),
+    "a68126b3fee9efb874675e55c5eb4ef947d84e39a60f916caa3c52fe88032d3d"
+  );
+});
+
+test("a cache miss returns each historical JPEG and preserves the common v5 to v7 image", async () => {
+  const hashes = [];
+  for (const version of versions) {
+    const response = await card({ version });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Content-Type"), "image/jpeg");
     assert.equal(
       response.headers.get("Cache-Control"),
       "public, max-age=31536000, immutable"
     );
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    assert.deepEqual([...bytes.slice(0, 3)], [255, 216, 255]);
+    hashes.push(createHash("sha256").update(bytes).digest("hex"));
   }
-  const expected = await previous.arrayBuffer();
-  assert.deepEqual(await version6.arrayBuffer(), expected);
-  assert.deepEqual(await current.arrayBuffer(), expected);
-  assert.equal((await card({ version: "05" })).status, 404);
-  assert.equal((await card({ version: "5", code: "invalid" })).status, 404);
+  assert.equal(new Set(hashes.slice(0, 5)).size, 5);
+  assert.equal(hashes[4], hashes[5]);
+  assert.equal(hashes[4], hashes[6]);
+});
+
+test("historical card URLs reject unknown versions and malformed look codes", async () => {
+  for (const version of [
+    "0",
+    "01",
+    "05",
+    "7.0",
+    "v1",
+    "-1",
+    "constructor",
+    "99",
+  ]) {
+    assert.equal((await card({ version })).status, 404);
+  }
+  for (const version of versions) {
+    for (const code of [
+      "",
+      "01001110",
+      "0100111010",
+      "010011191",
+      "z10011101",
+      "01001110A",
+    ]) {
+      const response = await card({ version, code });
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.has("Cache-Control"), false);
+    }
+  }
 });
