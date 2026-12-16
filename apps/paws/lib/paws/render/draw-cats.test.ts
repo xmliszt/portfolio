@@ -324,6 +324,7 @@ function buildOverlapCat(options: {
   sleep?: number;
   sit?: number;
   sniff?: number;
+  heading?: number;
   paw?: { x: number; y: number; h: number };
 }) {
   const { userId, coat, x = 200, y = 200, sleep = 0, sit = 0 } = options;
@@ -337,6 +338,7 @@ function buildOverlapCat(options: {
     userId,
     x,
     y,
+    heading: options.heading,
     pose: { stand: 1 - sleep - sit, sit, sleep },
   });
   snapshot.sniff = options.sniff ?? 0;
@@ -472,6 +474,80 @@ test("a lowered head and its nose pass the seated coat together", () => {
       { x: 289, y: 200 },
     ]) {
       const near = render([sniff ? standing : seated])(point);
+      assert.deepEqual(render([standing, seated])(point), near);
+    }
+  }
+});
+
+test("a planted paw stays in front of a lowered head and a raised paw", () => {
+  const render = createOverlapProbe();
+  const seated = buildOverlapCat({
+    userId: "b",
+    coat: "white",
+    x: 300,
+    sit: 1,
+    heading: Math.PI,
+  });
+  const { x, y } = seated.cat.legs[0];
+  const pad = { x: Math.round(x), y: Math.round(y) };
+  const planted = render([seated])(pad);
+  for (const other of [
+    buildOverlapCat({ userId: "a", coat: "black", sniff: 0.95 }),
+    buildOverlapCat({ userId: "a", coat: "black", paw: { x, y, h: 6 } }),
+  ]) {
+    for (const pair of [
+      [seated, other],
+      [other, seated],
+    ])
+      assert.deepEqual(render(pair)(pad), planted);
+  }
+});
+
+test("the seated cat's reaching arm hides a standing coat without covering its planted pad", () => {
+  const render = createOverlapProbe();
+  const arm = buildOverlapCat({
+    userId: "a",
+    coat: "white",
+    sit: 1,
+    paw: { x: 300, y: 170, h: 0 },
+  });
+  const pixel = { x: 240, y: 186 };
+  const alone = render([arm])(pixel);
+  for (const coat of ["white", "black"] as const) {
+    const other = buildOverlapCat({ userId: "b", x: 295, y: 180, coat });
+    assert.deepEqual(render([arm, other])(pixel), alone);
+  }
+  const planted = buildOverlapCat({
+    userId: "b",
+    x: 295,
+    y: 205,
+    sit: 0.1,
+    coat: "white",
+  });
+  const reaching = buildOverlapCat({
+    userId: "a",
+    coat: "black",
+    paw: { x: 280, y: 190, h: 0 },
+  });
+  const pad = { x: 259, y: 190 };
+  assert.deepEqual(render([planted, reaching])(pad), render([planted])(pad));
+});
+
+test("a seated cat lowers its head past the standing coat", () => {
+  const render = createOverlapProbe();
+  const standing = buildOverlapCat({ userId: "b", x: 288, coat: "white" });
+  for (const sniff of [0.4, 0.6]) {
+    const seated = buildOverlapCat({
+      userId: "a",
+      coat: "black",
+      sit: 1,
+      sniff,
+    });
+    for (const point of [
+      { x: 231, y: 200 },
+      { x: 243, y: 200 },
+    ]) {
+      const near = render([sniff === 0.4 ? standing : seated])(point);
       assert.deepEqual(render([standing, seated])(point), near);
     }
   }

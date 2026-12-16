@@ -522,7 +522,26 @@ function muzzle(options: CatPaint) {
   g.restore();
 }
 
-function drawLeg(options: CatPaint & { index: number; overHeight?: number }) {
+function footOutline(createPath: CatPaint["createPath"]) {
+  return contour(createPath(), [
+    [-15, 0],
+    [-9, -11],
+    [0, -13],
+    [8, -15],
+    [12, -11],
+    [17, -7],
+    [18, -1],
+    [17, 6],
+    [13, 10],
+    [8, 14],
+    [-2, 13],
+    [-10, 9],
+  ]);
+}
+
+function drawLeg(
+  options: CatPaint & { index: number; overHeight?: number; shared?: boolean }
+) {
   const { g, cat, coat, unitPx, createPath } = options;
   const { k, look } = cat;
   const compress = 1 - cat.soleWeight * 0.28;
@@ -548,12 +567,20 @@ function drawLeg(options: CatPaint & { index: number; overHeight?: number }) {
     const start =
       lift > options.overHeight
         ? (l * (lift - options.overHeight)) / (lift - h)
-        : -r;
+        : 0;
     const mask = g.createLinearGradient(start - 2, 0, start + 2, 0);
     mask.addColorStop(0, "#0000");
     mask.addColorStop(1, "#000");
-    wash(g, mask, 1, limb, 2);
+    g.fillStyle = mask;
+    g.fill(limb);
   } else {
+    if (options.shared && leg.front && l > r) {
+      g.save();
+      g.globalCompositeOperation = "destination-over";
+      g.fillStyle = "white";
+      g.fill(limb);
+      g.restore();
+    }
     const fade = g.createLinearGradient(-r, 0, l, 0);
     fade.addColorStop(0, color + "00");
     fade.addColorStop(0.5, color + "d0");
@@ -592,22 +619,14 @@ function drawLeg(options: CatPaint & { index: number; overHeight?: number }) {
     (0.93 + 0.07 * contact) * compress,
     (0.86 + 0.14 * contact) * compress
   );
-  const foot = contour(createPath(), [
-    [-15, 0],
-    [-9, -11],
-    [0, -13],
-    [8, -15],
-    [12, -11],
-    [17, -7],
-    [18, -1],
-    [17, 6],
-    [13, 10],
-    [8, 14],
-    [-2, 13],
-    [-10, 9],
-  ]);
+  const foot = footOutline(createPath);
   if (options.overHeight !== undefined) {
-    wash(g, "#000", 1, foot, 2);
+    g.fillStyle = "#000";
+    g.fill(foot);
+    g.globalAlpha = 0.35;
+    g.strokeStyle = "#000";
+    g.lineWidth = 3;
+    g.stroke(foot);
     g.restore();
     return;
   }
@@ -715,22 +734,115 @@ function clearHead({ g, cat }: Pick<CatPaint, "g" | "cat">) {
   g.restore();
 }
 
+function protectPaws({
+  g,
+  layer,
+  x,
+  y,
+  h,
+  radius,
+  root,
+}: {
+  g: AnyContext;
+  layer: CatLayer;
+  x: number;
+  y: number;
+  h: number;
+  radius: number;
+  root?: [number, number, number];
+}) {
+  const { cat, createPath } = layer.paint;
+  for (const leg of cat.legs) {
+    if (
+      Math.abs(leg.x - x) > radius + 20 * cat.k ||
+      Math.abs(leg.y - y) > radius + 20 * cat.k
+    )
+      continue;
+    let contactHeight = h;
+    if (root) {
+      const dx = root[0] - x,
+        dy = root[1] - y;
+      const t = Math.min(
+        1,
+        Math.max(
+          0,
+          ((leg.x - x) * dx + (leg.y - y) * dy) / Math.max(1, dx * dx + dy * dy)
+        )
+      );
+      contactHeight += t * (root[2] - h);
+    }
+    if (leg.h > contactHeight) continue;
+    const view = g.getTransform();
+    const contact = Math.exp(-leg.h * 0.2);
+    const k = cat.k * (1 - cat.soleWeight * 0.28);
+    g.translate(leg.x, leg.y);
+    g.rotate(leg.pawAngle);
+    g.scale((0.93 + 0.07 * contact) * k, (0.86 + 0.14 * contact) * k);
+    const outside = footOutline(createPath);
+    outside.rect(-1024, -1024, 2048, 2048);
+    g.clip(outside, "evenodd");
+    g.setTransform(view);
+  }
+}
+
 function clearContacts({
   g,
   paint,
-  height,
+  layer,
+  scale,
 }: {
   g: AnyContext;
   paint: CatLayer["paint"];
-  height: number;
+  layer: CatLayer;
+  scale: number;
 }) {
-  if (paint.cat.headH < height) clearHead({ g, cat: paint.cat });
-  g.save();
-  g.globalCompositeOperation = "destination-out";
-  for (const [index, leg] of paint.cat.legs.entries()) {
-    if (leg.h < height) drawLeg({ ...paint, g, index, overHeight: height });
+  const { cat } = layer.paint;
+  const { height } = layer;
+  const other = paint.cat;
+  const reach = layer.span / (2 * scale);
+
+  if (
+    other.headH < height &&
+    Math.abs(other.head[0] - cat.x) < reach + 35 * other.k &&
+    Math.abs(other.head[1] - cat.y) < reach + 35 * other.k
+  ) {
+    g.save();
+    protectPaws({
+      g,
+      layer,
+      x: other.head[0],
+      y: other.head[1],
+      h: other.headH,
+      radius: 35 * other.k,
+    });
+    clearHead({ g, cat: other });
+    g.restore();
   }
-  g.restore();
+  for (const [index, leg] of other.legs.entries()) {
+    if (leg.h >= height) continue;
+    const [x, y] = leg.hock ?? leg.attach;
+    const bound = reach + 22 * other.k;
+    if (
+      Math.min(x, leg.x) > cat.x + bound ||
+      Math.max(x, leg.x) < cat.x - bound ||
+      Math.min(y, leg.y) > cat.y + bound ||
+      Math.max(y, leg.y) < cat.y - bound
+    )
+      continue;
+    g.save();
+    g.globalCompositeOperation = "destination-out";
+    protectPaws({
+      g,
+      layer,
+      x: leg.x,
+      y: leg.y,
+      h: leg.h,
+      radius: Math.hypot(x - leg.x, y - leg.y) + 22 * other.k,
+      root: [x, y, leg.hock?.[3] ?? leg.attach[2]],
+    });
+    drawLeg({ ...paint, g, index, overHeight: height });
+    g.restore();
+  }
 }
 
 export function drawCats(options: {
@@ -831,11 +943,36 @@ export function drawCats(options: {
       const { paint, span } = layer;
       paintLayer(layer);
       const contact = { ...paint, g: ink };
-      for (const index of paint.cat.legs.keys()) drawLeg({ ...contact, index });
+      for (const index of paint.cat.legs.keys())
+        drawLeg({ ...contact, index, shared });
       muzzle(contact);
       if (!shared) continue;
+      if (i > 0 && paint.cat.headH > ordered[i - 1].height) {
+        const { cat } = paint;
+        ink.save();
+        protectPaws({
+          g: ink,
+          layer,
+          x: cat.head[0],
+          y: cat.head[1],
+          h: ordered[i - 1].height,
+          radius: 32 * cat.k,
+        });
+        ink.beginPath();
+        ink.arc(cat.head[0], cat.head[1], 32 * cat.k, 0, Math.PI * 2);
+        ink.clip();
+        ink.globalCompositeOperation = "destination-out";
+        ink.setTransform(1, 0, 0, 1, left - layer.left, top - layer.top);
+        const radius = Math.ceil(32 * cat.k * scale) + 1;
+        const x = Math.floor(cat.head[0] * scale - left) - radius;
+        const y = Math.floor(cat.head[1] * scale - top) - radius;
+        const size = radius * 2;
+        for (let pass = 0; pass < 3; pass++)
+          ink.drawImage(canvas, x, y, size, size, x, y, size, size);
+        ink.restore();
+      }
       for (const other of ordered.slice(0, i)) {
-        clearContacts({ g: ink, paint: other.paint, height: layer.height });
+        clearContacts({ g: ink, paint: other.paint, layer, scale });
       }
       target.save();
       target.setTransform(1, 0, 0, 1, layer.left - left, layer.top - top);
