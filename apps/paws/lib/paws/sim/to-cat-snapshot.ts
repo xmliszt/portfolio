@@ -1,6 +1,6 @@
 import type { CatActivity, CatSnapshot } from "@/lib/paws/wire-types";
 
-import type { SimCat, SimState } from "./sim-types";
+import type { SimCat, SimLeg, SimState } from "./sim-types";
 import { toLegSnapshot } from "./to-leg-snapshot";
 import { wrapAngle } from "./wrap-angle";
 
@@ -36,6 +36,20 @@ const toActivity = (state: SimState): CatActivity => {
 
 /** Return what every screen needs to draw `cat` now. */
 export function toCatSnapshot(cat: SimCat): CatSnapshot {
+  function frontPaw(leg: SimLeg) {
+    const snapshot = toLegSnapshot(leg);
+    if (cat.state !== "paw" && cat.state !== "bat") return snapshot;
+    const { reach } = leg;
+    const resting =
+      reach === undefined
+        ? 1
+        : reach.phase === "extend"
+          ? 1 - Math.min(1, reach.t / reach.durationSeconds)
+          : 0;
+    snapshot.h += cat.pose.frontH * resting;
+    return snapshot;
+  }
+
   return {
     userId: cat.userId,
     x: cat.x,
@@ -47,8 +61,8 @@ export function toCatSnapshot(cat: SimCat): CatSnapshot {
     yaw: cat.yaw,
     sniff: cat.sniff,
     legs: [
-      toLegSnapshot(cat.legs[0]),
-      toLegSnapshot(cat.legs[1]),
+      frontPaw(cat.legs[0]),
+      frontPaw(cat.legs[1]),
       toLegSnapshot(cat.legs[2]),
       toLegSnapshot(cat.legs[3]),
     ],

@@ -323,7 +323,10 @@ function buildOverlapCat(options: {
 
 function createOverlapProbe() {
   const resources = buildResources();
-  resources.grain = resources.createCanvas({ width: 1, height: 1 });
+  resources.grain = resources.createCanvas({
+    width: resources.grain.width,
+    height: resources.grain.height,
+  });
   const { g } = createSurface({
     createCanvas: resources.createCanvas,
     width: 520,

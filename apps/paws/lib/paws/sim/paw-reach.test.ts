@@ -84,6 +84,8 @@ function replay(options: {
       time: world.time,
     });
     for (const [index, leg] of pose.legs.slice(0, 2).entries()) {
+      if (options.asleep && !cat.legs[index].reach)
+        assert.ok(leg.h >= cat.pose.frontH);
       const length = Math.hypot(
         (leg.x - leg.attach[0]) / k,
         (leg.y - leg.attach[1]) / k,
@@ -152,15 +154,18 @@ for (const size of ["small", "medium", "large"] as const) {
     }
   });
   test(`a ${size} cat reaches both fingers near the span limit`, () => {
-    for (const [forward, side] of [
-      [55, 85],
-      [94, 82],
+    for (const [forward, side, offset] of [
+      [55, 85, 0],
+      [94, 82, 0],
+      [55, 88, 5],
+      [25, 92, 5],
+      [30, 89, 6],
     ]) {
       const { simultaneous } = replay({
         size,
         targets: () => [
-          [forward, -side],
-          [forward, side],
+          [forward, offset - side],
+          [forward, offset + side],
         ],
       });
       assert.ok(simultaneous, `missed ${forward} ±${side}`);
@@ -264,15 +269,19 @@ test("a neighbour can land both paws when it blocks the other cat’s approach",
   }
 });
 test("either planted paw can stay when the other finger leaves reach", () => {
-  for (const moving of [0, 1]) {
-    const { plantedAfterSlide } = replay({
-      size: "medium",
-      targets: (frame) =>
-        [-42, 42].map((dy, index) => [
-          frame >= 50 && index === moving ? 395 : 94,
-          dy,
-        ]),
-    });
-    assert.ok(plantedAfterSlide.has(String(1 - moving)));
-  }
+  for (const [x, y] of [
+    [55, 85],
+    [94, 42],
+  ])
+    for (const moving of [0, 1]) {
+      const { plantedAfterSlide } = replay({
+        size: "medium",
+        targets: (frame) =>
+          [-y, y].map((dy, index) => [
+            frame >= 50 && index === moving ? 395 : x,
+            dy,
+          ]),
+      });
+      assert.ok(plantedAfterSlide.has(String(1 - moving)));
+    }
 });

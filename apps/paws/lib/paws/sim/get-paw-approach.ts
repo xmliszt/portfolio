@@ -1,7 +1,7 @@
 import type { Vec2 } from "./cat-poses";
 import type { Point, SimCat } from "./sim-types";
 
-export const PAIR_DISTANCE = 55;
+export const PAIR_DISTANCE = 48;
 export const STOP_DISTANCE = 6;
 
 export function getPawApproach(options: {

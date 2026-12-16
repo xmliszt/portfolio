@@ -28,6 +28,7 @@ import { startSocial } from "./start-social";
 import { startZoomies } from "./start-zoomies";
 import { turnToward } from "./turn-toward";
 import { updateBoxVisit } from "./update-box-visit";
+import { PAD_RADIUS } from "./update-reach";
 import { walkTo } from "./walk-to";
 import { worldToCat } from "./world-to-cat";
 
@@ -108,9 +109,7 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
     const { pair, isInReach } = getSharedReach({ cat, fingers: held });
     if (isInReach) {
       cat.repositionDir = undefined;
-      const turn = faceToward({ tick, cat, point: mid });
-      const isReaching = cat.legs.some((leg) => leg.reach !== undefined);
-      if (!isReaching && turn > 0.5) return;
+      holdStill({ tick, cat });
       cat.rest = "sit";
       for (const {
         leg,
@@ -146,12 +145,16 @@ const updatePaw = (tick: Tick, cat: SimCat, finger: FingerView) => {
   );
   const leg = heldLeg ?? frontLegOnSide(cat, localY);
   const isReaching = heldLeg !== undefined;
+  const onPad =
+    heldLeg?.reach?.phase === "planted" &&
+    Math.hypot(heldLeg.x - finger.x, heldLeg.y - finger.y) <=
+      PAD_RADIUS * cat.build.scale;
   const inFront =
     localX > attachX + (isReaching ? 6 : 18) &&
     Math.abs(localY) < (isReaching ? 58 : 42);
   if (
     fingerId !== undefined &&
-    inFront &&
+    (inFront || onPad) &&
     getPawReach({ cat, leg, point: finger }).reachable
   ) {
     cat.repositionDir = undefined;

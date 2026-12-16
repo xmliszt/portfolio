@@ -1035,9 +1035,12 @@ export function drawCats(options: {
     ink.setTransform(scalePx, 0, 0, scalePx, x, y);
     ink.globalCompositeOperation = "destination-out";
     ink.globalAlpha = 0.62;
-    ink.fillStyle =
-      ink.createPattern(resources.grain, "repeat") ?? "transparent";
-    ink.fillRect(-x / scalePx, -y / scalePx, span / scalePx, span / scalePx);
+    const tile = resources.grain;
+    const startX = Math.floor(-x / scalePx / tile.width) * tile.width;
+    const startY = Math.floor(-y / scalePx / tile.height) * tile.height;
+    for (let top = startY; top < (span - y) / scalePx; top += tile.height)
+      for (let left = startX; left < (span - x) / scalePx; left += tile.width)
+        ink.drawImage(tile, left, top);
     ink.restore();
   }
 
