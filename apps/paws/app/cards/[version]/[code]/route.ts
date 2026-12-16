@@ -14,12 +14,25 @@ function createServerCanvas(options: { width: number; height: number }) {
   return createCanvas(options.width, options.height) as unknown as AnyCanvas;
 }
 
-export async function GET(_request: Request, context: CatCardContext) {
+export async function GET(request: Request, context: CatCardContext) {
   const { version, code } = await context.params;
-  const look =
-    version === "5" || version === "6" || version === CAT_CARD.version
-      ? decodeCatLook(code)
-      : undefined;
+  if (version !== CAT_CARD.version) {
+    switch (version) {
+      case "1":
+      case "2":
+      case "3":
+      case "4":
+      case "5":
+      case "6":
+      case "7": {
+        const archive = await import("@/app/cards/_archive/build/handlers.mjs");
+        return archive[`v${version}`](request, context);
+      }
+      default:
+        return new Response(null, { status: 404 });
+    }
+  }
+  const look = decodeCatLook(code);
   if (look === undefined) return new Response(null, { status: 404 });
   const canvas = createCanvas(CAT_CARD.width, CAT_CARD.height);
   drawCatCard({
