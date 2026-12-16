@@ -49,7 +49,7 @@ test("the checked-in server archive matches the pinned releases", () => {
   const archive = readFileSync("app/cards/_archive/build/handlers.mjs");
   assert.equal(
     createHash("sha256").update(archive).digest("hex"),
-    "aff89e09714595682cc1093557dd3cb50b8a2358f4351b4d612ea699666e5bae"
+    "a68126b3fee9efb874675e55c5eb4ef947d84e39a60f916caa3c52fe88032d3d"
   );
 });
 

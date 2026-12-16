@@ -123,7 +123,12 @@ try {
             return { namespace: "cards", path: key };
           });
           builder.onLoad({ filter: /.*/, namespace: "cards" }, ({ path }) => ({
-            contents: modules.get(path).source,
+            contents: modules
+              .get(path)
+              .source.replace(
+                /^export const RISO_CSS_VARIABLES = \{(?:\s+"--pw-[a-z-]+": RISO\.\w+,)+\s*\} as const;$/m,
+                ""
+              ),
             loader: "ts",
           }));
         },
