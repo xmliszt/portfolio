@@ -17,6 +17,7 @@ import {
   AppViewBottomViewMobile,
   AppViewBottomViewWeb,
 } from "./app-view-bottom-view";
+import { PreviewDeviceSwitch } from "./preview-device-switch";
 
 function cn(...classes: (string | undefined | null | false)[]) {
   return classes.filter(Boolean).join(" ");
@@ -24,7 +25,7 @@ function cn(...classes: (string | undefined | null | false)[]) {
 
 type PreviewItem =
   | { kind: "video"; url: string; posterUrl: string }
-  | { kind: "image"; url: string };
+  | { kind: "image"; url: string; alt?: string };
 
 type AppViewProps = {
   app: AppData;
@@ -35,8 +36,16 @@ type AppViewProps = {
 export function AppView(props: AppViewProps) {
   const { app, liveMedia } = props;
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const gallery = app.screenshotGalleries?.[galleryIndex];
 
   const previewItems: PreviewItem[] = (() => {
+    if (gallery) {
+      return gallery.screenshots.map((screenshot) => ({
+        kind: "image",
+        ...screenshot,
+      }));
+    }
     if (liveMedia && (liveMedia.video || liveMedia.screenshots.length > 0)) {
       const items: PreviewItem[] = [];
       if (liveMedia.video) {
@@ -148,20 +157,46 @@ export function AppView(props: AppViewProps) {
       {/* Preview Section */}
       {previewItems.length > 0 && (
         <section className="space-y-6">
-          <h2 className="text-2xl font-bold tracking-tight">Preview</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <h2 className="text-2xl font-bold tracking-tight">Preview</h2>
+            {app.screenshotGalleries && app.screenshotGalleries.length > 1 && (
+              <PreviewDeviceSwitch
+                devices={app.screenshotGalleries.map(({ device }) => device)}
+                selectedIndex={galleryIndex}
+                onChange={setGalleryIndex}
+              />
+            )}
+          </div>
           {/* Container with fade effect */}
           <div className="relative -mx-4 md:-mx-8">
-            <div className="scrollbar-hide flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 md:px-8">
+            <div
+              key={gallery?.device}
+              role={gallery ? "region" : undefined}
+              aria-label={gallery && `${gallery.device} screenshots`}
+              tabIndex={gallery ? 0 : undefined}
+              className={cn(
+                "scrollbar-hide focus-visible:outline-ring flex snap-x snap-mandatory overflow-x-auto px-4 pb-4 [--preview-height:450px] focus-visible:-outline-offset-2 md:px-8 md:[--preview-height:500px]",
+                gallery ? "gap-x-2" : "gap-x-5"
+              )}
+            >
               {previewItems.map((item, i) => (
                 <motion.div
                   key={item.url}
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={gallery ? false : { opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4 + i * 0.1 }}
                   className={cn(
-                    "relative aspect-9/19 h-[450px] shrink-0 snap-center overflow-hidden border-[0.5px] border-black/10 shadow-sm md:h-[500px]",
-                    "rounded-[12.8%/5.7%]"
+                    "relative shrink-0 snap-center overflow-hidden border-[0.5px] border-black/10 shadow-sm",
+                    gallery
+                      ? "max-w-[calc(100%_-_1.75rem)] rounded-2xl md:max-w-full"
+                      : "aspect-9/19 h-[450px] rounded-[12.8%/5.7%] md:h-[500px]"
                   )}
+                  style={
+                    gallery && {
+                      aspectRatio: gallery.aspectRatio,
+                      width: `calc(var(--preview-height) * ${gallery.aspectRatio})`,
+                    }
+                  }
                 >
                   {item.kind === "video" ? (
                     <AppPreviewVideo
@@ -172,9 +207,11 @@ export function AppView(props: AppViewProps) {
                   ) : (
                     <img
                       src={item.url}
-                      alt={`Screenshot ${i + 1}`}
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      alt={item.alt ?? `Screenshot ${i + 1}`}
+                      className={
+                        gallery ? "size-full object-contain" : "object-cover"
+                      }
+                      loading={gallery && i > 0 ? "lazy" : undefined}
                     />
                   )}
                 </motion.div>

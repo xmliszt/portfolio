@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue } from "motion/react";
 import Image from "next/image";
 
+import type { ChangelogHeaderImage } from "@/app/apps/changelog-header-images";
 import {
   Carousel,
   type CarouselApi,
@@ -16,7 +17,7 @@ const IMAGE_DURATION_MS = 5000;
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
 
 type ChangelogHeaderCarouselProps = {
-  images: string[];
+  images: ChangelogHeaderImage[];
   alt: string;
 };
 
@@ -36,7 +37,7 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
   const [isPaused, setIsPaused] = useState(false);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
-  const currentSrc = props.images[selectedIndex];
+  const currentSrc = props.images[selectedIndex]?.src;
   const currentIsVideo = currentSrc ? isVideo(currentSrc) : false;
 
   const goNext = useCallback(() => {
@@ -150,7 +151,7 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
   }
 
   if (props.images.length === 1) {
-    const src = props.images[0];
+    const { src, alt, size } = props.images[0];
     return (
       <div className="flex w-full items-center justify-center overflow-hidden">
         {isVideo(src) ? (
@@ -165,9 +166,9 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
         ) : (
           <Image
             src={src}
-            alt={props.alt}
-            width={800}
-            height={450}
+            alt={alt ?? props.alt}
+            width={size?.width ?? 800}
+            height={size?.height ?? 450}
             className="w-full max-w-[324px] rounded-3xl object-cover"
             unoptimized
           />
@@ -184,7 +185,7 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
         opts={{ loop: true }}
       >
         <CarouselContent>
-          {props.images.map((src, index) => (
+          {props.images.map(({ src, alt, size }, index) => (
             <CarouselItem key={src}>
               {isVideo(src) ? (
                 <video
@@ -201,9 +202,9 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
               ) : (
                 <Image
                   src={src}
-                  alt={`${props.alt} ${index + 1}`}
-                  width={800}
-                  height={450}
+                  alt={alt ?? `${props.alt} ${index + 1}`}
+                  width={size?.width ?? 800}
+                  height={size?.height ?? 450}
                   className="w-full rounded-3xl object-cover"
                   unoptimized
                 />
@@ -213,13 +214,14 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
         </CarouselContent>
       </Carousel>
       <div className="flex items-center gap-x-1.5">
-        {props.images.map((src, index) => {
+        {props.images.map(({ src }, index) => {
           const isActive = index === selectedIndex;
           return (
             <motion.button
               key={src}
               type="button"
               aria-label={`Go to item ${index + 1}`}
+              aria-current={isActive ? "true" : undefined}
               onClick={() => api?.scrollTo(index)}
               animate={{ width: isActive ? 24 : 6 }}
               transition={{ type: "spring", stiffness: 380, damping: 32 }}

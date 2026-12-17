@@ -5,7 +5,7 @@ import path from "path";
 import { formatDisplayVersion } from "@/lib/format-display-version";
 import { getLocalizedContentPath, resolveLocale } from "@/lib/i18n";
 
-import { HEADER_IMAGES } from "./constants";
+import { getChangelogHeaderImageUrls } from "./get-changelog-header-image-urls";
 
 type ChangelogIndexEntry = {
   version: string;
@@ -48,7 +48,10 @@ export async function GET(request: Request) {
             version,
             displayVersion: formatDisplayVersion(version),
             date,
-            headerImageURL: HEADER_IMAGES[version] || null,
+            headerImageURL: getChangelogHeaderImageUrls({
+              version,
+              requestUrl: request.url,
+            }),
           },
         ];
       })

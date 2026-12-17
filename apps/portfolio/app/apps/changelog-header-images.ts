@@ -1,13 +1,36 @@
 import "server-only";
 
+export type ChangelogHeaderImage = {
+  src: string;
+  alt?: string;
+  size?: { width: number; height: number };
+};
+
 // Header images for changelog versions, organized by app ID. Keys must match the
 // changelog filename's version verbatim — `major.minor` for Joodle 2.12 onward, and
 // the original `major.minor.build` for releases that predate it.
-export const CHANGELOG_HEADER_IMAGES: Record<
+const CHANGELOG_HEADER_IMAGES: Record<
   string,
-  Record<string, string[]>
+  Record<string, (string | ChangelogHeaderImage)[]>
 > = {
   joodle: {
+    "2.13": [
+      {
+        src: "/apps/joodle/changelogs/2.13/01-landscape.webp",
+        alt: "Joodle in landscape on iPad with the calendar beside an open cat doodle",
+        size: { width: 648, height: 1152 },
+      },
+      {
+        src: "/apps/joodle/changelogs/2.13/02-portrait.webp",
+        alt: "Joodle in portrait on iPad with the calendar above an open cat doodle",
+        size: { width: 648, height: 1152 },
+      },
+      {
+        src: "/apps/joodle/changelogs/2.13/03-expanded-canvas.webp",
+        alt: "Joodle’s expanded drawing canvas on iPad",
+        size: { width: 648, height: 1152 },
+      },
+    ],
     "2.12": ["https://joodle.liyuxuan.dev/changelogs/2.12.mp4"],
     "2.11": ["https://joodle.liyuxuan.dev/changelogs/2.11.mp4"],
     "2.9.226": ["https://joodle.liyuxuan.dev/changelogs/2.9.mp4"],
@@ -60,9 +83,11 @@ export const CHANGELOG_HEADER_IMAGES: Record<
   },
 };
 
-export function getChangelogHeaderImage(
-  appId: string,
-  version: string
-): string[] | undefined {
-  return CHANGELOG_HEADER_IMAGES[appId]?.[version];
+export function getChangelogHeaderImages(options: {
+  appId: string;
+  version: string;
+}) {
+  return CHANGELOG_HEADER_IMAGES[options.appId]?.[options.version]?.map(
+    (image) => (typeof image === "string" ? { src: image } : image)
+  );
 }
