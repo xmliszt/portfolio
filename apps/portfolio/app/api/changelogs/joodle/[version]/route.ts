@@ -2,7 +2,7 @@ import fs from "fs";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 
-import { getChangelogHeaderImageUrls } from "@/app/api/changelogs/joodle/get-changelog-header-image-urls";
+import { getChangelogMedia } from "@/app/api/changelogs/joodle/get-changelog-media";
 import { formatDisplayVersion } from "@/lib/format-display-version";
 import { getLocalizedContentPath, resolveLocale } from "@/lib/i18n";
 
@@ -10,9 +10,8 @@ type ChangelogDetailResponse = {
   version: string;
   displayVersion: string;
   date: string;
-  headerImageURL: string[] | null;
   markdown: string;
-};
+} & ReturnType<typeof getChangelogMedia>;
 
 // GET /api/changelogs/[version] - Returns full changelog for a specific version
 export async function GET(
@@ -61,7 +60,7 @@ export async function GET(
       version,
       displayVersion: formatDisplayVersion(version),
       date: date || "",
-      headerImageURL: getChangelogHeaderImageUrls({
+      ...getChangelogMedia({
         version,
         requestUrl: request.url,
       }),
