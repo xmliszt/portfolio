@@ -19,16 +19,17 @@ export async function notifyPublishOutcome(options: {
     | { kind: "posted"; url: string | undefined }
     | { kind: "failed"; error: string; uncertain?: boolean };
 }) {
+  const platform = options.post.platform;
   if (
     process.env.CC_TELEGRAM_BOT_TOKEN === undefined ||
     process.env.CC_TELEGRAM_CHAT_ID === undefined ||
-    !isAutoPublishPlatform(options.post.platform)
+    (platform !== "xiaohongshu" && !isAutoPublishPlatform(platform))
   ) {
     return;
   }
+  if (platform === "xiaohongshu" && options.outcome.kind !== "posted") return;
   const shared = {
     postId: options.post.id,
-    platformId: options.post.platform,
     name: getPostName(options.post),
     timeLabel: formatSgt({ date: options.now, pattern: "HH:mm" }),
   };
@@ -36,17 +37,19 @@ export async function notifyPublishOutcome(options: {
     options.outcome.kind === "posted"
       ? buildPublishMessage({
           ...shared,
+          platformId: platform,
           kind: "posted",
           url: options.outcome.url,
         })
       : buildPublishMessage({
           ...shared,
+          platformId: platform,
           kind: "failed",
           error: options.outcome.error,
           composeUrl: options.outcome.uncertain
             ? undefined
             : buildComposeUrl({
-                platformId: options.post.platform,
+                platformId: platform,
                 body: getPostCopyText(options.post),
                 originalUrl: getOriginalUrl(options.post),
               }).url,

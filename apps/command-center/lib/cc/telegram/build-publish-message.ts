@@ -7,7 +7,7 @@ import type { TelegramButton } from "./telegram-button";
 
 type PublishMessageInput = {
   postId: string;
-  platformId: AutoPublishPlatformId;
+  platformId: AutoPublishPlatformId | "xiaohongshu";
   name: string;
   timeLabel: string;
 } & (
