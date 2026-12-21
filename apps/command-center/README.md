@@ -19,15 +19,10 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 | X | `CC_X_API_KEY`, `CC_X_API_SECRET`, `CC_X_ACCESS_TOKEN`, `CC_X_ACCESS_TOKEN_SECRET`, `CC_X_BEARER_TOKEN` |
 | Bluesky | `CC_BLUESKY_HANDLE`, `CC_BLUESKY_APP_PASSWORD` |
 | Instagram, LinkedIn, TikTok and YouTube publishing | `CC_UNIPOST_API_KEY` |
-| Xiaohongshu draft transfer | `CC_MYAIBOT_API_KEY` |
 
-## Xiaohongshu draft transfer
+## Posting manually to Xiaohongshu
 
-Create a key in [MyAIBot API Key Management](https://www.myaibot.vip/dashboard/api-keys) and set it as the sensitive Production `CC_MYAIBOT_API_KEY` variable. Open a saved Xiaohongshu post, select **Prepare draft · 1 call** and confirm. CC sends the title, caption, hashtags and signed media URLs to MyAIBot. Open the phone link, scan its QR code or send it to the configured Telegram chat. The MyAIBot page opens the prefilled note in Xiaohongshu for review. Use the app’s draft option if offered, or choose the collection and schedule there. Mark it posted in CC once its live link is available.
-
-If CC cannot confirm the phone link, **Check phone link** checks the saved attempt without sending another MyAIBot request. MyAIBot may already have charged for that attempt. **Retry with another call** requires confirmation. Older failed attempts may have left no record in CC. In that case, Composer shows **Prepare draft · 1 call** and warns about earlier charges when the user selects it.
-
-**Open MyAIBot** opens the provider’s [browser tool](https://www.myaibot.vip/rednote-test) in a separate tab. Sign in and select an API key. Copy the draft text and use **Get media links** to copy URLs for the video and cover or each image in order. Paste them into the tool and open the resulting link on your phone before the media links expire after 30 minutes. Creating a link in the browser tool uses MyAIBot calls. MyAIBot’s **发布到小红书** button opens the prefilled note in the app. The owner controls saving, scheduling and publishing in Xiaohongshu.
+In Composer, download each uploaded asset and select **Copy + Open 小红书** to copy the caption and hashtags and open Xiaohongshu Creator Center. Copy the title from the **Title** field separately, then paste the title and caption and upload the media in Creator Center. Composer’s schedule sets the Command Center reminder. Once the post is live, use **Mark posted** in Command Center to record its URL.
 
 ## Publishing through UniPost
 
