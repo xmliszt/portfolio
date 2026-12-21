@@ -164,10 +164,9 @@ export async function updateFreepostSchedule(options: {
     if (state.kind === "submitting") {
       const { request, ...submission } = state;
       const details = await requestFreepost({ path });
+      if (details.kind === "error") return details;
       const draft =
-        details.kind === "ok" &&
-        isJsonObject(details.data) &&
-        details.data.id === state.postId
+        isJsonObject(details.data) && details.data.id === state.postId
           ? details.data
           : undefined;
       const targets = Array.isArray(draft?.targets) ? draft.targets : [];
@@ -208,7 +207,6 @@ export async function updateFreepostSchedule(options: {
         }
         if (
           options.command !== "submit" ||
-          details.kind === "error" ||
           !target ||
           target.latestPublicationId !== null ||
           Date.parse(state.scheduledAt) <= Date.now() ||

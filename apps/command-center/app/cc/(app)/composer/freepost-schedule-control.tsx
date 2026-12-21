@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { CcButton } from "@/app/cc/_ui/cc-button";
 import { PopoverMenu } from "@/app/cc/_ui/popover-menu";
@@ -12,6 +12,8 @@ import { prepareFreepostDraft } from "@/lib/cc/freepost/prepare-freepost-draft";
 import { readFreepostState } from "@/lib/cc/freepost/read-freepost-state";
 import { getMediaType } from "@/lib/cc/get-media-type";
 import { parsePostAssets } from "@/lib/cc/parse-post-assets";
+
+import { ScheduleControl } from "./schedule-control";
 
 type FreepostScheduleControlProps = {
   post: PostRow;
@@ -32,72 +34,92 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
   >();
   const [accountId, setAccountId] = useState("");
   const [cover, setCover] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmedVersion, setConfirmedVersion] = useState<string>();
+  const [editingTimeFor, setEditingTimeFor] = useState<string>();
   const [openedAtMs] = useState(Date.now);
   const [result, setResult] =
     useState<Awaited<ReturnType<typeof scheduleFreepost>>>();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
   const state = readFreepostState(post.publish_options);
   const scheduledAt = post.scheduled_at;
+  const scheduleKey = scheduledAt ?? "unscheduled";
+  const isEditingTime = editingTimeFor === scheduleKey;
+  const isTimePast =
+    scheduledAt !== null && Date.parse(scheduledAt) <= openedAtMs;
   const hasFutureTime =
-    post.status === "scheduled" &&
-    scheduledAt !== null &&
-    Date.parse(scheduledAt) > openedAtMs;
+    post.status === "scheduled" && scheduledAt !== null && !isTimePast;
   const coverIndex = cover === "" ? null : Number(cover);
   const draft = prepareFreepostDraft({ post, coverIndex });
+  const revision = getFreepostDraftRevision(post);
+  const reviewVersion = JSON.stringify([
+    post.updated_at,
+    revision,
+    scheduledAt,
+    accountId,
+    coverIndex,
+  ]);
+  const isConfirmed = confirmedVersion === reviewVersion;
+  const canReview =
+    !props.disabled &&
+    hasFutureTime &&
+    !isEditingTime &&
+    !!accountId &&
+    draft.kind === "ok";
   const assets = parsePostAssets(post.assets);
   const isError = result?.kind === "error" || result?.kind === "failed";
 
-  function loadAccount() {
-    setAccountId("");
-    setConfirmed(false);
+  function changeTime(editing: boolean) {
+    setEditingTimeFor(editing ? scheduleKey : undefined);
+    setConfirmedVersion(undefined);
     setResult(undefined);
-    startTransition(async () => {
-      try {
-        setSetup(await getFreepostSetup());
-      } catch {
-        setSetup({
-          kind: "error",
-          message: "Could not check the Freepost account.",
-        });
-      }
-    });
+  }
+
+  async function loadAccount() {
+    setAccountId("");
+    setConfirmedVersion(undefined);
+    setResult(undefined);
+    setIsPending(true);
+    try {
+      setSetup(await getFreepostSetup());
+    } catch {
+      setSetup({
+        kind: "error",
+        message: "Could not check the Freepost account.",
+      });
+    } finally {
+      setIsPending(false);
+    }
   }
 
   function handleConfirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (
-      props.disabled ||
-      !hasFutureTime ||
-      !confirmed ||
-      !accountId ||
-      draft.kind !== "ok"
-    )
-      return;
+    if (!canReview || !isConfirmed || !scheduledAt || isPending) return;
     run({
       kind: "confirm",
       postId: post.id,
       accountId,
       scheduledAt,
       updatedAt: post.updated_at,
-      revision: getFreepostDraftRevision(post),
+      revision,
       coverIndex,
-      confirmed,
+      confirmed: isConfirmed,
     });
   }
 
-  function run(input: Parameters<typeof scheduleFreepost>[0]) {
-    startTransition(async () => {
-      try {
-        setResult(await scheduleFreepost(input));
-      } catch {
-        setResult({
-          kind: "error",
-          message: "Reload Composer and check the Freepost schedule status.",
-        });
-      }
-      setConfirmed(false);
-    });
+  async function run(input: Parameters<typeof scheduleFreepost>[0]) {
+    setIsPending(true);
+    setResult(undefined);
+    setConfirmedVersion(undefined);
+    try {
+      setResult(await scheduleFreepost(input));
+    } catch {
+      setResult({
+        kind: "error",
+        message: "Reload Composer and check the Freepost schedule status.",
+      });
+    } finally {
+      setIsPending(false);
+    }
   }
 
   if (state && state.kind !== "ended") {
@@ -114,6 +136,12 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
               ? "Freepost could not confirm delivery. Check Xiaohongshu and reconcile in Freepost."
               : "Freepost scheduling in progress."}
         </p>
+        {state.kind === "queued" && (
+          <p>
+            Freepost time · {scheduleTime.format(new Date(state.scheduledAt))}{" "}
+            SGT
+          </p>
+        )}
         <div className="flex flex-wrap gap-x-2 gap-y-1">
           <CcButton
             type="button"
@@ -172,125 +200,149 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
       {post.status !== "posted" && (
         <PopoverMenu
           label="SCHEDULE VIA FREEPOST"
-          widthClassName="w-[min(360px,90vw)]"
+          widthClassName="w-[min(380px,90vw)]"
+          panelClassName="max-h-[min(70dvh,32rem)] overflow-y-auto"
         >
+          <p>
+            Save the time in CC, then confirm the schedule to send it to
+            Freepost.
+          </p>
+          <ScheduleControl
+            key={scheduleKey}
+            post={post}
+            freepost={{ onEditingChange: changeTime, disabled: isPending }}
+          />
+          <p role="status">
+            {isEditingTime
+              ? "Save the changed time before confirming."
+              : scheduledAt === null
+                ? "No time saved. Choose a future time in SGT."
+                : isTimePast
+                  ? "The saved time has passed. Choose a new time."
+                  : hasFutureTime
+                    ? "Time saved in CC."
+                    : "Save this time in CC before confirming."}
+          </p>
           <form
             onSubmit={handleConfirm}
             aria-label="Schedule via Freepost"
             className="flex flex-col gap-y-2"
           >
-            {props.disabled ? (
-              <p>Save the draft before scheduling.</p>
-            ) : !hasFutureTime ? (
-              <p>Set a future time using Schedule.</p>
-            ) : (
+            <CcButton type="button" disabled={isPending} onClick={loadAccount}>
+              {setup?.kind === "ok"
+                ? "Refresh Freepost account"
+                : "Check Freepost account"}
+            </CcButton>
+            {setup?.kind === "error" && <p role="alert">{setup.message}</p>}
+            {setup?.kind === "ok" && (
               <>
-                <p>
-                  Keep Freepost Desktop open, online and signed in at the
-                  scheduled time. Jobs can run late if it goes offline.
-                </p>
-                <CcButton
-                  type="button"
-                  disabled={isPending}
-                  onClick={loadAccount}
-                >
-                  {setup?.kind === "ok"
-                    ? "Refresh Freepost account"
-                    : "Check Freepost account"}
-                </CcButton>
-                {setup?.kind === "error" && <p role="alert">{setup.message}</p>}
-                {setup?.kind === "ok" && (
-                  <>
-                    {!setup.account.runnerStatusReported && (
-                      <p role="status">
-                        Freepost did not report whether Desktop is online. Check
-                        the app before confirming.
-                      </p>
-                    )}
+                {!setup.account.runnerStatusReported && (
+                  <p role="status">
+                    Freepost did not report whether Desktop is online. Check the
+                    app before confirming.
+                  </p>
+                )}
+                <label className="flex flex-col gap-y-1">
+                  Xiaohongshu account
+                  <select
+                    className="cc-input"
+                    required
+                    value={accountId}
+                    disabled={isPending}
+                    onChange={(event) => {
+                      setAccountId(event.target.value);
+                      setConfirmedVersion(undefined);
+                    }}
+                  >
+                    <option value="">Select account</option>
+                    <option value={setup.account.id}>
+                      {setup.account.externalId} · {setup.account.id}
+                    </option>
+                  </select>
+                </label>
+                {accountId &&
+                  assets.some(
+                    (asset) => getMediaType(asset.file)?.kind === "video"
+                  ) && (
                     <label className="flex flex-col gap-y-1">
-                      Xiaohongshu account
+                      Video cover
                       <select
                         className="cc-input"
-                        required
-                        value={accountId}
+                        value={cover}
                         disabled={isPending}
                         onChange={(event) => {
-                          setAccountId(event.target.value);
-                          setConfirmed(false);
+                          setCover(event.target.value);
+                          setConfirmedVersion(undefined);
                         }}
                       >
-                        <option value="">Select account</option>
-                        <option value={setup.account.id}>
-                          {setup.account.externalId} · {setup.account.id}
-                        </option>
+                        <option value="">Use platform cover</option>
+                        {assets.map((asset, index) =>
+                          getMediaType(asset.file)?.kind === "image" ? (
+                            <option key={index} value={index}>
+                              {asset.file}
+                            </option>
+                          ) : null
+                        )}
                       </select>
                     </label>
-                    {assets.some(
-                      (asset) => getMediaType(asset.file)?.kind === "video"
-                    ) && (
-                      <label className="flex flex-col gap-y-1">
-                        Video cover
-                        <select
-                          className="cc-input"
-                          value={cover}
-                          disabled={isPending}
-                          onChange={(event) => {
-                            setCover(event.target.value);
-                            setConfirmed(false);
-                          }}
-                        >
-                          <option value="">Use platform cover</option>
-                          {assets.map((asset, index) =>
-                            getMediaType(asset.file)?.kind === "image" ? (
-                              <option key={index} value={index}>
-                                {asset.file}
-                              </option>
-                            ) : null
-                          )}
-                        </select>
+                  )}
+                {props.disabled ? (
+                  <p role="status">Save the draft changes before confirming.</p>
+                ) : draft.kind === "error" ? (
+                  <p role="alert">{draft.message}</p>
+                ) : (
+                  accountId && (
+                    <>
+                      <div
+                        className="max-h-40 overflow-auto border p-2"
+                        aria-label="Freepost draft preview"
+                      >
+                        <p className="font-semibold">{draft.title}</p>
+                        <p className="whitespace-pre-wrap">{draft.content}</p>
+                        <ul className="mt-1">
+                          {draft.attachments.map((asset, index) => (
+                            <li key={index}>{asset.file}</li>
+                          ))}
+                          {draft.cover && <li>Cover · {draft.cover.file}</li>}
+                        </ul>
+                      </div>
+                      {hasFutureTime && !isEditingTime && (
+                        <p>
+                          Publish time ·{" "}
+                          {scheduleTime.format(new Date(scheduledAt))} SGT
+                        </p>
+                      )}
+                      <p>
+                        Keep Freepost Desktop open, online and signed in at the
+                        scheduled time.
+                      </p>
+                      <label className="flex items-start gap-x-2">
+                        <input
+                          type="checkbox"
+                          required
+                          checked={isConfirmed}
+                          disabled={!canReview || isPending}
+                          onChange={(event) =>
+                            setConfirmedVersion(
+                              event.target.checked ? reviewVersion : undefined
+                            )
+                          }
+                        />
+                        <span>
+                          I confirm this draft, account, media and time. This
+                          post needs no Creator Center-only declarations,
+                          including an AI content declaration.
+                        </span>
                       </label>
-                    )}
-                    {draft.kind === "error" ? (
-                      <p role="alert">{draft.message}</p>
-                    ) : (
-                      <>
-                        <div className="max-h-40 overflow-auto border p-2">
-                          <p className="font-semibold">{draft.title}</p>
-                          <p className="whitespace-pre-wrap">{draft.content}</p>
-                          <ul className="mt-1">
-                            {draft.attachments.map((asset, index) => (
-                              <li key={index}>{asset.file}</li>
-                            ))}
-                            {draft.cover && <li>Cover · {draft.cover.file}</li>}
-                          </ul>
-                        </div>
-                        <p>{scheduleTime.format(new Date(scheduledAt))} SGT</p>
-                        <label className="flex items-start gap-x-2">
-                          <input
-                            type="checkbox"
-                            required
-                            checked={confirmed}
-                            disabled={isPending}
-                            onChange={(event) =>
-                              setConfirmed(event.target.checked)
-                            }
-                          />
-                          <span>
-                            I confirm this draft, account and time. This post
-                            needs no Creator Center-only declarations, including
-                            an AI content declaration.
-                          </span>
-                        </label>
-                        <CcButton
-                          type="submit"
-                          variant="primary"
-                          disabled={isPending || !confirmed || !accountId}
-                        >
-                          Confirm Freepost schedule
-                        </CcButton>
-                      </>
-                    )}
-                  </>
+                      <CcButton
+                        type="submit"
+                        variant="primary"
+                        disabled={!canReview || !isConfirmed || isPending}
+                      >
+                        Confirm Freepost schedule
+                      </CcButton>
+                    </>
+                  )
                 )}
               </>
             )}

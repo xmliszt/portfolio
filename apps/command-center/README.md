@@ -28,7 +28,8 @@ In Composer, download each uploaded asset and select **Copy + Open 小红书** t
 
 1. Use a Free workspace. Pair Freepost Desktop with the workspace and connect the Xiaohongshu account in Desktop. Keep the computer awake and the app online and signed in at the chosen time. Freepost can run a queued job late after Desktop reconnects.
 2. Set the server-only `CC_FREEPOST_API_KEY` and limit the key to the intended account. Grant `accounts:read`, `media:write`, `posts:read`, `posts:write`, and `schedules:write`. If the key sees multiple Xiaohongshu accounts, set `CC_FREEPOST_XIAOHONGSHU_ACCOUNT_ID` using the ID from `GET /api/v1/accounts`.
-3. Save the note and set a future time in Composer. Under **Schedule via Freepost**, select the account, choose a cover if applicable, and confirm the displayed title, caption, ordered files, and time in SGT. For a video with a cover, attach the video and one image, then select the image as its cover.
+3. Save the note. Under **Schedule via Freepost**, choose a future time and select **Save time in CC**. Select the account and any video cover, then review the title, caption, files, account, and time in SGT. Check the confirmation box and select **Confirm Freepost schedule**. Composer shows **Scheduled in Freepost** once Freepost accepts the request.
+4. Use **CC Schedule** to set a manual posting reminder. For a Freepost video cover, attach one video and one image in Composer, then select the image in **Schedule via Freepost**.
 
 **Check Freepost account** reads the publishing account status from `GET /api/v1/accounts`. It uses `environmentKind` and the optional `runnerOffline` field from `GET /api/v1/accounts/{id}/warmup` to identify Desktop and block a reported offline runner. Passive warm-up is a separate feature. If Freepost omits runner status, verify the connection in Desktop before confirming. CC requires Freepost to report a Desktop connection. Cloud Browser scheduling requires the paid hosting add-on.
 

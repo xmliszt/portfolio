@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 import { CcButton } from "@/app/cc/_ui/cc-button";
 import { CcField } from "@/app/cc/_ui/cc-field";
@@ -11,6 +11,10 @@ import { sgtToUtc } from "@/lib/cc/sgt-to-utc";
 
 type ScheduleControlProps = {
   post: PostRow;
+  freepost?: {
+    onEditingChange: (_editing: boolean) => void;
+    disabled: boolean;
+  };
 };
 
 type ScheduleMessage = { kind: "done" | "error"; text: string };
@@ -22,26 +26,46 @@ function toSgtField(options: { at: string | null; pattern: SgtPattern }) {
 }
 
 export function ScheduleControl(props: ScheduleControlProps) {
-  const [date, setDate] = useState(
-    toSgtField({ at: props.post.scheduled_at, pattern: "yyyy-MM-dd" })
-  );
-  const [time, setTime] = useState(
-    toSgtField({ at: props.post.scheduled_at, pattern: "HH:mm" })
-  );
+  const fieldId = useId();
+  const savedDate = toSgtField({
+    at: props.post.scheduled_at,
+    pattern: "yyyy-MM-dd",
+  });
+  const savedTime = toSgtField({
+    at: props.post.scheduled_at,
+    pattern: "HH:mm",
+  });
+  const [date, setDate] = useState(savedDate);
+  const [time, setTime] = useState(savedTime);
   const [message, setMessage] = useState<ScheduleMessage | undefined>(
     undefined
   );
   const [isPending, startTransition] = useTransition();
 
+  function changeTime(options: { date: string; time: string }) {
+    setDate(options.date);
+    setTime(options.time);
+    props.freepost?.onEditingChange(
+      options.date !== savedDate || options.time !== savedTime
+    );
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isPending || props.freepost?.disabled) return;
     setMessage(undefined);
     startTransition(async () => {
       try {
+        const at = sgtToUtc({ date, time });
+        if (props.freepost && at.getTime() <= Date.now()) {
+          setMessage({ kind: "error", text: "Choose a future time in SGT." });
+          return;
+        }
         await schedulePost({
           postId: props.post.id,
-          scheduledAt: sgtToUtc({ date, time }).toISOString(),
+          scheduledAt: at.toISOString(),
         });
+        props.freepost?.onEditingChange(false);
         setMessage({ kind: "done", text: "Scheduled. Replies moved with it." });
       } catch {
         setMessage({ kind: "error", text: "Could not schedule. Try again." });
@@ -52,35 +76,44 @@ export function ScheduleControl(props: ScheduleControlProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      aria-label="Schedule post"
+      aria-label={props.freepost ? "Save Freepost time in CC" : "Schedule post"}
       className="flex flex-wrap items-end gap-x-3 gap-y-2"
     >
-      <CcField label="DATE (SGT)" htmlFor={`schedule-date-${props.post.id}`}>
+      <CcField label="DATE (SGT)" htmlFor={`${fieldId}-date`}>
         <input
-          id={`schedule-date-${props.post.id}`}
+          id={`${fieldId}-date`}
           type="date"
           required
+          disabled={props.freepost && (isPending || props.freepost.disabled)}
           className="cc-input"
           value={date}
-          onChange={(event) => setDate(event.target.value)}
+          onChange={(event) => changeTime({ date: event.target.value, time })}
         />
       </CcField>
-      <CcField label="TIME (SGT)" htmlFor={`schedule-time-${props.post.id}`}>
+      <CcField label="TIME (SGT)" htmlFor={`${fieldId}-time`}>
         <input
-          id={`schedule-time-${props.post.id}`}
+          id={`${fieldId}-time`}
           type="time"
           required
+          disabled={props.freepost && (isPending || props.freepost.disabled)}
           className="cc-input"
           value={time}
-          onChange={(event) => setTime(event.target.value)}
+          onChange={(event) => changeTime({ date, time: event.target.value })}
         />
       </CcField>
-      <CcButton type="submit" size="sm" variant="primary" disabled={isPending}>
+      <CcButton
+        type="submit"
+        size="sm"
+        variant="primary"
+        disabled={isPending || props.freepost?.disabled}
+      >
         {isPending
           ? "SAVING…"
-          : props.post.scheduled_at === null
-            ? "SCHEDULE"
-            : "RESCHEDULE"}
+          : props.freepost
+            ? "Save time in CC"
+            : props.post.scheduled_at === null
+              ? "SCHEDULE"
+              : "RESCHEDULE"}
       </CcButton>
       {message !== undefined && (
         <span

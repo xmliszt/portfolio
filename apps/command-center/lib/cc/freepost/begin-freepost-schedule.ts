@@ -24,6 +24,12 @@ export async function beginFreepostSchedule(options: {
   accountId: string;
   coverIndex: number | null;
 }) {
+  if (Date.parse(options.scheduledAt) <= Date.now()) {
+    return {
+      kind: "error",
+      message: "The saved time has passed. Choose and save a new future time.",
+    } as const;
+  }
   return withCcTransaction(async (tx) => {
     const [post] = await tx<PostRow[]>`
       select * from command_center.posts
