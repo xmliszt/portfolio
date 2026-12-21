@@ -7,7 +7,6 @@ type ChangelogImageSource = {
 
 export type ChangelogHeaderImage = ChangelogImageSource & {
   alt?: string;
-  poster?: string;
   devices?: {
     id: string;
     iphone?: ChangelogImageSource;
@@ -16,7 +15,7 @@ export type ChangelogHeaderImage = ChangelogImageSource & {
 };
 
 const stickerScreens = {
-  src: "/apps/joodle/changelogs/2.14/stickers.webp",
+  src: "https://joodle.liyuxuan.dev/changelogs/2.14.webp",
   size: { width: 1600, height: 1000 },
 };
 
@@ -30,10 +29,8 @@ const CHANGELOG_HEADER_IMAGES: Record<
   joodle: {
     "2.14": [
       {
-        src: "https://joodle.liyuxuan.dev/changelogs/2.14.mp4",
-        size: { width: 540, height: 960 },
-        poster: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
-        alt: "Turn a doodle into a sticker and send it in iMessage",
+        ...stickerScreens,
+        alt: "Sticker Pack, Sticker Book, and a whale sticker in an iMessage conversation with Mia",
         devices: {
           id: "sticker-pack",
           iphone: stickerScreens,
