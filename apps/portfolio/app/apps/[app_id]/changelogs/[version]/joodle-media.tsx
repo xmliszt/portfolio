@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 
+import { ChangelogHeaderCarousel } from "@/app/apps/[app_id]/changelogs/[version]/changelog-header-carousel";
 import type { ChangelogHeaderImage } from "@/app/apps/changelog-header-images";
 
 type JoodleMediaProps = {
@@ -11,10 +12,36 @@ type JoodleMediaProps = {
   title: string;
 };
 
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(change: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
 export function JoodleMedia(props: JoodleMediaProps) {
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => true
+  );
+
+  if (props.images.length > 1 && !reducedMotion) {
+    return (
+      <div className="rounded-[26px] bg-[var(--joodle)]/10 px-4 pt-4 pb-[26px] [&_:is(img,video)]:mx-auto [&_:is(img,video)]:h-[clamp(18rem,94vw,28rem)] [&_:is(img,video)]:w-auto [&_:is(img,video)]:rounded-2xl [&_:is(img,video)]:object-contain [&_button>div]:bg-[var(--joodle)]">
+        <ChangelogHeaderCarousel images={props.images} alt={props.title} />
+      </div>
+    );
+  }
+
+  return <ManualMedia {...props} />;
+}
+
+function ManualMedia(props: JoodleMediaProps) {
   const [viewport, carousel] = useEmblaCarousel({
     loop: props.images.length > 1,
-    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+    breakpoints: { [reducedMotionQuery]: { duration: 0 } },
   });
   const [selected, setSelected] = useState(0);
   const [playGif, setPlayGif] = useState(false);
@@ -43,7 +70,7 @@ export function JoodleMedia(props: JoodleMediaProps) {
             <div
               key={src}
               inert={selected !== index}
-              className="flex h-[clamp(18rem,94vw,28rem)] min-w-0 flex-[0_0_100%] items-center justify-center px-4"
+              className={`flex min-w-0 flex-[0_0_100%] items-center justify-center px-4 ${size && size.width > size.height ? "h-auto" : "h-[clamp(18rem,94vw,28rem)]"}`}
             >
               {/\.(mp4|webm|mov|m4v)($|\?)/i.test(src) ? (
                 <video
