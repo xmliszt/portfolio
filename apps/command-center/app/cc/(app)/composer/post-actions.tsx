@@ -14,7 +14,6 @@ import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
 import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import { type PlatformId, PLATFORMS } from "@/lib/cc/platforms";
 import type { PostAsset } from "@/lib/cc/post-asset";
-import type { readXiaohongshuHandoff } from "@/lib/cc/xiaohongshu/read-xiaohongshu-handoff";
 import { cn } from "@/lib/utils";
 
 import { AutoPublishControl } from "./auto-publish-control";
@@ -24,7 +23,6 @@ import { MarkPostedControl } from "./mark-posted-control";
 import { RepostModeControl } from "./repost-mode-control";
 import { ScheduleControl } from "./schedule-control";
 import { writeClipboard } from "./write-clipboard";
-import { XiaohongshuHandoffControl } from "./xiaohongshu-handoff-control";
 
 type PostActionsProps = {
   post: PostRow;
@@ -37,8 +35,6 @@ type PostActionsProps = {
   assets: readonly PostAsset[];
   dirty: boolean;
   staleForPublishing: boolean;
-  xiaohongshuHandoffEnabled: boolean;
-  xiaohongshuHandoff: ReturnType<typeof readXiaohongshuHandoff> | undefined;
   saving: boolean;
   saveError: string | undefined;
   onSave: () => void;
@@ -211,17 +207,6 @@ export function PostActions(props: PostActionsProps) {
                 )
                 .join(" · ")}
         </p>
-      )}
-      {props.platformId === "xiaohongshu" && isUnposted && (
-        <XiaohongshuHandoffControl
-          key={`${props.post.id}:${props.post.updated_at}`}
-          postId={props.post.id}
-          updatedAt={props.post.updated_at}
-          dirty={props.dirty || props.saving}
-          stale={props.staleForPublishing}
-          initialHandoff={props.xiaohongshuHandoff}
-          enabled={props.xiaohongshuHandoffEnabled}
-        />
       )}
       {props.saveError !== undefined && (
         <p role="alert" className="text-cc-warn text-[11px]">

@@ -166,7 +166,7 @@ export const PLATFORMS = {
       shares: "分享",
     },
     composeUrl: "https://creator.xiaohongshu.com/publish/publish",
-    postsFromPhone: true,
+    postsFromPhone: false,
     plannerPinned: false,
     target: undefined,
   },
