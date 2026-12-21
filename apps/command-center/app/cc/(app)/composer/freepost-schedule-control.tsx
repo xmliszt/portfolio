@@ -305,6 +305,17 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
                           ))}
                           {draft.cover && <li>Cover · {draft.cover.file}</li>}
                         </ul>
+                        {draft.omittedVideoAlt && (
+                          <>
+                            <p>
+                              Freepost will omit this video alt text. It stays
+                              saved in CC.
+                            </p>
+                            <p className="whitespace-pre-wrap">
+                              {draft.omittedVideoAlt}
+                            </p>
+                          </>
+                        )}
                       </div>
                       {hasFutureTime && !isEditingTime && (
                         <p>

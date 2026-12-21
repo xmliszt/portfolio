@@ -56,3 +56,49 @@ test("prepareFreepostDraft rejects unsupported or incomplete saved assets and fi
     );
   }
 });
+
+test("prepares a video with saved alt text and exposes the omission for review", () => {
+  const assets = [
+    { file: "film.mp4", path: "assets/film.mp4", alt: "Video description" },
+  ];
+  const post = buildPostRow({ assets });
+  const result = prepareFreepostDraft({ post, coverIndex: null });
+
+  assert.equal(result.kind, "ok");
+  assert.equal(result.omittedVideoAlt, "Video description");
+  assert.deepEqual(result.attachments, [
+    {
+      file: "film.mp4",
+      path: "assets/film.mp4",
+      kind: "video",
+      mimeType: "video/mp4",
+    },
+  ]);
+  assert.deepEqual(post.assets, [
+    { file: "film.mp4", path: "assets/film.mp4", alt: "Video description" },
+  ]);
+});
+
+test("blocks image and cover alt text when preparing a Freepost draft", () => {
+  const image = {
+    file: "cover.png",
+    path: "assets/cover.png",
+    alt: "Image description",
+  };
+  const video = {
+    file: "film.mp4",
+    path: "assets/film.mp4",
+    alt: "Video description",
+  };
+
+  for (const input of [
+    { post: buildPostRow({ assets: [image] }), coverIndex: null },
+    { post: buildPostRow({ assets: [video, image] }), coverIndex: 1 },
+  ]) {
+    assert.deepEqual(prepareFreepostDraft(input), {
+      kind: "error",
+      message:
+        "Freepost cannot send Xiaohongshu image or cover alt text. Use Creator Center for this draft.",
+    });
+  }
+});

@@ -35,6 +35,8 @@ In Composer, download each uploaded asset and select **Copy + Open 小红书** t
 
 Freepost validates the draft and enforces its workspace limits. The Free plan allows 30 draft creations per month, six per UTC day, six queued posts, and 100 MB of media storage. The storage limit includes previous uploads, including files left by interrupted or cancelled attempts. Use Creator Center for unsupported fields, formats, or declarations, including the Xiaohongshu AI content declaration.
 
+Composer shows any saved video alt text in the final review. That text stays in CC and is omitted from the Freepost submission. Use Creator Center for image or cover alt text.
+
 CC locks the draft and time while Freepost is handling the schedule. Use **Cancel Freepost schedule** before dispatch to unlock the draft for edits or manual handoff. If cancellation or delivery is uncertain, check the note in Freepost and Xiaohongshu, reconcile it in Freepost, and select **Check delivery**. The existing publish job also checks delivery. CC marks the note posted after Freepost confirms publication.
 
 [REST API](https://freepost.io/developers/api) · [OpenAPI](https://freepost.io/api/v1/openapi.json) · [Xiaohongshu limits](https://freepost.io/developers/platforms/xiaohongshu) · [Free plan limits](https://freepost.io/pricing) · [Desktop quickstart](https://freepost.io/guides/quickstart)
