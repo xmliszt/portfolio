@@ -5,6 +5,7 @@ import { buildPostRow } from "@/lib/cc/testing/build-post-row";
 
 import { prepareXiaohongshuDraft } from "./prepare-xiaohongshu-draft";
 import { readXiaohongshuDraftLink } from "./read-xiaohongshu-draft-link";
+import { readXiaohongshuHandoff } from "./read-xiaohongshu-handoff";
 import { requestXiaohongshuDraftLink } from "./request-xiaohongshu-draft-link";
 
 test("keeps the title, caption, hashtags and carousel order", () => {
@@ -96,6 +97,66 @@ test("returns the documented full-draft phone link and rejects other origins", a
     })
   );
   assert.equal((await requestXiaohongshuDraftLink(draft)).kind, "uncertain");
+
+  const id = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
+  mocked.mock.mockImplementationOnce(async () =>
+    Response.json({ success: true, data: { id } })
+  );
+  const recovered = await requestXiaohongshuDraftLink(draft);
+  assert.equal(recovered.kind, "ok");
+  assert.equal(recovered.url, `https://www.myaibot.vip/rednote/publish/${id}`);
+
+  mocked.mock.mockImplementationOnce(
+    async () => new Response(null, { status: 402 })
+  );
+  assert.deepEqual(await requestXiaohongshuDraftLink(draft), {
+    kind: "error",
+    message: "The Xiaohongshu draft transfer account is out of calls.",
+  });
+
+  mocked.mock.mockImplementationOnce(
+    async () => new Response(null, { status: 503 })
+  );
+  assert.deepEqual(await requestXiaohongshuDraftLink(draft), {
+    kind: "uncertain",
+    reason: "http",
+    status: 503,
+  });
+
+  mocked.mock.mockImplementationOnce(async () => new Response("not JSON"));
+  assert.deepEqual(await requestXiaohongshuDraftLink(draft), {
+    kind: "uncertain",
+    reason: "response",
+    status: 200,
+  });
+
+  mocked.mock.mockImplementationOnce(async () => {
+    throw new TypeError("fetch failed");
+  });
+  assert.deepEqual(await requestXiaohongshuDraftLink(draft), {
+    kind: "uncertain",
+    reason: "request",
+  });
+  assert.equal(mocked.mock.callCount(), 7);
+});
+
+test("keeps a previous attempt visible after the draft changes or its preparation window ends", () => {
+  const value = { revision: "previous", preparationId: "attempt-1" };
+  assert.deepEqual(
+    readXiaohongshuHandoff({
+      value: { ...value, startedAt: 10_000 },
+      revision: "edited",
+      nowMs: 100_000,
+    }),
+    {
+      kind: "attempt",
+      attempt: { preparationId: "attempt-1", retryAt: 70_000 },
+    }
+  );
+  assert.deepEqual(
+    readXiaohongshuHandoff({ value, revision: "edited", nowMs: 100_000 }),
+    { kind: "attempt", attempt: { preparationId: "attempt-1", retryAt: 0 } }
+  );
 });
 
 test("reuses only a live phone link from the displayed revision", () => {

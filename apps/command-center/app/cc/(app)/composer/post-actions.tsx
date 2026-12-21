@@ -14,7 +14,7 @@ import { isAutoPublishPlatform } from "@/lib/cc/is-auto-publish-platform";
 import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import { type PlatformId, PLATFORMS } from "@/lib/cc/platforms";
 import type { PostAsset } from "@/lib/cc/post-asset";
-import type { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
+import type { readXiaohongshuHandoff } from "@/lib/cc/xiaohongshu/read-xiaohongshu-handoff";
 import { cn } from "@/lib/utils";
 
 import { AutoPublishControl } from "./auto-publish-control";
@@ -38,7 +38,7 @@ type PostActionsProps = {
   dirty: boolean;
   staleForPublishing: boolean;
   xiaohongshuHandoffEnabled: boolean;
-  xiaohongshuDraftLink: ReturnType<typeof readXiaohongshuDraftLink>;
+  xiaohongshuHandoff: ReturnType<typeof readXiaohongshuHandoff> | undefined;
   saving: boolean;
   saveError: string | undefined;
   onSave: () => void;
@@ -212,18 +212,17 @@ export function PostActions(props: PostActionsProps) {
                 .join(" · ")}
         </p>
       )}
-      {props.platformId === "xiaohongshu" &&
-        props.xiaohongshuHandoffEnabled &&
-        isUnposted && (
-          <XiaohongshuHandoffControl
-            key={`${props.post.id}:${props.post.updated_at}`}
-            postId={props.post.id}
-            updatedAt={props.post.updated_at}
-            dirty={props.dirty || props.saving}
-            stale={props.staleForPublishing}
-            initialHandoff={props.xiaohongshuDraftLink}
-          />
-        )}
+      {props.platformId === "xiaohongshu" && isUnposted && (
+        <XiaohongshuHandoffControl
+          key={`${props.post.id}:${props.post.updated_at}`}
+          postId={props.post.id}
+          updatedAt={props.post.updated_at}
+          dirty={props.dirty || props.saving}
+          stale={props.staleForPublishing}
+          initialHandoff={props.xiaohongshuHandoff}
+          enabled={props.xiaohongshuHandoffEnabled}
+        />
+      )}
       {props.saveError !== undefined && (
         <p role="alert" className="text-cc-warn text-[11px]">
           {props.saveError}
