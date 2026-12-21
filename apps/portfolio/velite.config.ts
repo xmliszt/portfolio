@@ -222,9 +222,18 @@ const changelogs = defineCollection({
   name: "Changelogs",
   pattern: "apps/**/changelogs/*.md",
   schema: s
-    .object({
-      body: s.mdx(),
+    .object({ body: s.raw() })
+    .transform(({ body }, { meta }) => {
+      if (!String(meta.path).replaceAll("\\", "/").includes("apps/joodle/")) {
+        return { body };
+      }
+      const heading = body.match(/^\s*### +(.+?)\s*(?:\n|$)/);
+      return {
+        title: heading?.[1].replace(/^\*\*(.+)\*\*$/, "$1"),
+        body: body.slice(heading?.[0].length ?? 0).replace(/^### /gm, "## "),
+      };
     })
+    .pipe(s.object({ title: s.string().optional(), body: s.mdx() }))
     .transform((data, { meta }) => {
       const path = (meta.path as string).replace(/\\/g, "/");
 

@@ -5,11 +5,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChangelogHeaderCarousel } from "@/app/apps/[app_id]/changelogs/[version]/changelog-header-carousel";
+import { JoodleMedia } from "@/app/apps/[app_id]/changelogs/[version]/joodle-media";
 import { getChangelogHeaderImages } from "@/app/apps/changelog-header-images";
 import { getAppById } from "@/app/apps/data";
 import { openGraph } from "@/app/metadata";
 import { MDXContent } from "@/components/mdx-content";
-import { DEFAULT_LOCALE } from "@/lib/i18n";
+import { DEFAULT_LOCALE, type Locale, resolveLocale } from "@/lib/i18n";
+import { slugify } from "@/lib/utils";
 
 import { changelogs } from "#site/content";
 
@@ -24,6 +26,7 @@ function formatDate(dateString: string): string {
 }
 
 type Props = {
+  searchParams: Promise<{ locale?: string | string[] }>;
   params: Promise<{
     app_id: string;
     version: string;
@@ -106,6 +109,16 @@ export async function generateStaticParams() {
     }));
 }
 
+const labels = {
+  en: ["What’s New", "Version"],
+  fr: ["Nouveautés", "Version"],
+  ja: ["新機能", "バージョン"],
+  ko: ["새로운 기능", "버전"],
+  tr: ["Yenilikler", "Sürüm"],
+  "zh-Hans": ["更新内容", "版本"],
+  "zh-Hant": ["更新內容", "版本"],
+} satisfies { [_key in Locale]: [string, string] };
+
 export default async function ChangelogDetailPage(props: Props) {
   const params = await props.params;
   const app = getAppById(params.app_id);
@@ -120,6 +133,64 @@ export default async function ChangelogDetailPage(props: Props) {
     appId: params.app_id,
     version: changelog.version,
   });
+
+  if (params.app_id === "joodle") {
+    const requested = (await props.searchParams).locale;
+    const locale = resolveLocale(
+      Array.isArray(requested) ? requested.at(0) : requested
+    );
+    const release =
+      changelogs.find(
+        (entry) =>
+          entry.appId === app.id &&
+          entry.version === params.version &&
+          entry.locale === locale
+      ) ?? changelog;
+    const language = resolveLocale(release.locale);
+    const [whatsNew, version] = labels[language];
+    const date = parse(release.date, "yyyy-M-d", new Date());
+    const title = release.title ?? `Joodle ${release.displayVersion}`;
+
+    return (
+      <article
+        lang={language}
+        className="bg-background text-foreground -mt-10 -ml-5 flex w-[calc(100%+2.5rem)] flex-col gap-y-5 rounded-[32px] px-3 py-4 [font-family:ui-rounded,system-ui,sans-serif] antialiased [--joodle:#418ad3] md:-mt-4 md:-ml-6 md:w-[calc(100%+3rem)] md:p-6 dark:[--joodle:#81bdff]"
+      >
+        <Link
+          href="/apps/joodle/changelogs"
+          className="focus-visible:outline-foreground flex min-h-11 w-fit items-center gap-x-2 rounded-md text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <ArrowLeft size={17} aria-hidden />
+          {whatsNew}
+        </Link>
+        <header className="flex flex-col gap-y-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium tabular-nums">
+            <span className="rounded-full bg-[var(--joodle)]/20 px-3 py-1 text-xs font-bold uppercase">
+              {version} {release.displayVersion}
+            </span>
+            <time
+              className="text-foreground/70"
+              dateTime={format(date, "yyyy-MM-dd")}
+            >
+              {date.toLocaleDateString(language, { dateStyle: "long" })}
+            </time>
+          </div>
+          <h1
+            id={slugify(title)}
+            className="m-0 scroll-mt-20 text-[clamp(1.75rem,4vw,2.125rem)] leading-[1.16] font-bold tracking-tight text-balance"
+          >
+            {title}
+          </h1>
+        </header>
+        {!!headerImages?.length && (
+          <JoodleMedia images={headerImages} title={title} />
+        )}
+        <div className="prose prose-stone dark:prose-invert text-foreground prose-p:my-3 max-w-none text-[17px] leading-[1.55] [&>*:first-child]:mt-0">
+          <MDXContent code={release.body} />
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div className="w-full space-y-6">
