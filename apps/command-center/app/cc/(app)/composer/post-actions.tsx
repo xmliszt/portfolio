@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { AutoPublishControl } from "./auto-publish-control";
 import { CopyButton } from "./copy-button";
 import { ForkPostControl } from "./fork-post-control";
+import { FreepostScheduleControl } from "./freepost-schedule-control";
 import { MarkPostedControl } from "./mark-posted-control";
 import { RepostModeControl } from "./repost-mode-control";
 import { ScheduleControl } from "./schedule-control";
@@ -37,6 +38,7 @@ type PostActionsProps = {
   staleForPublishing: boolean;
   saving: boolean;
   saveError: string | undefined;
+  freepostConfigured: boolean;
   onSave: () => void;
 };
 
@@ -46,6 +48,10 @@ export function PostActions(props: PostActionsProps) {
   const isUnposted =
     props.post.status === "draft" || props.post.status === "scheduled";
   const isAutoPlatform = isAutoPublishPlatform(props.platformId);
+  const isFreepostPost =
+    props.platformId === "xiaohongshu" && props.post.kind === "post";
+  const isFreepostLocked =
+    isFreepostPost && props.post.publish_request_started_at !== null;
   const compose = buildComposeUrl({
     platformId: props.platformId,
     body: props.copyText,
@@ -93,19 +99,20 @@ export function PostActions(props: PostActionsProps) {
           <CcButton
             type="button"
             variant={props.dirty ? "primary" : "ghost"}
-            disabled={!props.dirty || props.saving}
+            disabled={!props.dirty || props.saving || isFreepostLocked}
             onClick={props.onSave}
             title="Save (⌘S / Ctrl+S)"
           >
             SAVE ⌘S
           </CcButton>
-          {props.post.status !== "posted" && (
+          {props.post.status !== "posted" && !isFreepostLocked && (
             <PopoverMenu label="SCHEDULE">
               <ScheduleControl post={props.post} />
             </PopoverMenu>
           )}
           <CopyButton text={props.copyText} label="COPY TEXT" />
           {(() => {
+            if (isFreepostLocked) return null;
             if (platform.postsFromPhone) {
               return (
                 <span className="text-cc-text-2 inline-flex h-7 items-center border border-dashed px-2.5 text-[11px] tracking-[0.04em]">
@@ -146,12 +153,14 @@ export function PostActions(props: PostActionsProps) {
               }
             }
           })()}
-          <MarkPostedControl
-            postId={props.post.id}
-            status={props.post.status}
-            postedAt={props.post.posted_at}
-            url={props.post.url}
-          />
+          {!isFreepostLocked && (
+            <MarkPostedControl
+              postId={props.post.id}
+              status={props.post.status}
+              postedAt={props.post.posted_at}
+              url={props.post.url}
+            />
+          )}
           <PopoverMenu label="MORE" align="end" widthClassName="w-[280px]">
             <span className="text-muted-foreground text-[10.5px] tracking-[0.04em] uppercase">
               Fork this post
@@ -173,6 +182,15 @@ export function PostActions(props: PostActionsProps) {
           </PopoverMenu>
         </div>
       </div>
+      {isFreepostPost &&
+        ((isUnposted && props.freepostConfigured) ||
+          props.post.publish_options !== null) && (
+          <FreepostScheduleControl
+            key={`${props.post.id}:${props.post.updated_at}:${props.post.scheduled_at}`}
+            post={props.post}
+            disabled={props.dirty || props.saving || props.staleForPublishing}
+          />
+        )}
       {isAutoPublishPlatform(props.platformId) &&
         isUnposted &&
         (props.post.kind === "post" ||

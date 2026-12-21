@@ -126,6 +126,7 @@ export async function savePost(options: {
         `
             : sql``
         }
+        and (platform <> 'xiaohongshu' or publish_request_started_at is null)
         and campaign_id is not distinct from ${options.campaignId ?? null}::uuid
       returning *
     `

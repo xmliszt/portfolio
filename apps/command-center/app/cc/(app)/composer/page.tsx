@@ -168,6 +168,7 @@ export default async function ComposerPage(props: ComposerPageProps) {
         rows={getComposerPostRows(posts)}
         focusPostId={selected.focusPostId}
         sameDayTargets={sameDayTargets}
+        freepostConfigured={Boolean(process.env.CC_FREEPOST_API_KEY?.trim())}
       />
     </>
   );

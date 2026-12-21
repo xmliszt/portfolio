@@ -43,6 +43,7 @@ type ComposerProps = {
   focusPostId: string | undefined;
   sameDayTargets: readonly string[];
   campaignSwitcher: React.ReactNode;
+  freepostConfigured: boolean;
 };
 
 export function Composer(props: ComposerProps) {
@@ -65,7 +66,8 @@ export function Composer(props: ComposerProps) {
     .filter((id) => !isEqual(drafts[id], savedDrafts[id]));
   const isDirty = dirtyIds.length > 0;
   const isStaleForPublishing =
-    isManagedPublishPlatform(props.platformId) &&
+    (isManagedPublishPlatform(props.platformId) ||
+      props.platformId === "xiaohongshu") &&
     !isEqual(toPostFields(draft), toPostFields(toDraftFields(props.post)));
   const copyText = getPostCopyText({
     body: draft.body,
@@ -264,6 +266,7 @@ export function Composer(props: ComposerProps) {
           staleForPublishing={isStaleForPublishing}
           saving={isSaving}
           saveError={saveError}
+          freepostConfigured={props.freepostConfigured}
           onSave={save}
         />
       </Panel>
