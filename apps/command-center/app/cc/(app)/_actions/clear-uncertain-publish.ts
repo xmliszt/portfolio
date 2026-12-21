@@ -19,7 +19,7 @@ export async function clearUncertainPublish(options: {
   const [post] = await sql<PostRow[]>`
     select *
     from command_center.posts
-    where id = ${options.postId}
+    where id = ${options.postId} and platform <> 'xiaohongshu'
       and publish_request_started_at = ${options.startedAt}::text::timestamptz
       and publish_error is not null and platform_post_id is null
   `;
@@ -83,7 +83,7 @@ export async function clearUncertainPublish(options: {
           publish_request_started_at = null, publish_status_checked_at = null,
           publish_provider_request = null,
           updated_at = now()
-      where id = ${options.postId} and status in ('draft', 'scheduled')
+      where id = ${options.postId} and platform <> 'xiaohongshu' and status in ('draft', 'scheduled')
         and publish_request_started_at = ${options.startedAt}::text::timestamptz
         and publish_error is not null and platform_post_id is null
       returning id

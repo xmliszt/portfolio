@@ -10,6 +10,21 @@ let database:
   | { sql: ReturnType<typeof createCcDatabase>; activeUses: number }
   | undefined;
 
+export type CcTransaction = Parameters<
+  Parameters<ReturnType<typeof createCcDatabase>["begin"]>[1]
+>[0];
+
+export async function withCcTransaction<T>(
+  callback: (_transaction: CcTransaction) => Promise<T>
+) {
+  const sql = createCcDatabase();
+  try {
+    return await sql.begin(callback);
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
 export const getCcDatabase = cache(function getCcDatabase() {
   const current = database ?? { sql: createCcDatabase(), activeUses: 0 };
   after(() => {

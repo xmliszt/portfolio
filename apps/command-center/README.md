@@ -24,6 +24,18 @@ Threads OAuth uses `/api/cc/threads/callback` on the host where the owner starts
 
 In Composer, download each uploaded asset and select **Copy + Open 小红书** to copy the caption and hashtags and open Xiaohongshu Creator Center. Copy the title from the **Title** field separately, then paste the title and caption and upload the media in Creator Center. Composer’s schedule sets the Command Center reminder. Once the post is live, use **Mark posted** in Command Center to record its URL.
 
+## Scheduling Xiaohongshu through Freepost
+
+1. Use a Free workspace. Pair Freepost Desktop with the workspace and connect the Xiaohongshu account in Desktop. Keep the computer awake and the app online and signed in at the chosen time. Freepost can run a queued job late after Desktop reconnects.
+2. Set the server-only `CC_FREEPOST_API_KEY` and limit the key to the intended account. Grant `accounts:read`, `media:write`, `posts:read`, `posts:write`, and `schedules:write`. If the key sees multiple Xiaohongshu accounts, set `CC_FREEPOST_XIAOHONGSHU_ACCOUNT_ID` using the ID from `GET /api/v1/accounts`. **Check Freepost account** in Composer reads the Desktop runtime through the documented `GET /api/v1/accounts/{id}/warmup` endpoint.
+3. Save the note and set a future time in Composer. Under **Schedule via Freepost**, select the account, choose a cover if applicable, and confirm the displayed title, caption, ordered files, and time in SGT. For a video with a cover, attach the video and one image, then select the image as its cover.
+
+Freepost validates the draft and enforces its workspace limits. The Free plan allows 30 draft creations per month, six per UTC day, six queued posts, and 100 MB of media storage. The storage limit includes previous uploads, including files left by interrupted or cancelled attempts. Use Creator Center for unsupported fields, formats, or declarations, including the Xiaohongshu AI content declaration.
+
+CC locks the draft and time while Freepost is handling the schedule. Use **Cancel Freepost schedule** before dispatch to unlock the draft for edits or manual handoff. If cancellation or delivery is uncertain, check the note in Freepost and Xiaohongshu, reconcile it in Freepost, and select **Check delivery**. The existing publish job also checks delivery. CC marks the note posted after Freepost confirms publication.
+
+[REST API](https://freepost.io/developers/api) · [OpenAPI](https://freepost.io/api/v1/openapi.json) · [Xiaohongshu limits](https://freepost.io/developers/platforms/xiaohongshu) · [Free plan limits](https://freepost.io/pricing) · [Desktop quickstart](https://freepost.io/guides/quickstart)
+
 ## Publishing through UniPost
 
 Connect the owner’s Instagram professional account, LinkedIn profile or page, TikTok account and YouTube channel in UniPost. Add the workspace API key as a sensitive Production environment variable. In Composer, select a destination account and review its platform-specific options before turning on auto-post or using **Post now via API**.

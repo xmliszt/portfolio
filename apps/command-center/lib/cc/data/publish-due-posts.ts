@@ -7,6 +7,7 @@ import { NATIVE_AUTO_PUBLISH_PLATFORM_IDS } from "@/lib/cc/auto-publish-platform
 import type { CcRow } from "@/lib/cc/data/cc-rows";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
+import { reconcileFreepostSchedules } from "@/lib/cc/freepost/reconcile-freepost-schedules";
 import { getAutoPublishState } from "@/lib/cc/get-auto-publish-state";
 import { isNativeAutoPublishPlatform } from "@/lib/cc/is-native-auto-publish-platform";
 import { MANAGED_PUBLISH_PLATFORMS } from "@/lib/cc/managed-publish/platforms";
@@ -25,6 +26,10 @@ const STUCK_AFTER_MS = 10 * MINUTE_MS;
 export async function publishDuePosts(options: { now: Date }) {
   const sql = getCcDatabase();
   const reconciled = await reconcileManagedPublishes(options);
+  const freepost = await reconcileFreepostSchedules(options).catch(() => ({
+    published: 0,
+    failed: 1,
+  }));
   const nowIso = options.now.toISOString();
   const stuckBefore = new Date(
     options.now.getTime() - STUCK_AFTER_MS
@@ -158,8 +163,9 @@ export async function publishDuePosts(options: { now: Date }) {
     )
   );
 
-  const failedEarly = reconciled.failed + stuck.length + missedPosts.length;
-  const finished = reconciled.published + livePosts.length;
+  const failedEarly =
+    reconciled.failed + freepost.failed + stuck.length + missedPosts.length;
+  const finished = reconciled.published + freepost.published + livePosts.length;
   const candidates = [true, false].flatMap((native) => {
     const due = states.find(
       ({ state, candidate }) =>

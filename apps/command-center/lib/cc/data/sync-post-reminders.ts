@@ -3,7 +3,7 @@ import "server-only";
 import uniq from "lodash/uniq.js";
 
 import type { CcRow } from "@/lib/cc/data/cc-rows";
-import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
+import { type CcTransaction, getCcDatabase } from "@/lib/cc/db/get-cc-database";
 import { isTrackedPost } from "@/lib/cc/is-tracked-post";
 import { planPostReminders } from "@/lib/cc/plan-post-reminders";
 
@@ -17,8 +17,10 @@ export async function syncPostReminders(options: {
   campaignId: string | null;
   scheduledAt: string | null;
   postedAt: string | null;
+  transaction?: CcTransaction;
 }) {
-  const sql = getCcDatabase();
+  const database = getCcDatabase();
+  const sql = options.transaction ?? database;
   const scheduledAt = options.scheduledAt ?? options.postedAt;
   if (!isTrackedPost(options) || scheduledAt === null) {
     await sql`
@@ -44,7 +46,7 @@ export async function syncPostReminders(options: {
     delete from command_center.reminders
     where post_id = ${options.postId}
       and sent_at is null
-      and kind <> all(${sql.textArray(uniq(planned.map((reminder) => reminder.kind)))}::text[])
+      and kind <> all(${database.textArray(uniq(planned.map((reminder) => reminder.kind)))}::text[])
   `;
   const plannedPost = planned.find((reminder) => reminder.kind === "post");
   if (plannedPost !== undefined) {
