@@ -24,7 +24,8 @@ export function getChangelogMedia(options: {
   });
 
   return {
-    headerImageURL: images?.map(({ src }) => new URL(src, options.requestUrl).href) ?? null,
+    headerImageURL:
+      images?.map((image) => variant(image.devices?.iphone ?? image).url) ?? null,
     media: deviceMedia?.length ? deviceMedia : undefined,
   };
 }

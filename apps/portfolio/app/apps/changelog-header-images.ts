@@ -15,9 +15,9 @@ export type ChangelogHeaderImage = ChangelogImageSource & {
   };
 };
 
-const stickerVideo = {
-  src: "https://joodle.liyuxuan.dev/changelogs/2.14.mp4",
-  size: { width: 540, height: 960 },
+const stickerScreens = {
+  src: "/apps/joodle/changelogs/2.14/stickers.webp",
+  size: { width: 1600, height: 1000 },
 };
 
 // Header images for changelog versions, organized by app ID. Keys must match the
@@ -30,13 +30,14 @@ const CHANGELOG_HEADER_IMAGES: Record<
   joodle: {
     "2.14": [
       {
-        ...stickerVideo,
+        src: "https://joodle.liyuxuan.dev/changelogs/2.14.mp4",
+        size: { width: 540, height: 960 },
         poster: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
         alt: "Turn a doodle into a sticker and send it in iMessage",
         devices: {
           id: "sticker-pack",
-          iphone: stickerVideo,
-          ipad: stickerVideo,
+          iphone: stickerScreens,
+          ipad: stickerScreens,
         },
       },
     ],
