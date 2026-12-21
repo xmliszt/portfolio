@@ -129,7 +129,7 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
   // an easing animation that fought the per-frame updates. Writing the motion
   // value directly avoids both.
   useEffect(() => {
-    if (!currentIsVideo || !currentSrc) return;
+    if (!currentIsVideo || !currentSrc || !videoRefs.current[selectedIndex]) return;
     let frameId = 0;
     function tick() {
       const video = videoRefs.current[selectedIndex];
@@ -151,16 +151,22 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
   }
 
   if (props.images.length === 1) {
-    const { src, alt, size } = props.images[0];
+    const { src, alt, size, poster } = props.images[0];
     return (
       <div className="flex w-full items-center justify-center overflow-hidden">
         {isVideo(src) ? (
           <video
             src={src}
             className="w-full max-w-[324px] rounded-3xl object-cover"
-            autoPlay
+            aria-label={alt ?? props.alt}
+            poster={poster}
+            width={size?.width}
+            height={size?.height}
+            controls={!!poster}
+            preload={poster ? "none" : undefined}
+            autoPlay={!poster}
             muted
-            loop
+            loop={!poster}
             playsInline
           />
         ) : (

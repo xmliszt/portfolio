@@ -7,11 +7,17 @@ type ChangelogImageSource = {
 
 export type ChangelogHeaderImage = ChangelogImageSource & {
   alt?: string;
+  poster?: string;
   devices?: {
     id: string;
     iphone?: ChangelogImageSource;
     ipad?: ChangelogImageSource;
   };
+};
+
+const stickerVideo = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.14.mp4",
+  size: { width: 540, height: 960 },
 };
 
 // Header images for changelog versions, organized by app ID. Keys must match the
@@ -24,19 +30,13 @@ const CHANGELOG_HEADER_IMAGES: Record<
   joodle: {
     "2.14": [
       {
-        src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
-        alt: "Doodle stickers in a clear bag above a whale sticker",
-        size: { width: 360, height: 640 },
+        ...stickerVideo,
+        poster: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
+        alt: "Turn a doodle into a sticker and send it in iMessage",
         devices: {
           id: "sticker-pack",
-          iphone: {
-            src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
-            size: { width: 360, height: 640 },
-          },
-          ipad: {
-            src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
-            size: { width: 360, height: 640 },
-          },
+          iphone: stickerVideo,
+          ipad: stickerVideo,
         },
       },
     ],
