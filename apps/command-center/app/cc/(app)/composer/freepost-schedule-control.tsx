@@ -201,6 +201,12 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
                 {setup?.kind === "error" && <p role="alert">{setup.message}</p>}
                 {setup?.kind === "ok" && (
                   <>
+                    {!setup.account.runnerStatusReported && (
+                      <p role="status">
+                        Freepost did not report whether Desktop is online. Check
+                        the app before confirming.
+                      </p>
+                    )}
                     <label className="flex flex-col gap-y-1">
                       Xiaohongshu account
                       <select

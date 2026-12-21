@@ -56,41 +56,37 @@ export async function getFreepostAccount() {
   const runtime = await requestFreepost({
     path: `/accounts/${encodeURIComponent(id)}/warmup`,
   });
-  if (runtime.kind === "error") return runtime;
-  if (
-    !isJsonObject(runtime.data) ||
-    runtime.data.accountId !== id ||
-    runtime.data.platform !== "xiaohongshu"
-  ) {
+  if (runtime.kind === "error") {
     return {
       kind: "error",
-      message: "Freepost did not confirm the Desktop account.",
+      message: `Could not verify the Freepost Desktop connection. ${runtime.message}`,
     } as const;
   }
-  if (runtime.data.environmentKind !== "LOCAL_RUNNER") {
+  const environment =
+    isJsonObject(runtime.data) &&
+    runtime.data.accountId === id &&
+    runtime.data.platform === "xiaohongshu"
+      ? runtime.data
+      : undefined;
+  if (environment?.environmentKind === "BROWSER_PROFILE") {
     return {
       kind: "error",
       message:
-        "Assign the Xiaohongshu account to Freepost Desktop to use free scheduling.",
+        "This account uses Freepost Cloud Browser. Connect it in Freepost Desktop to schedule on the Free plan.",
     } as const;
   }
-  if (
-    runtime.data.runnerOffline === true ||
-    runtime.data.executionAvailable !== true
-  ) {
+  if (environment?.environmentKind !== "LOCAL_RUNNER") {
     return {
       kind: "error",
       message:
-        "Freepost Desktop is offline or unavailable. Open it and check the account connection.",
+        "Freepost did not confirm a Desktop connection for this account. Check the account in Freepost Desktop.",
     } as const;
   }
-  if (
-    runtime.data.riskPaused === true ||
-    runtime.data.accountStatus !== "ACTIVE"
-  ) {
+  if (environment.runnerOffline === true) {
     return {
       kind: "error",
-      message: "Check the Xiaohongshu account status in Freepost Desktop.",
+      message:
+        "Freepost reports Desktop is offline. Open the app and check its connection.",
     } as const;
   }
   return {
@@ -98,6 +94,7 @@ export async function getFreepostAccount() {
     account: {
       id,
       externalId: account.externalId,
+      runnerStatusReported: environment.runnerOffline === false,
       nextAllowedPublishAt:
         typeof account.nextAllowedPublishAt === "string"
           ? account.nextAllowedPublishAt
