@@ -152,21 +152,35 @@ export function ChangelogHeaderCarousel(props: ChangelogHeaderCarouselProps) {
 
   if (props.images.length === 1) {
     const { src, alt, size, poster } = props.images[0];
+    if (poster && isVideo(src)) {
+      return (
+        <div className="bg-accent flex w-full justify-center overflow-hidden rounded-3xl p-3.5">
+          <div className="w-full max-w-[324px] overflow-hidden rounded-[14px]">
+            <video
+              src={src}
+              poster={poster}
+              width={size?.width}
+              height={size?.height}
+              aria-label={alt ?? props.alt}
+              className="block h-auto w-full rounded-[14px] object-contain focus-visible:outline-offset-[-3px]"
+              controls
+              preload="none"
+              muted
+              playsInline
+            />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="flex w-full items-center justify-center overflow-hidden">
         {isVideo(src) ? (
           <video
             src={src}
             className="w-full max-w-[324px] rounded-3xl object-cover"
-            aria-label={alt ?? props.alt}
-            poster={poster}
-            width={size?.width}
-            height={size?.height}
-            controls={!!poster}
-            preload={poster ? "none" : undefined}
-            autoPlay={!poster}
+            autoPlay
             muted
-            loop={!poster}
+            loop
             playsInline
           />
         ) : (
