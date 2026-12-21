@@ -15,7 +15,7 @@ import { getOptionalCcRow } from "@/lib/cc/db/get-optional-cc-row";
 import { formatSgt } from "@/lib/cc/format-sgt";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
 import { getXiaohongshuDraftRevision } from "@/lib/cc/xiaohongshu/get-xiaohongshu-draft-revision";
-import { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
+import { readXiaohongshuHandoff } from "@/lib/cc/xiaohongshu/read-xiaohongshu-handoff";
 
 import { Composer } from "./composer";
 import { ComposerCampaignSwitcher } from "./composer-campaign-switcher";
@@ -160,9 +160,9 @@ export default async function ComposerPage(props: ComposerPageProps) {
         xiaohongshuHandoffEnabled={Boolean(
           process.env.CC_MYAIBOT_API_KEY?.trim()
         )}
-        xiaohongshuDraftLink={
+        xiaohongshuHandoff={
           post.platform === "xiaohongshu"
-            ? readXiaohongshuDraftLink({
+            ? readXiaohongshuHandoff({
                 value: post.xiaohongshu_draft_link,
                 revision: getXiaohongshuDraftRevision(post),
                 nowMs: now.getTime(),

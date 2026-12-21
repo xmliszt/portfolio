@@ -6,27 +6,35 @@ import { requireCcOwner } from "@/lib/cc/auth/require-cc-owner";
 import type { PostRow } from "@/lib/cc/data/cc-rows";
 import { signAssetUrls } from "@/lib/cc/data/sign-asset-urls";
 import { getCcDatabase } from "@/lib/cc/db/get-cc-database";
-import { isJsonObject } from "@/lib/cc/is-json-object";
 import { getCcOwnerStorage } from "@/lib/cc/supabase/get-cc-owner-storage";
 import { getXiaohongshuDraftRevision } from "@/lib/cc/xiaohongshu/get-xiaohongshu-draft-revision";
 import { prepareXiaohongshuDraft } from "@/lib/cc/xiaohongshu/prepare-xiaohongshu-draft";
-import { readXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/read-xiaohongshu-draft-link";
+import { readXiaohongshuHandoff } from "@/lib/cc/xiaohongshu/read-xiaohongshu-handoff";
 import { requestXiaohongshuDraftLink } from "@/lib/cc/xiaohongshu/request-xiaohongshu-draft-link";
 
 const MEDIA_LINK_EXPIRES_IN_S = 30 * 60;
-const PREPARATION_TIMEOUT_MS = 60_000;
+
+type Handoff = ReturnType<typeof readXiaohongshuHandoff>;
+type HandoffResponse =
+  | Handoff
+  | { kind: "error"; message: string }
+  | (Extract<Handoff, { kind: "attempt" }> & { message: string })
+  | {
+      kind: "media";
+      expiresAt: number;
+      links: { label: string; url: string }[];
+    };
 
 export async function prepareXiaohongshuHandoff(options: {
   postId: string;
   displayedUpdatedAt: string;
-}) {
+  request:
+    | { kind: "prepare" }
+    | { kind: "check" }
+    | { kind: "media" }
+    | { kind: "retry"; preparationId: string };
+}): Promise<HandoffResponse> {
   await requireCcOwner();
-  if (!process.env.CC_MYAIBOT_API_KEY?.trim()) {
-    return {
-      kind: "error",
-      message: "Set up Xiaohongshu draft transfer first.",
-    } as const;
-  }
   const sql = getCcDatabase();
   const [post] = await sql<PostRow[]>`
     select *
@@ -40,27 +48,37 @@ export async function prepareXiaohongshuHandoff(options: {
     return {
       kind: "error",
       message: "Reload Composer and review the current Xiaohongshu draft.",
-    } as const;
+    };
   }
   const previous = post.xiaohongshu_draft_link;
   const revision = getXiaohongshuDraftRevision(post);
   const nowMs = Date.now();
-  const existing = readXiaohongshuDraftLink({
+  const existing = readXiaohongshuHandoff({
     value: previous,
     revision,
     nowMs,
   });
-  if (existing !== undefined) return existing;
-  if (
-    isJsonObject(previous) &&
-    previous.revision === revision &&
-    typeof previous.startedAt === "number" &&
-    nowMs - previous.startedAt < PREPARATION_TIMEOUT_MS
-  ) {
-    return {
-      kind: "error",
-      message: "This draft link is being prepared. Try again in a moment.",
-    } as const;
+  const request = options.request;
+  const attempt = existing.kind === "attempt" ? existing.attempt : undefined;
+  const canRetry =
+    request.kind === "retry" &&
+    attempt !== undefined &&
+    attempt.retryAt <= nowMs &&
+    request.preparationId === attempt.preparationId;
+  if (request.kind !== "media") {
+    if (
+      existing.kind === "ok" ||
+      (attempt !== undefined && !canRetry) ||
+      (request.kind !== "prepare" && !canRetry)
+    ) {
+      return existing;
+    }
+    if (!process.env.CC_MYAIBOT_API_KEY?.trim()) {
+      return {
+        kind: "error",
+        message: "Ask the CC owner to configure the MyAIBot API key.",
+      };
+    }
   }
   const prepared = prepareXiaohongshuDraft(post);
   if (prepared.kind === "error") return prepared;
@@ -75,13 +93,28 @@ export async function prepareXiaohongshuHandoff(options: {
     expiresInS: MEDIA_LINK_EXPIRES_IN_S,
     isDownload: false,
     getAssetStorage: getCcOwnerStorage,
-  });
-  if (paths.some((path) => !signed[path])) {
+  }).catch(() => undefined);
+  if (signed === undefined || paths.some((path) => !signed[path])) {
     return {
       kind: "error",
       message:
-        "CC could not open every attached file. Upload the missing file again.",
-    } as const;
+        "CC could not open every attached file. Check the attachments in Composer before trying again.",
+    };
+  }
+  if (request.kind === "media") {
+    return {
+      kind: "media",
+      expiresAt,
+      links: paths.map((path, index) => ({
+        label:
+          draft.kind === "images"
+            ? `Copy image ${index + 1} link`
+            : index === 0
+              ? "Copy video link"
+              : "Copy cover link",
+        url: signed[path],
+      })),
+    };
   }
   const preparationId = crypto.randomUUID();
   const pending = {
@@ -103,7 +136,7 @@ export async function prepareXiaohongshuHandoff(options: {
       kind: "error",
       message:
         "The draft changed or its link is being prepared. Reload Composer.",
-    } as const;
+    };
   }
   const text = { title: draft.title, content: draft.content };
   const handoff = await requestXiaohongshuDraftLink(
@@ -120,24 +153,45 @@ export async function prepareXiaohongshuHandoff(options: {
           cover: draft.cover === undefined ? undefined : signed[draft.cover],
         }
   );
-  const link =
-    handoff.kind === "ok" ? { ...handoff, expiresAt, revision } : null;
-  const saved = await sql`
+  const unresolved = { revision, preparationId };
+  const next =
+    handoff.kind === "ok"
+      ? { ...handoff, expiresAt, revision }
+      : handoff.kind === "uncertain"
+        ? { ...unresolved, reason: handoff.reason, httpStatus: handoff.status }
+        : attempt !== undefined
+          ? unresolved
+          : null;
+  const [saved] = await sql<Pick<PostRow, "updated_at" | "status">[]>`
     update command_center.posts
-    set xiaohongshu_draft_link = ${link === null ? sql`null` : sql.json(link)}
+    set xiaohongshu_draft_link = ${next === null ? null : sql.json(next)}
     where id = ${post.id}
-      and status in ('draft', 'scheduled')
-      and updated_at = ${post.updated_at}::text::timestamptz
       and xiaohongshu_draft_link ->> 'preparationId' = ${preparationId}
-    returning id
+    returning updated_at, status
   `;
-  if (saved.length === 0) {
+  revalidatePath("/cc", "layout");
+  if (
+    saved?.updated_at !== post.updated_at ||
+    (saved.status !== "draft" && saved.status !== "scheduled")
+  ) {
     return {
       kind: "error",
       message:
         "The saved draft changed while CC was preparing it. Reload Composer.",
-    } as const;
+    };
   }
-  revalidatePath("/cc", "layout");
+  if (handoff.kind === "uncertain") {
+    return {
+      kind: "attempt",
+      attempt: { preparationId, retryAt: 0 },
+    };
+  }
+  if (handoff.kind === "error" && attempt !== undefined) {
+    return {
+      kind: "attempt",
+      attempt: { preparationId, retryAt: 0 },
+      message: handoff.message,
+    };
+  }
   return handoff.kind === "ok" ? { ...handoff, expiresAt } : handoff;
 }
