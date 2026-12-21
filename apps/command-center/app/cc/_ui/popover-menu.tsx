@@ -8,6 +8,7 @@ type PopoverMenuProps = {
   label: string;
   align?: "start" | "end";
   widthClassName?: string;
+  panelClassName?: string;
   children: React.ReactNode;
 };
 
@@ -58,7 +59,8 @@ export function PopoverMenu(props: PopoverMenuProps) {
         className={cn(
           "bg-popover absolute bottom-[calc(100%+4px)] z-30 flex flex-col gap-y-2 border p-3 shadow-[0_8px_24px_hsl(var(--cc-shadow))]",
           props.align === "end" ? "right-0" : "left-0",
-          props.widthClassName ?? "w-[300px]"
+          props.widthClassName ?? "w-[300px]",
+          props.panelClassName
         )}
       >
         {props.children}

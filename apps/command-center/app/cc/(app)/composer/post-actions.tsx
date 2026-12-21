@@ -106,7 +106,13 @@ export function PostActions(props: PostActionsProps) {
             SAVE ⌘S
           </CcButton>
           {props.post.status !== "posted" && !isFreepostLocked && (
-            <PopoverMenu label="SCHEDULE">
+            <PopoverMenu
+              label={
+                isFreepostPost && props.freepostConfigured
+                  ? "CC SCHEDULE"
+                  : "SCHEDULE"
+              }
+            >
               <ScheduleControl post={props.post} />
             </PopoverMenu>
           )}
@@ -186,7 +192,7 @@ export function PostActions(props: PostActionsProps) {
         ((isUnposted && props.freepostConfigured) ||
           props.post.publish_options !== null) && (
           <FreepostScheduleControl
-            key={`${props.post.id}:${props.post.updated_at}:${props.post.scheduled_at}`}
+            key={props.post.id}
             post={props.post}
             disabled={props.dirty || props.saving || props.staleForPublishing}
           />

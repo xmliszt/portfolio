@@ -63,11 +63,15 @@ export function prepareFreepostDraft(options: {
         "Upload each attachment as a JPEG, PNG, WebP, MP4 or MOV file. Use Creator Center for other formats.",
     } as const;
   }
-  if (assets.some((asset) => asset.alt.trim())) {
+  if (
+    assets.some(
+      (asset, index) => asset.alt.trim() && media.at(index)?.kind !== "video"
+    )
+  ) {
     return {
       kind: "error",
       message:
-        "Freepost cannot send separate Xiaohongshu alt text. Use Creator Center for this draft.",
+        "Freepost cannot send Xiaohongshu image or cover alt text. Use Creator Center for this draft.",
     } as const;
   }
 
@@ -97,5 +101,15 @@ export function prepareFreepostDraft(options: {
         "For a video note, attach one video and select the image as its cover.",
     } as const;
   }
-  return { kind: "ok", title, content, attachments, cover } as const;
+  const omittedVideoAlt = assets.find(
+    (asset, index) => media.at(index)?.kind === "video" && asset.alt.trim()
+  )?.alt;
+  return {
+    kind: "ok",
+    title,
+    content,
+    attachments,
+    cover,
+    ...(omittedVideoAlt ? { omittedVideoAlt } : {}),
+  } as const;
 }
