@@ -24,18 +24,18 @@ const CHANGELOG_HEADER_IMAGES: Record<
   joodle: {
     "2.14": [
       {
-        src: "/apps/joodle/changelogs/2.14/sticker-pack.webp",
-        alt: "Six colorful doodle stickers in a clear Sticker Pack beside a red animation lever",
-        size: { width: 1338, height: 2754 },
+        src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
+        alt: "Doodle stickers in a clear bag above a whale sticker",
+        size: { width: 360, height: 640 },
         devices: {
           id: "sticker-pack",
           iphone: {
-            src: "/apps/joodle/changelogs/2.14/sticker-pack.webp",
-            size: { width: 1338, height: 2754 },
+            src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
+            size: { width: 360, height: 640 },
           },
           ipad: {
-            src: "/apps/joodle/changelogs/2.14/sticker-pack-ipad.webp",
-            size: { width: 2588, height: 1868 },
+            src: "/apps/joodle/changelogs/2.14/sticker-pack-poster.jpg",
+            size: { width: 360, height: 640 },
           },
         },
       },
