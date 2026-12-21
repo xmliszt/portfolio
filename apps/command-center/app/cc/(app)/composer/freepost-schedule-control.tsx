@@ -197,6 +197,9 @@ export function FreepostScheduleControl(props: FreepostScheduleControlProps) {
   return (
     <div className="flex flex-col items-start gap-y-1 text-[12px]">
       {state?.message && <p role="status">{state.message}</p>}
+      {post.status === "posted" && post.url === null && state?.publication && (
+        <p>Freepost delivery ID · {state.publication.deliveryId}</p>
+      )}
       {post.status !== "posted" && (
         <PopoverMenu
           label="SCHEDULE VIA FREEPOST"

@@ -1,5 +1,19 @@
 import { isJsonObject } from "@/lib/cc/is-json-object";
 
+function readXiaohongshuNoteUrl(value: unknown) {
+  if (typeof value !== "string" || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === "https:" &&
+    (url.hostname === "www.xiaohongshu.com" ||
+      url.hostname === "xiaohongshu.com") &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    /^\/(?:explore|discovery\/item)\/[\da-f]{24}\/?$/i.test(url.pathname)
+    ? url.href
+    : null;
+}
+
 export function readFreepostDelivery(options: {
   data: unknown;
   deliveryId: string;
@@ -24,30 +38,28 @@ export function readFreepostDelivery(options: {
   if (!isJsonObject(data.outcome)) return { kind: "unverified" } as const;
 
   if (data.status === "SUCCEEDED" && data.outcome.status === "succeeded") {
-    const externalUrl = data.outcome.externalUrl;
     const url =
-      typeof externalUrl === "string" && URL.canParse(externalUrl)
-        ? new URL(externalUrl)
-        : null;
+      readXiaohongshuNoteUrl(data.outcome.externalUrl) ??
+      readXiaohongshuNoteUrl(data.externalUrl);
+    const externalId = data.outcome.externalId ?? data.externalId;
     const warnings = Array.isArray(data.outcome.warnings)
       ? data.outcome.warnings
       : [];
     const coverWarning = warnings.some(
       (warning) => isJsonObject(warning) && warning.code === "COVER_NOT_APPLIED"
     );
+    const message = coverWarning
+      ? "Published. Freepost could not apply the selected cover."
+      : "Published via Freepost.";
     return {
       kind: "published",
-      url:
-        url?.protocol === "https:" || url?.protocol === "http:"
-          ? url.href
-          : null,
+      url,
       platformPostId:
-        typeof data.outcome.externalId === "string"
-          ? data.outcome.externalId
-          : null,
-      message: coverWarning
-        ? "Published. Freepost could not apply the selected cover."
-        : "Published via Freepost.",
+        typeof externalId === "string" && externalId.trim() ? externalId : null,
+      message:
+        url === null
+          ? `${message} No verified Xiaohongshu link was available.`
+          : message,
     } as const;
   }
   if (data.status === "DEAD_LETTER" && data.outcome.status === "failed") {

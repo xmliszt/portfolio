@@ -65,7 +65,10 @@ export async function updateFreepostSchedule(options: {
 
     async function end(
       message: string,
-      failure?: { failedRevision?: string; retryAtMs?: number }
+      details?: Pick<
+        Extract<FreepostState, { kind: "ended" }>,
+        "failedRevision" | "retryAtMs" | "publication"
+      >
     ): Promise<FreepostActionResult> {
       if (!state) throw new Error("Missing Freepost state.");
       await save(
@@ -75,7 +78,7 @@ export async function updateFreepostSchedule(options: {
           accountId: state.accountId,
           scheduledAt: state.scheduledAt,
           message,
-          ...failure,
+          ...details,
         },
         true
       );
@@ -323,7 +326,12 @@ export async function updateFreepostSchedule(options: {
           postedAt,
           transaction: tx,
         });
-        await end(delivery.message);
+        await end(delivery.message, {
+          publication: {
+            postId: current.postId,
+            deliveryId: current.deliveryId,
+          },
+        });
         return delivery;
       }
       case "ended": {

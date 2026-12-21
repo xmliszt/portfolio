@@ -37,7 +37,7 @@ Freepost validates the draft and enforces its workspace limits. The Free plan al
 
 Composer shows any saved video alt text in the final review. That text stays in CC and is omitted from the Freepost submission. Use Creator Center for image or cover alt text.
 
-CC locks the draft and time while Freepost is handling the schedule. Use **Cancel Freepost schedule** before dispatch to unlock the draft for edits or manual handoff. If cancellation or delivery is uncertain, check the note in Freepost and Xiaohongshu, reconcile it in Freepost, and select **Check delivery**. The existing publish job also checks delivery. CC marks the note posted after Freepost confirms publication.
+CC locks the draft and time while Freepost is handling the schedule. An accepted Freepost schedule shows **Auto** in the Composer timeline. Use **Cancel Freepost schedule** before dispatch to unlock the draft for edits or manual handoff. If cancellation or delivery is uncertain, check the note in Freepost and Xiaohongshu, reconcile it in Freepost, and select **Check delivery**. The existing per-minute publish job checks the saved delivery ID. When Freepost confirms publication, CC marks the note posted and saves a verified Xiaohongshu note link if Freepost provides one. Without a verified link, Composer shows the Freepost delivery ID for reference.
 
 [REST API](https://freepost.io/developers/api) · [OpenAPI](https://freepost.io/api/v1/openapi.json) · [Xiaohongshu limits](https://freepost.io/developers/platforms/xiaohongshu) · [Free plan limits](https://freepost.io/pricing) · [Desktop quickstart](https://freepost.io/guides/quickstart)
 

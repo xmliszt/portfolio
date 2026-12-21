@@ -8,6 +8,8 @@ const identity = {
   postId: "draft",
   deliveryId: "delivery",
 };
+const noteId = "601a87f50000000001000a07";
+const noteUrl = `https://www.xiaohongshu.com/explore/${noteId}?xsec_token=fixture`;
 
 function publication(data: object) {
   return {
@@ -25,8 +27,8 @@ function publication(data: object) {
 test("readFreepostDelivery requires a matching confirmed publication", () => {
   const outcome = {
     status: "succeeded",
-    externalId: "123",
-    externalUrl: "https://example.test/note",
+    externalId: noteId,
+    externalUrl: noteUrl,
     warnings: [{ code: "COVER_NOT_APPLIED", platform: "xiaohongshu" }],
   };
   assert.equal(
@@ -43,9 +45,57 @@ test("readFreepostDelivery requires a matching confirmed publication", () => {
     readFreepostDelivery(publication({ status: "SUCCEEDED", outcome })),
     {
       kind: "published",
-      platformPostId: "123",
-      url: "https://example.test/note",
+      platformPostId: noteId,
+      url: noteUrl,
       message: "Published. Freepost could not apply the selected cover.",
+    }
+  );
+});
+
+test("readFreepostDelivery records success without inventing a link", () => {
+  for (const externalUrl of [
+    null,
+    `https://www.xiaohongshu.com.example.test/explore/${noteId}`,
+    `https://www.xiaohongshu.com@external.test/explore/${noteId}`,
+    `http://www.xiaohongshu.com/explore/${noteId}`,
+    `https://www.xiaohongshu.com/user/profile/${noteId}`,
+    `https://www.xiaohongshu.com/explore/anything`,
+    "https://xhslink.com/o/fixture",
+  ]) {
+    assert.deepEqual(
+      readFreepostDelivery(
+        publication({
+          status: "SUCCEEDED",
+          outcome: { status: "succeeded", externalId: noteId, externalUrl },
+        })
+      ),
+      {
+        kind: "published",
+        platformPostId: noteId,
+        url: null,
+        message:
+          "Published via Freepost. No verified Xiaohongshu link was available.",
+      }
+    );
+  }
+});
+
+test("readFreepostDelivery uses a verified note URL on the publication record", () => {
+  const externalUrl = `https://www.xiaohongshu.com/discovery/item/${noteId}`;
+  assert.deepEqual(
+    readFreepostDelivery(
+      publication({
+        status: "SUCCEEDED",
+        outcome: { status: "succeeded", externalId: null, externalUrl: null },
+        externalId: noteId,
+        externalUrl,
+      })
+    ),
+    {
+      kind: "published",
+      platformPostId: noteId,
+      url: externalUrl,
+      message: "Published via Freepost.",
     }
   );
 });
