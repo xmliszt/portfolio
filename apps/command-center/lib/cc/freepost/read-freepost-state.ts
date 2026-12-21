@@ -28,6 +28,7 @@ export type FreepostState = Attempt &
     | {
         kind: "ended";
         message: string;
+        publication?: { postId: string; deliveryId: string };
         failedRevision?: string;
         retryAtMs?: number;
       }
@@ -48,10 +49,17 @@ export function readFreepostState(value: unknown): FreepostState | undefined {
     scheduledAt: value.scheduledAt,
   };
   if (value.kind === "ended" && typeof value.message === "string") {
+    const publication = value.publication;
     return {
       ...attempt,
       kind: value.kind,
       message: value.message,
+      publication:
+        isJsonObject(publication) &&
+        typeof publication.postId === "string" &&
+        typeof publication.deliveryId === "string"
+          ? { postId: publication.postId, deliveryId: publication.deliveryId }
+          : undefined,
       failedRevision:
         typeof value.failedRevision === "string"
           ? value.failedRevision
@@ -100,6 +108,7 @@ export function readFreepostState(value: unknown): FreepostState | undefined {
   if (
     (value.kind === "queued" || value.kind === "unknown") &&
     typeof value.deliveryId === "string" &&
+    value.deliveryId.length > 0 &&
     (typeof value.scheduleId === "string" || value.scheduleId === null)
   ) {
     return {

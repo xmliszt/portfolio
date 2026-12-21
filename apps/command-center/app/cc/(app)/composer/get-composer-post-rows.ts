@@ -1,6 +1,7 @@
 import type { PostStatusTone } from "@/app/cc/_ui/status-dot";
 import type { PostRow } from "@/lib/cc/data/cc-rows";
 import { formatSgt } from "@/lib/cc/format-sgt";
+import { readFreepostState } from "@/lib/cc/freepost/read-freepost-state";
 import { getPostName } from "@/lib/cc/get-post-name";
 import { isPlatformId } from "@/lib/cc/is-platform-id";
 import { PLATFORMS } from "@/lib/cc/platforms";
@@ -12,6 +13,17 @@ function getTone(post: PostRow): { tone: PostStatusTone; label: string } {
   if (post.status === "posted") return { tone: "posted", label: "posted" };
   if (post.status === "skipped") return { tone: "skipped", label: "skipped" };
   if (post.publish_error !== null) return { tone: "failed", label: "failed" };
+  if (
+    post.platform === "xiaohongshu" &&
+    post.status === "scheduled" &&
+    post.publish_request_started_at !== null
+  ) {
+    const state = readFreepostState(post.publish_options);
+    if (state?.kind === "queued") return { tone: "next", label: "auto" };
+    if (state?.kind === "unknown") return { tone: "due", label: "unknown" };
+    if (state && state.kind !== "ended")
+      return { tone: "scheduled", label: "pending" };
+  }
   if (post.auto_publish) return { tone: "next", label: "auto" };
   if (post.status === "draft") return { tone: "draft", label: "draft" };
   return { tone: "scheduled", label: "manual" };
