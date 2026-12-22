@@ -1,9 +1,22 @@
 import "server-only";
 
-export type ChangelogHeaderImage = {
+type ChangelogImageSource = {
   src: string;
-  alt?: string;
   size?: { width: number; height: number };
+};
+
+export type ChangelogHeaderImage = ChangelogImageSource & {
+  alt?: string;
+  devices?: {
+    id: string;
+    iphone?: ChangelogImageSource;
+    ipad?: ChangelogImageSource;
+  };
+};
+
+const stickerScreens = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.14.webp",
+  size: { width: 1600, height: 1000 },
 };
 
 // Header images for changelog versions, organized by app ID. Keys must match the
@@ -14,6 +27,17 @@ const CHANGELOG_HEADER_IMAGES: Record<
   Record<string, (string | ChangelogHeaderImage)[]>
 > = {
   joodle: {
+    "2.14": [
+      {
+        ...stickerScreens,
+        alt: "Sticker Pack, Sticker Book, and a whale sticker in an iMessage conversation with Mia",
+        devices: {
+          id: "sticker-pack",
+          iphone: stickerScreens,
+          ipad: stickerScreens,
+        },
+      },
+    ],
     "2.13": [
       {
         src: "/apps/joodle/changelogs/2.13/01-landscape.webp",
