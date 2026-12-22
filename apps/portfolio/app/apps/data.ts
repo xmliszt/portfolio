@@ -66,10 +66,21 @@ export type AppData = {
 
 const joodleScreenshots = [
   { file: "01-journal", alt: "A calendar of daily doodles with a cat entry open" },
+  {
+    file: "02-stickers-in-messages",
+    alt: "A Messages conversation with doodles sent as stickers",
+    version: "2.14",
+    iPhoneOnly: true,
+  },
   { file: "02-drawing", alt: "An orange cat doodle on the drawing canvas" },
   {
     file: "03-auto-trace",
     alt: "An orange outline traced around a piece of fruit in a photo",
+  },
+  {
+    file: "06-sticker-pack",
+    alt: "A sticker pack with a flower doodle shown as an outlined sticker",
+    version: "2.14",
   },
   {
     file: "04-revisit",
@@ -173,10 +184,12 @@ const apps: Record<string, AppData> = {
     ].map(({ device, aspectRatio }) => ({
       device,
       aspectRatio,
-      screenshots: joodleScreenshots.map(({ file, alt }) => ({
-        url: `/apps/joodle/store/2.13/${device.toLowerCase()}/${file}.webp`,
-        alt: `${alt} on ${device}`,
-      })),
+      screenshots: joodleScreenshots
+        .filter(({ iPhoneOnly }) => !iPhoneOnly || device === "iPhone")
+        .map(({ file, alt, version = "2.13" }) => ({
+          url: `/apps/joodle/store/${version}/${device.toLowerCase()}/${file}.webp`,
+          alt: `${alt} on ${device}`,
+        })),
     })),
     links: {
       // testFlight: {

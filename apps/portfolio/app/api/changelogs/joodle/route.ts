@@ -5,14 +5,13 @@ import path from "path";
 import { formatDisplayVersion } from "@/lib/format-display-version";
 import { getLocalizedContentPath, resolveLocale } from "@/lib/i18n";
 
-import { getChangelogHeaderImageUrls } from "./get-changelog-header-image-urls";
+import { getChangelogMedia } from "./get-changelog-media";
 
 type ChangelogIndexEntry = {
   version: string;
   displayVersion: string;
   date: string;
-  headerImageURL: string[] | null;
-};
+} & ReturnType<typeof getChangelogMedia>;
 
 // GET /api/changelogs - Returns the changelog index
 export async function GET(request: Request) {
@@ -48,7 +47,7 @@ export async function GET(request: Request) {
             version,
             displayVersion: formatDisplayVersion(version),
             date,
-            headerImageURL: getChangelogHeaderImageUrls({
+            ...getChangelogMedia({
               version,
               requestUrl: request.url,
             }),
