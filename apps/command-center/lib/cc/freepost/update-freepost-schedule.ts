@@ -3,6 +3,7 @@ import "server-only";
 import isEqual from "lodash/isEqual.js";
 
 import type { PostRow } from "@/lib/cc/data/cc-rows";
+import { notifyPublishOutcome } from "@/lib/cc/data/notify-publish-outcome";
 import { syncPostReminders } from "@/lib/cc/data/sync-post-reminders";
 import { withCcTransaction } from "@/lib/cc/db/get-cc-database";
 import { isJsonObject } from "@/lib/cc/is-json-object";
@@ -21,6 +22,16 @@ export type FreepostActionResult =
   | { kind: "failed"; message: string }
   | { kind: "published"; message: string };
 
+type ConfirmedPublication = {
+  kind: "confirmed";
+  post: PostRow;
+  postedAt: Date;
+  delivery: Extract<
+    ReturnType<typeof readFreepostDelivery>,
+    { kind: "published" }
+  >;
+};
+
 const REPLAY_WINDOW_MS = 10 * 60_000;
 
 export async function updateFreepostSchedule(options: {
@@ -28,7 +39,9 @@ export async function updateFreepostSchedule(options: {
   operationId: string;
   command: "create" | "submit" | "check" | "cancel";
 }) {
-  return withCcTransaction(async (tx): Promise<FreepostActionResult> => {
+  const result = await withCcTransaction<
+    FreepostActionResult | ConfirmedPublication
+  >(async (tx) => {
     const [post] = await tx<PostRow[]>`
       select * from command_center.posts
       where id = ${options.postId} and platform = 'xiaohongshu' and status = 'scheduled'
@@ -303,16 +316,17 @@ export async function updateFreepostSchedule(options: {
     const delivery = readFreepostDelivery({ ...current, data: response.data });
     switch (delivery.kind) {
       case "published": {
-        const postedAt = new Date().toISOString();
+        const postedAt = new Date();
+        const postedAtIso = postedAt.toISOString();
         await tx`
           update command_center.posts
-          set status = 'posted', posted_at = ${postedAt}, updated_at = ${postedAt},
+          set status = 'posted', posted_at = ${postedAtIso}, updated_at = ${postedAtIso},
               url = ${delivery.url}, platform_post_id = ${delivery.platformPostId}
           where id = ${options.postId}
         `;
         await tx`
           update command_center.reminders
-          set done_at = ${postedAt}
+          set done_at = ${postedAtIso}
           where post_id = ${options.postId} and kind = 'post' and done_at is null
         `;
         await syncPostReminders({
@@ -323,7 +337,7 @@ export async function updateFreepostSchedule(options: {
           parentPostId: post.parent_post_id,
           campaignId: post.campaign_id,
           scheduledAt: post.scheduled_at,
-          postedAt,
+          postedAt: postedAtIso,
           transaction: tx,
         });
         await end(delivery.message, {
@@ -332,7 +346,7 @@ export async function updateFreepostSchedule(options: {
             deliveryId: current.deliveryId,
           },
         });
-        return delivery;
+        return { kind: "confirmed", post, postedAt, delivery };
       }
       case "ended": {
         const finished = await end(
@@ -393,4 +407,11 @@ export async function updateFreepostSchedule(options: {
         };
     }
   });
+  if (result.kind !== "confirmed") return result;
+  await notifyPublishOutcome({
+    post: result.post,
+    now: result.postedAt,
+    outcome: { kind: "posted", url: result.delivery.url ?? undefined },
+  });
+  return result.delivery;
 }
