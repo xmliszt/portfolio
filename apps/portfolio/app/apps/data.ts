@@ -152,8 +152,8 @@ const joodleGalleries = [
     ],
   },
   {
-    device: "iPhone Duo",
-    folder: "iphone-duo",
+    device: "Duo",
+    folder: "duo",
     aspectRatio: 1426 / 1003,
     screenshots: [
       {
