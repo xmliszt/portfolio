@@ -25,7 +25,7 @@ function cn(...classes: (string | undefined | null | false)[]) {
 
 type PreviewItem =
   | { kind: "video"; url: string; posterUrl: string }
-  | { kind: "image"; url: string; alt?: string };
+  | { kind: "image"; url: string; alt?: string; aspectRatio?: number };
 
 type AppViewProps = {
   app: AppData;
@@ -38,6 +38,10 @@ export function AppView(props: AppViewProps) {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const gallery = app.screenshotGalleries?.[galleryIndex];
+
+  const widestAspectRatio = Math.max(
+    ...(gallery?.screenshots.map(({ aspectRatio }) => aspectRatio) ?? [])
+  );
 
   const previewItems: PreviewItem[] = (() => {
     if (gallery) {
@@ -175,7 +179,7 @@ export function AppView(props: AppViewProps) {
               aria-label={gallery && `${gallery.device} screenshots`}
               tabIndex={gallery ? 0 : undefined}
               className={cn(
-                "scrollbar-hide focus-visible:outline-ring flex snap-x snap-mandatory overflow-x-auto px-4 pb-4 [--preview-height:450px] focus-visible:-outline-offset-2 md:px-8 md:[--preview-height:500px]",
+                "scrollbar-hide focus-visible:outline-ring flex snap-x snap-mandatory overflow-x-auto px-4 pb-4 [--preview-height:450px] [--preview-peek:1.75rem] focus-visible:-outline-offset-2 md:px-8 md:[--preview-height:500px] md:[--preview-peek:0rem]",
                 gallery ? "gap-x-2" : "gap-x-5"
               )}
             >
@@ -188,14 +192,18 @@ export function AppView(props: AppViewProps) {
                   className={cn(
                     "relative shrink-0 snap-center overflow-hidden border-[0.5px] border-black/10 shadow-sm",
                     gallery
-                      ? "max-w-[calc(100%_-_1.75rem)] rounded-2xl md:max-w-full"
+                      ? "rounded-2xl"
                       : "aspect-9/19 h-[450px] rounded-[12.8%/5.7%] md:h-[500px]"
                   )}
                   style={
-                    gallery && {
-                      aspectRatio: gallery.aspectRatio,
-                      width: `calc(var(--preview-height) * ${gallery.aspectRatio})`,
-                    }
+                    item.kind === "image" && item.aspectRatio
+                      ? {
+                          aspectRatio: item.aspectRatio,
+                          width: `calc(var(--preview-height) * ${item.aspectRatio})`,
+                          // Narrow screens shrink every picture by the same factor, so all keep one height.
+                          maxWidth: `calc((100% - var(--preview-peek)) * ${item.aspectRatio / widestAspectRatio})`,
+                        }
+                      : undefined
                   }
                 >
                   {item.kind === "video" ? (
