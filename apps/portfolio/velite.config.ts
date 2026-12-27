@@ -231,9 +231,35 @@ const changelogs = defineCollection({
       return {
         title: heading?.[1].replace(/^\*\*(.+)\*\*$/, "$1"),
         body: body.slice(heading?.[0].length ?? 0).replace(/^### /gm, "## "),
+        mediaIds: [...body.matchAll(/^\[joodle:media (\S+)\]:/gm)].map(
+          ([, id]) => id
+        ),
       };
     })
-    .pipe(s.object({ title: s.string().optional(), body: s.mdx() }))
+    .pipe(
+      s.object({
+        title: s.string().optional(),
+        body: s.mdx({
+          remarkPlugins: [
+            // Turns `[joodle:media <id>]: # "Alt text"` lines, which Markdown drops, into components.
+            () => (tree) => {
+              visit(tree, "definition", (node) => {
+                const id = node.label.match(/^joodle:media (\S+)$/)?.[1];
+                if (!id) return;
+                node.type = "mdxJsxFlowElement";
+                node.name = "JoodleSectionMedia";
+                node.attributes = [
+                  { type: "mdxJsxAttribute", name: "id", value: id },
+                  { type: "mdxJsxAttribute", name: "alt", value: node.title },
+                ];
+                node.children = [];
+              });
+            },
+          ],
+        }),
+        mediaIds: s.array(s.string()).default([]),
+      })
+    )
     .transform((data, { meta }) => {
       const path = (meta.path as string).replace(/\\/g, "/");
 

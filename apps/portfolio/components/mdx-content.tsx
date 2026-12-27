@@ -22,7 +22,7 @@ import { Ratings } from "./ui/ratings";
 
 interface MdxProps {
   code: string;
-  components?: Record<string, React.ComponentType>;
+  components?: Record<string, React.ComponentType<any>>;
 }
 
 const useMDXComponent = (code: string) => {

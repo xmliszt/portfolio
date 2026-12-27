@@ -1,4 +1,5 @@
 import { format, parse } from "date-fns";
+import { partition } from "lodash";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -150,6 +151,26 @@ export default async function ChangelogDetailPage(props: Props) {
     const [whatsNew, version] = labels[language];
     const date = parse(release.date, "yyyy-M-d", new Date());
     const title = release.title ?? `Joodle ${release.displayVersion}`;
+    const [sectionImages, topImages] = partition(
+      headerImages,
+      ({ devices }) => devices && release.mediaIds.includes(devices.id)
+    );
+
+    function JoodleSectionMedia(props: { id: string; alt?: string }) {
+      const image = sectionImages.find(
+        ({ devices }) => devices?.id === props.id
+      );
+      if (!image) return null;
+      return (
+        <div className="not-prose my-5">
+          <JoodleMedia
+            images={[{ ...image, alt: props.alt ?? image.alt }]}
+            title={title}
+            inline
+          />
+        </div>
+      );
+    }
 
     return (
       <article
@@ -182,11 +203,11 @@ export default async function ChangelogDetailPage(props: Props) {
             {title}
           </h1>
         </header>
-        {!!headerImages?.length && (
-          <JoodleMedia images={headerImages} title={title} />
+        {topImages.length > 0 && (
+          <JoodleMedia images={topImages} title={title} />
         )}
         <div className="prose prose-stone dark:prose-invert text-foreground prose-p:my-3 max-w-none text-[17px] leading-[1.55] [&>*:first-child]:mt-0">
-          <MDXContent code={release.body} />
+          <MDXContent code={release.body} components={{ JoodleSectionMedia }} />
         </div>
       </article>
     );
