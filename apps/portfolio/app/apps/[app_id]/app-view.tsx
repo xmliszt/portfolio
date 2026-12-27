@@ -192,7 +192,7 @@ export function AppView(props: AppViewProps) {
                   className={cn(
                     "relative shrink-0 snap-center overflow-hidden border-[0.5px] border-black/10 shadow-sm",
                     gallery
-                      ? "rounded-2xl"
+                      ? "box-content rounded-2xl"
                       : "aspect-9/19 h-[450px] rounded-[12.8%/5.7%] md:h-[500px]"
                   )}
                   style={
