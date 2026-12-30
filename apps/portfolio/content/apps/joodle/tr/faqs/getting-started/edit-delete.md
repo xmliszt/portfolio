@@ -19,4 +19,4 @@ order: 3
 
 **Metni silmek için**: Metin alanındaki metni seçip sil, hepsi bu.
 
-**Not**: Ücretsiz kullanıcılar yalnızca ilk 30 Joodle'ı düzenleyebilir. Joodle Pro bu sınırı kaldırır. Ücretsiz kullanıcı olarak daha fazla Joodle düzenlemek için yer açmak amacıyla eski bir kaydı silebilirsin. Alternatif olarak, sınırsız Joodle düzenleyebilmek için Joodle Pro'ya yükseltebilirsin.
+**Not**: Ücretsiz sürümde istediğin 7 güne çizebilirsin; her güne en fazla 3 karalama sığar. Yeni bir güne yer açmak için, sınırın altına inene kadar başka günlerin tüm karalamalarını sil. Pro sona erdikten sonra yalnızca en erken tarihli günlerini, aynı sınır kadar düzenleyebilirsin. Eskiden kendiliğinden başlayan denemeyi kullandıysan 30 güne çizebilirsin. Ruh hali kayıtlarında sınır yoktur. Joodle Pro ile veya ücretsiz Pro günlerin sürerken istediğin kadar güne çizebilirsin.

@@ -19,4 +19,4 @@ order: 3
 
 **Pour supprimer du texte :** sélectionnez et supprimez simplement le texte dans le champ de note.
 
-**Remarque :** les utilisateurs gratuits ne peuvent modifier que leurs 30 premiers Joodles. Joodle Pro supprime cette limitation. En version gratuite, vous pouvez supprimer une entrée plus ancienne pour libérer de la place. Sinon, passez à Joodle Pro pour modifier un nombre illimité de Joodles.
+**Remarque :** avec la version gratuite, vous pouvez dessiner sur 7 jours de votre choix, avec 3 dessins maximum par jour. Pour dessiner sur un nouveau jour, supprimez tous les dessins d’autres jours jusqu’à repasser sous la limite. Quand Pro prend fin, seuls vos jours les plus anciens restent modifiables, dans cette même limite. Si vous avez eu l’ancien essai qui démarrait tout seul, vous pouvez dessiner sur 30 jours. Les humeurs sont illimitées. Avec Joodle Pro, ou pendant vos jours gratuits de Pro, vous pouvez dessiner sur autant de jours que vous le souhaitez.
