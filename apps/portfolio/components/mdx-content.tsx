@@ -2,6 +2,7 @@ import { Children, isValidElement } from "react";
 import * as runtime from "react/jsx-runtime";
 import Link from "next/link";
 
+import { foldAccents } from "@/lib/fold-accents";
 import { slugify } from "@/lib/utils";
 
 import { BackToTopLink } from "./ui/back-to-top-link";
@@ -23,6 +24,8 @@ import { Ratings } from "./ui/ratings";
 interface MdxProps {
   code: string;
   components?: Record<string, React.ComponentType<any>>;
+  /** If `true`, heading anchors turn accented letters into plain ones instead of dropping them. */
+  foldAnchorAccents?: boolean;
 }
 
 const useMDXComponent = (code: string) => {
@@ -49,8 +52,14 @@ const getHeadingText = (children: React.ReactNode): string => {
     .trim();
 };
 
-export function MDXContent({ code, components }: MdxProps) {
+export function MDXContent({ code, components, foldAnchorAccents }: MdxProps) {
   const Component = useMDXComponent(code);
+
+  function getAnchorId(children: React.ReactNode) {
+    const text = getHeadingText(children);
+    return slugify(foldAnchorAccents ? foldAccents(text) : text);
+  }
+
   return (
     <Component
       components={{
@@ -59,7 +68,7 @@ export function MDXContent({ code, components }: MdxProps) {
           const anchorId =
             typeof props.id === "string" && props.id.length > 0
               ? props.id
-              : slugify(getHeadingText(props.children));
+              : getAnchorId(props.children);
 
           return (
             <h1 {...props}>
@@ -78,7 +87,7 @@ export function MDXContent({ code, components }: MdxProps) {
           const anchorId =
             typeof props.id === "string" && props.id.length > 0
               ? props.id
-              : slugify(getHeadingText(props.children));
+              : getAnchorId(props.children);
 
           return (
             <h2 {...props}>
@@ -97,7 +106,7 @@ export function MDXContent({ code, components }: MdxProps) {
           const anchorId =
             typeof props.id === "string" && props.id.length > 0
               ? props.id
-              : slugify(getHeadingText(props.children));
+              : getAnchorId(props.children);
 
           return (
             <h3 {...props}>
@@ -116,7 +125,7 @@ export function MDXContent({ code, components }: MdxProps) {
           const anchorId =
             typeof props.id === "string" && props.id.length > 0
               ? props.id
-              : slugify(getHeadingText(props.children));
+              : getAnchorId(props.children);
 
           return (
             <h4 {...props}>

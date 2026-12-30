@@ -7,6 +7,7 @@ import { getAppById } from "@/app/apps/data";
 import { openGraph } from "@/app/metadata";
 import { TOCLoader } from "@/components/custom/toc/toc-loader";
 import { MDXContent } from "@/components/mdx-content";
+import { foldTocAccents } from "@/lib/fold-toc-accents";
 
 import { apps } from "#site/content";
 
@@ -94,6 +95,10 @@ export default async function AppDocumentPage(props: Props) {
 
   if (document == null) notFound();
 
+  // French anchors use plain letters ("donnees"). Other languages drop accented
+  // letters, and shared links rely on that.
+  const isFrench = document.slug.endsWith("-fr");
+
   return (
     <article className="prose prose-stone dark:prose-invert relative">
       <h1 className="group relative isolate">
@@ -101,8 +106,11 @@ export default async function AppDocumentPage(props: Props) {
         {document.title}
         <ShadowSubtitle>{document.subtitle}</ShadowSubtitle>
       </h1>
-      <MDXContent code={document.body} />
-      <TOCLoader toc={document.toc} showToc={true} />
+      <MDXContent code={document.body} foldAnchorAccents={isFrench} />
+      <TOCLoader
+        toc={isFrench ? foldTocAccents(document.toc) : document.toc}
+        showToc={true}
+      />
     </article>
   );
 }
