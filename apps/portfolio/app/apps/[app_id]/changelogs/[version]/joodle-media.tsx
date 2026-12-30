@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 
@@ -10,6 +10,7 @@ import type { ChangelogHeaderImage } from "@/app/apps/changelog-header-images";
 type JoodleMediaProps = {
   images: (ChangelogHeaderImage & { poster?: string })[];
   title: string;
+  inline?: boolean;
 };
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
@@ -35,7 +36,55 @@ export function JoodleMedia(props: JoodleMediaProps) {
     );
   }
 
+  const image = props.images.at(0);
+  if (props.inline && image?.src.endsWith(".mp4")) {
+    return (
+      <InlineVideo
+        src={image.src}
+        alt={image.alt ?? props.title}
+        reducedMotion={reducedMotion}
+      />
+    );
+  }
+
   return <ManualMedia {...props} />;
+}
+
+function InlineVideo(props: {
+  src: string;
+  alt: string;
+  reducedMotion: boolean;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  function play() {
+    ref.current?.play().catch(() => {});
+  }
+
+  useEffect(() => {
+    if (props.reducedMotion) ref.current?.pause();
+    else play();
+  }, [props.reducedMotion]);
+
+  return (
+    <button
+      type="button"
+      onClick={() => (ref.current?.paused ? play() : ref.current?.pause())}
+      className="focus-visible:outline-foreground flex w-full justify-center rounded-[26px] bg-[var(--joodle)]/10 p-4 focus-visible:outline-2"
+    >
+      <video
+        ref={ref}
+        // Safari shows no frame of a paused video unless it starts at a set time.
+        src={`${props.src}#t=0.001`}
+        aria-label={props.alt}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="h-[clamp(18rem,94vw,28rem)] w-auto max-w-full rounded-2xl object-contain"
+      />
+    </button>
+  );
 }
 
 function ManualMedia(props: JoodleMediaProps) {

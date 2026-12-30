@@ -19,6 +19,16 @@ const stickerScreens = {
   size: { width: 1600, height: 1000 },
 };
 
+const moodTrackingOnIphone = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.15_mood-tracking_iphone.mp4",
+  size: { width: 1080, height: 2348 },
+};
+
+const moodViewOnIphone = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.15_mood-view_iphone.mp4",
+  size: { width: 1080, height: 2348 },
+};
+
 // Header images for changelog versions, organized by app ID. Keys must match the
 // changelog filename's version verbatim — `major.minor` for Joodle 2.12 onward, and
 // the original `major.minor.build` for releases that predate it.
@@ -27,6 +37,32 @@ const CHANGELOG_HEADER_IMAGES: Record<
   Record<string, (string | ChangelogHeaderImage)[]>
 > = {
   joodle: {
+    "2.15": [
+      {
+        ...moodTrackingOnIphone,
+        alt: "Winding a film strip to Great while the day's doodle changes color above it",
+        devices: {
+          id: "mood-tracking",
+          iphone: moodTrackingOnIphone,
+          ipad: {
+            src: "https://joodle.liyuxuan.dev/changelogs/2.15_mood-tracking_ipad.mp4",
+            size: { width: 1640, height: 1130 },
+          },
+        },
+      },
+      {
+        ...moodViewOnIphone,
+        alt: "The calendar's doodles changing to mood colors with a tap on the glass mushroom, and back with a tap on the smiley",
+        devices: {
+          id: "mood-view",
+          iphone: moodViewOnIphone,
+          ipad: {
+            src: "https://joodle.liyuxuan.dev/changelogs/2.15_mood-view_ipad.mp4",
+            size: { width: 1640, height: 1130 },
+          },
+        },
+      },
+    ],
     "2.14": [
       {
         ...stickerScreens,

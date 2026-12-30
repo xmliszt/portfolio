@@ -27,8 +27,7 @@ export type AppLink = {
 
 type ScreenshotGallery = {
   device: string;
-  aspectRatio: number;
-  screenshots: { url: string; alt: string }[];
+  screenshots: { url: string; alt: string; aspectRatio: number }[];
 };
 
 export type AppData = {
@@ -64,32 +63,122 @@ export type AppData = {
   productHuntEmbed?: string;
 };
 
-const joodleScreenshots = [
-  { file: "01-journal", alt: "A calendar of daily doodles with a cat entry open" },
+const joodleGalleries = [
   {
-    file: "02-stickers-in-messages",
-    alt: "A Messages conversation with doodles sent as stickers",
-    version: "2.14",
-    iPhoneOnly: true,
+    device: "iPhone",
+    folder: "iphone",
+    aspectRatio: 110 / 239,
+    screenshots: [
+      {
+        file: "01-journal",
+        alt: "A calendar of daily doodles with a cat entry open",
+      },
+      {
+        file: "02-moods",
+        alt: "A calendar in mood colors above a film strip set to Good",
+      },
+      {
+        file: "03-stickers",
+        alt: "A Messages conversation with doodles sent as stickers",
+      },
+      { file: "04-drawing", alt: "An orange cat doodle on the drawing canvas" },
+      {
+        file: "05-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a photo",
+      },
+      {
+        file: "06-sticker-pack",
+        alt: "A sticker pack with a flower doodle shown as an outlined sticker",
+      },
+      {
+        file: "07-reminders",
+        alt: "A bicycle doodle for 25 December with a countdown and an alarm button",
+      },
+      {
+        file: "08-widgets",
+        alt: "Doodle widgets on the Home Screen, Lock Screen, and StandBy",
+      },
+      {
+        file: "09-rainbow",
+        alt: "A colorful calendar with a purple flower entry open",
+      },
+      {
+        file: "10-share",
+        alt: "The Share screen with Day, Week, Month, and Year options and a preview of a bicycle doodle",
+      },
+    ],
   },
-  { file: "02-drawing", alt: "An orange cat doodle on the drawing canvas" },
   {
-    file: "03-auto-trace",
-    alt: "An orange outline traced around a piece of fruit in a photo",
+    device: "iPad",
+    folder: "ipad",
+    aspectRatio: 4 / 3,
+    screenshots: [
+      {
+        file: "01-journal",
+        alt: "A calendar of daily doodles beside an open cat entry",
+      },
+      {
+        file: "02-moods",
+        alt: "A calendar in mood colors beside a cat entry and a film strip set to Good",
+      },
+      {
+        file: "03-drawing",
+        alt: "An orange cat doodle on the expanded drawing canvas",
+      },
+      {
+        file: "04-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a photo",
+      },
+      {
+        file: "05-sticker-pack",
+        alt: "A sticker pack beside a flower doodle shown as an outlined sticker",
+      },
+      {
+        file: "06-reminders",
+        alt: "A calendar beside a bicycle doodle for 25 December with a countdown and an alarm button",
+      },
+      {
+        file: "07-widgets",
+        alt: "Doodle widgets on the Home Screen and Lock Screen",
+      },
+      {
+        file: "08-rainbow",
+        alt: "A colorful calendar beside an open purple flower entry",
+      },
+      {
+        file: "09-share",
+        alt: "The Share screen with Day, Week, Month, and Year options and a preview of a bicycle doodle",
+      },
+    ],
   },
   {
-    file: "06-sticker-pack",
-    alt: "A sticker pack with a flower doodle shown as an outlined sticker",
-    version: "2.14",
-  },
-  {
-    file: "04-revisit",
-    alt: "A bicycle doodle for 25 December with an anniversary countdown and an alarm button",
-  },
-  { file: "05-rainbow", alt: "A colorful calendar with a purple flower entry open" },
-  {
-    file: "06-year",
-    alt: "The Share screen with Day, Week, Month, and Year options and a preview of the year grid",
+    device: "Duo",
+    folder: "duo",
+    aspectRatio: 1426 / 1003,
+    screenshots: [
+      {
+        file: "01-journal",
+        alt: "A calendar of daily doodles beside an open cat entry",
+      },
+      { file: "02-canvas", alt: "An orange cat doodle on the drawing canvas" },
+      {
+        file: "03-trace",
+        alt: "An orange outline traced over a coffee cup in a photo",
+      },
+      {
+        file: "04-moods",
+        alt: "A calendar in mood colors beside an open cat entry",
+      },
+      {
+        file: "05-sticker-book",
+        alt: "A sticker book open at two pages of doodle stickers",
+      },
+      {
+        file: "06-glance",
+        alt: "A calendar of daily doodles above an open cat entry",
+        aspectRatio: 699 / 1017,
+      },
+    ],
   },
 ];
 
@@ -97,9 +186,9 @@ const apps: Record<string, AppData> = {
   joodle: {
     id: "joodle",
     name: "Joodle: Journaling With Doodle",
-    subtitle: "Visual Daily Journal",
+    subtitle: "Draw your day, track your mood",
     description:
-      "Draw one simple doodle each day and remember your life as a visual timeline—not pages of text. Joodle is a private visual daily journal for capturing moments, moods, and memories in seconds.",
+      "Draw one small doodle a day, track your mood, and watch a year of memories take shape. Joodle is a private visual journal for the big days, ordinary moments, and little things you want to remember.",
     keywords: [
       // Core identity
       "visual journal",
@@ -165,32 +254,30 @@ const apps: Record<string, AppData> = {
     },
 
     features: [
-      "Daily Visual Journal: Draw one simple doodle each day to capture moods, moments, or feelings in seconds—no writing required.",
-      "Trace from a Reference: Capture anything with your camera or import a photo from your library, then trace right on top of it on the canvas to bring real life into your doodles.",
-      "Year-at-a-Glance Memory Grid: See your entire year as a visual timeline of daily doodles, with each day remembered at a glance.",
-      "Visual Memory Timeline: Watch your daily doodles come together into a quiet, personal story over time.",
-      "Private by Design with iCloud Sync: Your journal stays on your devices and syncs securely across iPhone, iPad, and Apple devices.",
-      "Widgets Everywhere: Bring your visual journal to your Home Screen, Lock Screen, or StandBy mode for quick daily access.",
-      "Anniversary & Important Dates Countdown: Track birthdays, anniversaries, and meaningful moments with gentle reminders.",
-      "Share Thoughtfully: Export individual days or your entire year—share selectively or keep everything private.",
-      "Personal Themes & Colors: Customize your visual journal to match your mood and personal style.",
-      "Quick Access with Siri & Quick Actions: Long-press the app icon for the Today quick action, or use Siri Shortcuts and search to jump straight into the canvas.",
+      "Daily Visual Journal: Draw one small doodle each day to remember it, and add a short note if you like.",
+      "Mood Tracking: Give today or any past day a mood, from Awful to Great, and your doodle takes on its color. Always optional, and free for everyone.",
+      "Your Year in Moods: Switch your calendar to mood view, then share a day, week, month, or year as doodles colored by mood or as mood faces. Mood share cards are free.",
+      "Doodle Stickers: Turn any doodle into a still or animated sticker with a bold outline or a shiny finish, and send it from the emoji keyboard or in iMessage.",
+      "Trace from a Photo: Use a photo as a drawing reference, or let Auto Trace with Joodle Pro turn it into an outline you can make your own.",
+      "Year-at-a-Glance Memory Grid: Revisit your drawings in a year grid and bring it to life with color.",
+      "Your Journal, Your Space: Your entries are stored on your devices. Turn on iCloud sync to keep them available across your devices.",
+      "Widgets Everywhere: With Joodle Pro, choose from Home Screen and Lock Screen widgets on iPhone and iPad, plus StandBy widgets on iPhone. Mood widgets show today, a week, a month, or a year.",
+      "Countdowns & Reminders: Plan ahead for birthdays, anniversaries, and other days that matter.",
+      "Share Thoughtfully: Share a selected day, week, month, or year from one Share button, or keep everything private.",
       "No Art Skills Required: Joodle isn’t about perfect drawings—simple stick figures become a deeply personal visual diary.",
-      "Joodle Pro: Unlock unlimited Joodles and reminders, all widget types, premium color themes, and watermark-free sharing.",
+      "Joodle Pro: Unlock Auto Trace, all widgets, the Rainbow and Neutral color themes, unlimited Joodles, stickers, and reminders, and watermark-free sharing. The free plan saves up to six stickers.",
     ],
-    screenshotGalleries: [
-      { device: "iPhone", aspectRatio: 110 / 239 },
-      { device: "iPad", aspectRatio: 4 / 3 },
-    ].map(({ device, aspectRatio }) => ({
-      device,
-      aspectRatio,
-      screenshots: joodleScreenshots
-        .filter(({ iPhoneOnly }) => !iPhoneOnly || device === "iPhone")
-        .map(({ file, alt, version = "2.13" }) => ({
-          url: `/apps/joodle/store/${version}/${device.toLowerCase()}/${file}.webp`,
+    screenshotGalleries: joodleGalleries.map(
+      ({ device, folder, aspectRatio, screenshots }) => ({
+        device,
+        screenshots: screenshots.map(({ file, alt, ...screenshot }) => ({
+          url: `/apps/joodle/store/2.15/${folder}/${file}.webp`,
           alt: `${alt} on ${device}`,
+          aspectRatio,
+          ...screenshot,
         })),
-    })),
+      })
+    ),
     links: {
       // testFlight: {
       //   label: "Experience Beta on TestFlight",

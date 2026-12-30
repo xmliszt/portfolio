@@ -64,7 +64,7 @@ export function PreviewDeviceSwitch(props: PreviewDeviceSwitchProps) {
                 onChange={selectDevice}
                 className="peer sr-only"
               />
-              <span className="text-foreground/70 hover:text-foreground peer-checked:text-foreground peer-focus-visible:outline-ring flex min-h-11 min-w-20 items-center justify-center rounded-lg px-3 text-sm font-medium peer-checked:font-semibold peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-2 forced-colors:peer-focus-visible:outline-[Highlight]">
+              <span className="text-foreground/70 hover:text-foreground peer-checked:text-foreground peer-focus-visible:outline-ring flex min-h-11 min-w-20 items-center justify-center rounded-lg px-2 text-sm font-medium whitespace-nowrap peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 sm:px-3 forced-colors:peer-focus-visible:outline-[Highlight]">
                 {device}
               </span>
             </label>
