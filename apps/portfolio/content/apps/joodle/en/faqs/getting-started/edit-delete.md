@@ -19,4 +19,4 @@ order: 3
 
 **To delete text**: Simply select and delete the text in the text field.
 
-**Note**: Free users can only edit their first 30 Joodles. Joodle Pro removes this limitation. To edit more Joodles as a free user, you can delete earlier entry to clear space. Otherwise, you can upgrade to Joodle Pro to be able to edit unlimited Joodles.
+**Note**: On the free plan, you can draw on any 7 days, with up to 3 doodles on each. To make room for a new day, delete all the doodles from other days until you are below the limit. After Pro ends, only your earliest days stay editable, up to the same limit. If you had the old trial that started by itself, you can draw on 30 days. Moods have no limit. With Joodle Pro, or during your free days of Pro, you can draw on as many days as you like.

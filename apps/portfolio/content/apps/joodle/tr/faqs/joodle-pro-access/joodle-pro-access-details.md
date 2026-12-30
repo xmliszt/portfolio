@@ -15,4 +15,4 @@ order: 0
 - Satın alımı onayladığında ödeme Apple ID'nden tahsil edilir
 - **Otomatik yenileme**: Mevcut dönem bitmeden en az 24 saat önce iptal etmezsen, aylık ve yıllık planlar aynı fiyattan otomatik olarak yenilenir
 - **İstediğin zaman iptal et**: Gelecekteki ücretlendirmeleri durdurmak için aylık veya yıllık planı istediğin zaman Ayarlar'dan iptal edebilirsin
-- **Ücretsiz erişim dönemi**: İlk kez kullananlar için otomatik olarak 7 günlük ücretsiz erişim dönemi tanınır; bu süre boyunca Joodle'ın tüm Pro özelliklerini ücretsiz deneyimleyebilirsin!
+- **Ücretsiz erişim dönemi**: Joodle'ın tüm Pro özelliklerini 7 gün boyunca ücretsiz deneyebilirsin. Bu süre kendiliğinden başlamaz: Joodle ilk karalamandan sonra teklif ettiğinde veya daha sonra Joodle ayarlarında **Ücretsiz denemeyi başlat** seçeneğine dokun. Başlatmadan ücretsiz sınıra ulaşırsan Joodle kısa bir süre için yeniden teklif eder. Hiçbir ücret alınmaz ve iptal etmen gereken bir şey olmaz.
