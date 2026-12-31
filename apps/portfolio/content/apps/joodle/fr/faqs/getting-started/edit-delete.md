@@ -9,13 +9,14 @@ order: 3
 1. Touchez l’entrée du jour que vous voulez modifier.
 2. Touchez l’**icône gribouillage** en haut à droite pour modifier le dessin.
 3. Vous pouvez aussi toucher le dessin lui-même pour ouvrir le canevas.
-4. Touchez la **coche** pour enregistrer.
-5. Pour modifier une note, touchez simplement la zone de texte.
+4. Si vous avez décalqué une photo, tirez la bande de papier vers le bas : la photo revient.
+5. Touchez la **coche** pour enregistrer.
+6. Pour modifier une note, touchez simplement la zone de texte.
 
 **Pour effacer un dessin :**
 
 1. Ouvrez le canevas de dessin.
-2. Touchez l’**icône corbeille** pour vider le canevas.
+2. Touchez l’**icône corbeille** pour effacer vos traits. Si vous touchez ensuite la **coche**, le dessin et sa photo sont supprimés.
 
 **Pour supprimer du texte :** sélectionnez et supprimez simplement le texte dans le champ de note.
 

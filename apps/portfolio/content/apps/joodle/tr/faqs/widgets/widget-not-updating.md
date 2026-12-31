@@ -6,7 +6,7 @@ order: 1
 
 **Widget'ın eski içerik gösteriyorsa şu adımları dene**:
 
-1. **Joodle uygulamasını aç** - Widget'lar, uygulama açıldığında güncellenir.
+1. **Joodle uygulamasını aç** - Widget'lar, sen Joodle'ı açtığında veya Joodle'dan çıktığında güncellenir.
 2. **Birkaç dakika bekle** - iOS, Widget'ları anlık değil, düzenli aralıklarla günceller.
 3. **Arka Planda Yenileme'yi kontrol et** - Ayarlar → Genel → Arka Planda Uygulama Yenileme'ye git ve Joodle için açık olduğundan emin ol.
 4. **Cihazını yeniden başlat** - iPhone'unu yeniden başlatmak, Widget zaman çizelgelerini yenilemeye yardımcı olabilir.
@@ -14,7 +14,7 @@ order: 1
 
 **Widget güncellemeleri nasıl çalışır**:
 
-- Widget'lar, Joodle'yi açtığında otomatik olarak yenilenir.
+- Widget'lar, sen Joodle'ı açtığında veya Joodle'dan çıktığında otomatik olarak yenilenir.
 - iOS, pili korumak için Widget yenileme zamanlamasını yönetir.
 - Rastgele Karalama Widget'ı her gün farklı bir Joodle gösterir.
 - Farklı Widget boyutları farklı rastgele seçimler gösterebilir.
