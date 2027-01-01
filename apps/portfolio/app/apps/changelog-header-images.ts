@@ -29,6 +29,16 @@ const moodViewOnIphone = {
   size: { width: 1080, height: 2348 },
 };
 
+const photoStripOnIphone = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.16_photo-strip_iphone.mp4",
+  size: { width: 1080, height: 2348 },
+};
+
+const photoCalendarOnIphone = {
+  src: "https://joodle.liyuxuan.dev/changelogs/2.16_photo-calendar_iphone.mp4",
+  size: { width: 1080, height: 2348 },
+};
+
 // Header images for changelog versions, organized by app ID. Keys must match the
 // changelog filename's version verbatim — `major.minor` for Joodle 2.12 onward, and
 // the original `major.minor.build` for releases that predate it.
@@ -37,6 +47,32 @@ const CHANGELOG_HEADER_IMAGES: Record<
   Record<string, (string | ChangelogHeaderImage)[]>
 > = {
   joodle: {
+    "2.16": [
+      {
+        ...photoStripOnIphone,
+        alt: "Pulling a paper strip down below the canvas while the photo falls into place behind the lines, in full color",
+        devices: {
+          id: "photo-strip",
+          iphone: photoStripOnIphone,
+          ipad: {
+            src: "https://joodle.liyuxuan.dev/changelogs/2.16_photo-strip_ipad.mp4",
+            size: { width: 1640, height: 1130 },
+          },
+        },
+      },
+      {
+        ...photoCalendarOnIphone,
+        alt: "A calendar with photo doodles, then the same pictures in a widget on the Home Screen",
+        devices: {
+          id: "photo-calendar",
+          iphone: photoCalendarOnIphone,
+          ipad: {
+            src: "https://joodle.liyuxuan.dev/changelogs/2.16_photo-calendar_ipad.mp4",
+            size: { width: 1640, height: 1130 },
+          },
+        },
+      },
+    ],
     "2.15": [
       {
         ...moodTrackingOnIphone,
