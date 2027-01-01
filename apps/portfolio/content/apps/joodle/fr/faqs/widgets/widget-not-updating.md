@@ -16,7 +16,7 @@ order: 1
 
 - Les widgets se rafraîchissent automatiquement quand vous ouvrez ou quittez Joodle.
 - iOS gère la fréquence de rafraîchissement pour économiser la batterie.
-- Le widget Doodle aléatoire affiche un Joodle différent chaque jour.
+- Le widget Joodle aléatoire affiche un Joodle différent chaque jour.
 - Les différentes tailles de widget peuvent afficher des sélections aléatoires différentes.
 
 **Problème connu :** iOS limite la fréquence de rafraîchissement des widgets. C’est une limitation Apple pour préserver la batterie. C’est un problème connu sur iOS 26 et une correction complète est encore en attente côté Apple.

@@ -1,6 +1,6 @@
 ---
 id: add-widgets
-title: Joodle Widget'larını Ana Ekranıma nasıl eklerim?
+title: Joodle Widget'larını nasıl eklerim?
 order: 0
 ---
 
@@ -14,11 +14,16 @@ order: 0
 6. Widget'ı istediğin yere yerleştir.
 7. **Bitti**'ye dokun.
 
+**Kilit Ekranına eklemek için:** Kilit Ekranına basılı tut, Özelleştir'e dokun, Kilit Ekranı'nı seç, saatin altındaki alana dokun ve Joodle'ı seç.
+
 **Kullanılabilir Widget'lar**:
 
-- **Bugün** - Bugünkü Joodle'yi gösterir.
-- **Rastgele Karalama** - Koleksiyonundan rastgele bir Joodle gösterir.
+- **Bugünkü Joodle** - Bugünkü çizimin. Kilit Ekranında yuvarlak ya da notunla birlikte geniş olarak görünür.
+- **Rastgele Joodle** - Koleksiyonundan rastgele bir çizim. Kilit Ekranında yuvarlak olarak da kullanılabilir.
+- **Bugünkü ruh hali** - Bugünkü ruh halinin yüzü. Kilit Ekranında yuvarlak olarak da kullanılabilir.
+- **Bu hafta, Bu ay** - Haftanın veya ayın çizimleri.
+- **Yıl ilerlemesi** - Yılın, noktalarla ya da çizimlerinle.
+- **Ruh halleri, Ruh haline göre** - Haftan, ayın veya yılın; ruh hali yüzleriyle ya da ruh hallerinin renklerindeki çizimlerle.
 - **Yıl dönümü** - Bir sonraki yıl dönümü gününe geri sayım.
-- **Yıl Izgarası** - Yılının Joodle'lerinin küçük bir görünümü.
 
 **Not**: Widget'lar bir Joodle Pro özelliğidir. Ücretsiz kullanıcılar, yükseltmeye teşvik eden kilitli bir Widget görür.

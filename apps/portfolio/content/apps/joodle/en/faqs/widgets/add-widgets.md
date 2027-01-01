@@ -1,6 +1,6 @@
 ---
 id: add-widgets
-title: How do I add Joodle widgets to my Home Screen?
+title: How do I add Joodle widgets?
 order: 0
 ---
 
@@ -14,11 +14,16 @@ order: 0
 6. Position the widget where you want it.
 7. Tap **Done**.
 
+**To add one to your Lock Screen:** touch and hold the Lock Screen, tap Customize, choose Lock Screen, tap the row below the time and choose Joodle.
+
 **Available widgets**:
 
-- **Today** - Shows today's Joodle.
-- **Random Doodle** - Shows a random Joodle from your collection.
-- **Anniversary** - Countdown to your next anniversary day.
-- **Year Grid** - A mini view of your year's Joodles.
+- **Today's Joodle** - Today's doodle. On the Lock Screen round, or wide with your note.
+- **Random Joodle** - A random doodle from your collection. Also round on the Lock Screen.
+- **Today's Mood** - The face of today's mood. Also round on the Lock Screen.
+- **This Week, This Month** - Your doodles of the week or the month.
+- **Year Progress** - Your year as dots or doodles.
+- **Moods, by Mood** - A week, a month or the year as mood faces, or as doodles in the colors of your moods.
+- **Anniversary** - A countdown to your next anniversary day.
 
 **Note**: Widgets are a Joodle Pro feature. Free users will see a locked widget prompting them to upgrade.

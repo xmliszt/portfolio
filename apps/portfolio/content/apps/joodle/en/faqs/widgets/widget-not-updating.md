@@ -16,7 +16,7 @@ order: 1
 
 - Widgets refresh automatically when you open or leave Joodle.
 - iOS manages widget refresh timing to save battery.
-- The Random Doodle widget shows a different Joodle each day.
+- The Random Joodle widget shows a different Joodle each day.
 - Different widget sizes may show different random selections.
 
 **Known issue**: iOS limits how often widgets can refresh. This is an Apple limitation to preserve battery life. This is a known issue on iOS 26, and a full fix is still pending from Apple.

@@ -16,7 +16,7 @@ order: 1
 
 - Widget'lar, sen Joodle'ı açtığında veya Joodle'dan çıktığında otomatik olarak yenilenir.
 - iOS, pili korumak için Widget yenileme zamanlamasını yönetir.
-- Rastgele Karalama Widget'ı her gün farklı bir Joodle gösterir.
+- Rastgele Joodle Widget'ı her gün farklı bir Joodle gösterir.
 - Farklı Widget boyutları farklı rastgele seçimler gösterebilir.
 
 **Bilinen sorun**: iOS, Widget'ların ne sıklıkta yenilenebileceğini sınırlar. Bu, pil ömrünü korumak için Apple'ın koyduğu bir sınırlamadır. iOS 26'da bilinen bir sorundur ve Apple'dan tam bir düzeltme hâlâ beklenmektedir.
