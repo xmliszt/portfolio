@@ -14,15 +14,15 @@ order: 0
 6. Widget'ı istediğin yere yerleştir.
 7. **Bitti**'ye dokun.
 
-**Kilit Ekranına eklemek için:** Kilit Ekranına basılı tut, Özelleştir'e dokun, Kilit Ekranı'nı seç, saatin altındaki alana dokun ve Joodle'ı seç.
+**Kilit Ekranına eklemek için:** Kilit Ekranını basılı tut, Özelleştir'e dokun ve Kilit Ekranını seç. Saatin altındaki alana dokun ve Joodle'ı seç.
 
 **Kullanılabilir Widget'lar**:
 
-- **Bugünkü Joodle** - Bugünkü çizimin. Kilit Ekranında yuvarlak ya da notunla birlikte geniş olarak görünür.
+- **Bugünkü Joodle** - Bugünkü çizimin. Kilit Ekranında yuvarlak widget'ı ya da notunu da gösteren geniş widget'ı seçebilirsin.
 - **Rastgele Joodle** - Koleksiyonundan rastgele bir çizim. Kilit Ekranında yuvarlak olarak da kullanılabilir.
-- **Bugünkü ruh hali** - Bugünkü ruh halinin yüzü. Kilit Ekranında yuvarlak olarak da kullanılabilir.
+- **Bugünkü ruh hali** - Bugünkü ruh halini yansıtan yüz. Kilit Ekranında yuvarlak olarak da kullanılabilir.
 - **Bu hafta, Bu ay** - Haftanın veya ayın çizimleri.
-- **Yıl ilerlemesi** - Yılın, noktalarla ya da çizimlerinle.
+- **Yıl ilerlemesi** - Yılını noktalarla ya da çizimlerinle gösterir.
 - **Ruh halleri, Ruh haline göre** - Haftan, ayın veya yılın; ruh hali yüzleriyle ya da ruh hallerinin renklerindeki çizimlerle.
 - **Yıl dönümü** - Bir sonraki yıl dönümü gününe geri sayım.
 

@@ -18,9 +18,9 @@ order: 0
 
 **Widgets disponibles :**
 
-- **Joodle d’aujourd’hui** - Votre dessin du jour. Sur l’écran verrouillé, il est rond, ou large avec votre note.
+- **Joodle d’aujourd’hui** - Votre dessin du jour. Sur l’écran verrouillé, vous avez le choix entre un widget rond et un widget large qui affiche aussi votre note.
 - **Joodle aléatoire** - Un dessin de votre collection, choisi au hasard. Existe aussi en version ronde sur l’écran verrouillé.
-- **Humeur du jour** - Le visage de votre humeur du jour. Existe aussi en version ronde sur l’écran verrouillé.
+- **Humeur du jour** - Un visage qui exprime votre humeur du jour. Existe aussi en version ronde sur l’écran verrouillé.
 - **Cette semaine, Ce mois-ci** - Vos dessins de la semaine ou du mois.
 - **Progression annuelle** - Votre année en points ou en dessins.
 - **Humeurs, selon l’humeur** - Une semaine, un mois ou l’année en visages d’humeur, ou en dessins aux couleurs de vos humeurs.
