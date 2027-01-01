@@ -6,7 +6,7 @@ order: 2
 
 **Si la synchronisation iCloud est activée :** vos Joodles et leurs photos sont stockés en sécurité dans iCloud et seront téléchargés automatiquement lorsque vous réinstallerez l’app et vous reconnecterez au même compte iCloud.
 
-**Si la synchronisation iCloud n’est pas activée :** vos Joodles sont stockés uniquement sur votre appareil. Réinstaller l’app supprimera vos données, sauf si vous créez une sauvegarde au préalable.
+**Si la synchronisation iCloud n’est pas activée :** vos Joodles et leurs photos sont stockés sur votre appareil. Réinstaller l’app les supprimera, sauf s’il existe une sauvegarde dans votre iCloud Drive.
 
 **Pour créer une sauvegarde :**
 

@@ -6,7 +6,7 @@ order: 2
 
 **If you have iCloud Sync enabled**: Your Joodles and their photos are safely stored in iCloud and will automatically download when you reinstall the app and sign into the same iCloud account.
 
-**If you don't have iCloud Sync enabled**: Your Joodles are stored only on your device. Reinstalling the app will delete your data unless you create a backup first.
+**If you don't have iCloud Sync enabled**: Your Joodles and their photos are stored on your device. Reinstalling the app will delete them unless there is a backup in your iCloud Drive.
 
 **To create a backup**:
 
