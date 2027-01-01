@@ -7,14 +7,14 @@ order: 0
 **Pour ajouter un widget Joodle :**
 
 1. Faites un appui long sur l’écran d’accueil jusqu’à ce que les apps bougent.
-2. Touchez le bouton **+** en haut.
+2. Touchez le bouton en haut à gauche, puis **Ajouter un widget**.
 3. Recherchez **Joodle**.
 4. Choisissez un style et une taille de widget.
 5. Touchez **Ajouter le widget**.
 6. Placez le widget où vous voulez.
-7. Touchez **OK**.
+7. Touchez la coche ou **OK** en haut à droite.
 
-**Pour en ajouter un à l’écran verrouillé :** maintenez le doigt sur l’écran verrouillé, touchez Personnaliser, choisissez Écran verrouillé, touchez la zone sous l’heure, puis choisissez Joodle.
+**Pour en ajouter un à l’écran verrouillé :** maintenez le doigt sur l’écran verrouillé, touchez **Personnaliser**, puis **Ajouter des widgets**. Trouvez **Joodle**, puis touchez le widget ou faites-le glisser sur l’écran verrouillé.
 
 **Widgets disponibles :**
 

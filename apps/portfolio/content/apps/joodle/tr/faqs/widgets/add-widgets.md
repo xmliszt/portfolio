@@ -7,14 +7,14 @@ order: 0
 **Joodle Widget'ı eklemek için**:
 
 1. Uygulamalar titremeye başlayana kadar Ana Ekrana basılı tut.
-2. Üst köşedeki **+** düğmesine dokun.
+2. Sol üst köşedeki düğmeye, ardından **Araç Takımı Ekle**'ye dokun.
 3. **Joodle**'yi ara.
 4. Bir Widget stili ve boyutu seç.
-5. **Widget Ekle**'ye dokun.
+5. **Araç Takımı Ekle**'ye dokun.
 6. Widget'ı istediğin yere yerleştir.
-7. **Bitti**'ye dokun.
+7. Sağ üst köşedeki onay işaretine veya **Bitti**'ye dokun.
 
-**Kilit Ekranına eklemek için:** Kilit Ekranını basılı tut, Özelleştir'e dokun ve Kilit Ekranını seç. Saatin altındaki alana dokun ve Joodle'ı seç.
+**Kilit Ekranına eklemek için:** Kilit Ekranını basılı tut, **Özelleştir**'e, ardından **Araç Takımı Ekle**'ye dokun. **Joodle**'ı bul ve widget'a dokun ya da widget'ı Kilit Ekranına sürükle.
 
 **Kullanılabilir Widget'lar**:
 

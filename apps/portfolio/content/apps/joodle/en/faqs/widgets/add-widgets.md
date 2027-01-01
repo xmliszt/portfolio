@@ -7,14 +7,14 @@ order: 0
 **To add a Joodle widget**:
 
 1. Long press on your Home Screen until apps start wiggling.
-2. Tap the **+** button in the top corner.
+2. Tap the button in the top left corner, then **Add Widget**.
 3. Search for **Joodle**.
 4. Choose a widget style and size.
 5. Tap **Add Widget**.
 6. Position the widget where you want it.
-7. Tap **Done**.
+7. Tap the checkmark or **Done** in the top right corner.
 
-**To add one to your Lock Screen:** touch and hold the Lock Screen, tap Customize, choose Lock Screen, tap the row below the time and choose Joodle.
+**To add one to your Lock Screen:** long press on the Lock Screen, tap **Customize**, then **Add Widgets**, find **Joodle**, and tap or drag the widget onto the Lock Screen.
 
 **Available widgets**:
 
