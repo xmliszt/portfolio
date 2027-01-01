@@ -6,7 +6,7 @@ order: 2
 
 **iCloud eşitlemesi açıksa**: Joodle'ların, fotoğraflarıyla birlikte iCloud'da güvenle saklanır ve uygulamayı yeniden yükleyip aynı iCloud hesabına giriş yaptığında otomatik olarak indirilir.
 
-**iCloud eşitlemesi kapalıysa**: Joodle'ların, fotoğraflarıyla birlikte cihazında saklanır. iCloud Drive'ında bir yedek yoksa uygulamayı yeniden yüklemek bunları siler.
+**iCloud eşitlemesi kapalıysa**: Joodle'ların, fotoğraflarıyla birlikte cihazında saklanır. Uygulamayı yeniden yüklemek bunları siler; yalnızca iCloud Drive'ındaki bir yedekten geri yükleyebilirsin.
 
 **Yedek oluşturmak için**:
 
