@@ -74,33 +74,33 @@ const joodleGalleries = [
         alt: "A calendar of daily doodles with a cat entry open",
       },
       {
-        file: "02-moods",
+        file: "02-photos",
+        alt: "An orange dog doodle drawn over a cloud in a photo, with a paper strip below the canvas",
+      },
+      {
+        file: "03-moods",
         alt: "A calendar in mood colors above a film strip set to Good",
       },
       {
-        file: "03-stickers",
+        file: "04-stickers",
         alt: "A Messages conversation with doodles sent as stickers",
       },
-      { file: "04-drawing", alt: "An orange cat doodle on the drawing canvas" },
+      { file: "05-drawing", alt: "An orange cat doodle on the drawing canvas" },
       {
-        file: "05-auto-trace",
-        alt: "An orange outline traced around a piece of fruit in a photo",
+        file: "06-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a faint photo, with a paper strip below the canvas",
       },
       {
-        file: "06-sticker-pack",
+        file: "07-sticker-pack",
         alt: "A sticker pack with a flower doodle shown as an outlined sticker",
       },
       {
-        file: "07-reminders",
+        file: "08-reminders",
         alt: "A bicycle doodle for 25 December with a countdown and an alarm button",
       },
       {
-        file: "08-widgets",
+        file: "09-widgets",
         alt: "Doodle widgets on the Home Screen, Lock Screen, and StandBy",
-      },
-      {
-        file: "09-rainbow",
-        alt: "A colorful calendar with a purple flower entry open",
       },
       {
         file: "10-share",
@@ -118,35 +118,39 @@ const joodleGalleries = [
         alt: "A calendar of daily doodles beside an open cat entry",
       },
       {
-        file: "02-moods",
+        file: "02-photos",
+        alt: "An orange dog doodle drawn over a cloud in a photo, with a paper strip beside the canvas",
+      },
+      {
+        file: "03-moods",
         alt: "A calendar in mood colors beside a cat entry and a film strip set to Good",
       },
       {
-        file: "03-drawing",
+        file: "04-drawing",
         alt: "An orange cat doodle on the expanded drawing canvas",
       },
       {
-        file: "04-auto-trace",
-        alt: "An orange outline traced around a piece of fruit in a photo",
+        file: "05-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a faint photo, with a paper strip beside the canvas",
       },
       {
-        file: "05-sticker-pack",
+        file: "06-sticker-pack",
         alt: "A sticker pack beside a flower doodle shown as an outlined sticker",
       },
       {
-        file: "06-reminders",
+        file: "07-reminders",
         alt: "A calendar beside a bicycle doodle for 25 December with a countdown and an alarm button",
       },
       {
-        file: "07-widgets",
+        file: "08-widgets",
         alt: "Doodle widgets on the Home Screen and Lock Screen",
       },
       {
-        file: "08-rainbow",
+        file: "09-rainbow",
         alt: "A colorful calendar beside an open purple flower entry",
       },
       {
-        file: "09-share",
+        file: "10-share",
         alt: "The Share screen with Day, Week, Month, and Year options and a preview of a bicycle doodle",
       },
     ],
@@ -163,7 +167,7 @@ const joodleGalleries = [
       { file: "02-canvas", alt: "An orange cat doodle on the drawing canvas" },
       {
         file: "03-trace",
-        alt: "An orange outline traced over a coffee cup in a photo",
+        alt: "An orange outline traced over a coffee cup in a photo, with a paper strip beside the canvas",
       },
       {
         file: "04-moods",
@@ -271,7 +275,7 @@ const apps: Record<string, AppData> = {
       ({ device, folder, aspectRatio, screenshots }) => ({
         device,
         screenshots: screenshots.map(({ file, alt, ...screenshot }) => ({
-          url: `/apps/joodle/store/2.15/${folder}/${file}.webp`,
+          url: `/apps/joodle/store/2.16/${folder}/${file}.webp`,
           alt: `${alt} on ${device}`,
           aspectRatio,
           ...screenshot,
