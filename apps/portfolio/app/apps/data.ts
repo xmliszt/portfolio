@@ -58,10 +58,17 @@ export type AppData = {
   screenshotGalleries?: ScreenshotGallery[];
   appClipUrl?: string;
   keywords?: string[];
-  ogImages?: string[];
-  ogImagesTwitter?: string[];
+  ogImages?: { url: string; alt: string }[];
+  ogImagesTwitter?: { url: string; alt: string }[];
   productHuntEmbed?: string;
 };
+
+const joodleShareImages = [
+  {
+    url: "https://joodle.liyuxuan.dev/socials/joodle-og-2.16.png",
+    alt: "Joodle: colorful doodles and photo doodles around the app icon",
+  },
+];
 
 const joodleGalleries = [
   {
@@ -322,13 +329,8 @@ const apps: Record<string, AppData> = {
         },
       ],
     },
-    ogImages: [
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG%20-%20Linkedin.jpg",
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG.jpg",
-    ],
-    ogImagesTwitter: [
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG%20-%20Twitter.jpg",
-    ],
+    ogImages: joodleShareImages,
+    ogImagesTwitter: joodleShareImages,
     productHuntEmbed: `<a href="https://www.producthunt.com/products/joodle-journaling-with-doodle?embed=true&amp;utm_source=badge-top-post-badge&amp;utm_medium=badge&amp;utm_campaign=badge-joodle" target="_blank" rel="noopener noreferrer"><img alt="Joodle - Turn years of memories into personal doodles | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1058014&amp;theme=light&amp;period=daily&amp;t=1767600498155"></a>`,
   },
 };
