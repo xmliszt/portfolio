@@ -10,8 +10,10 @@ order: 0
 2. Make sure it has a drawing or note.
 3. Tap the **share icon** (↑) in the header.
 4. Swipe left/right to browse different card styles.
-5. Tap **Share Card**.
+5. Tap **Share**.
 6. Choose where to share (Messages, Instagram, Save to Photos, etc.).
+
+To share a whole week, month or year, choose **Week**, **Month** or **Year** on the share screen. If a week or month has doodles on photos, its last card, **Photo Roll**, shows them as strips of film. If a day has more than one doodle, swipe it up or down on the other week and month cards to choose the one you share.
 
 **Available card styles**:
 
