@@ -5,6 +5,7 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const ko = {
   locale: "ko",
   decorations: {
+    kumquat: { label: "금귤나무 흔들기" },
     "christmas-tree": { label: "크리스마스트리: 불 켜기" },
     present: { label: "선물: 살짝 흔들기" },
     stockings: { label: "양말: 방울 울리기" },

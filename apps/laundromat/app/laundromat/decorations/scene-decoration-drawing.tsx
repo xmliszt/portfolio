@@ -1,4 +1,6 @@
+import { getFacePlane } from "@/lib/laundromat/get-face-plane";
 import type { IsoProjection } from "@/lib/laundromat/project-iso-point";
+import { projectIsoPoint } from "@/lib/laundromat/project-iso-point";
 import type {
   SceneConfig,
   SceneDecoration,
@@ -8,16 +10,20 @@ import { ChristmasTreeDrawing } from "./christmas-tree-drawing";
 import { CobwebDrawing } from "./cobweb-drawing";
 import { GarlandDrawing } from "./garland-drawing";
 import { GhostDrawing } from "./ghost-drawing";
+import { GoatPaperCut } from "./goat-paper-cut";
 import { HollyDrawing } from "./holly-drawing";
+import { KumquatDrawing } from "./kumquat-drawing";
 import { PoinsettiaDrawing } from "./poinsettia-drawing";
 import { PresentDrawing } from "./present-drawing";
 import { PumpkinDrawing } from "./pumpkin-drawing";
+import { SilkLantern } from "./silk-lantern";
 import { SkeletonDrawing } from "./skeleton-drawing";
 import { SnowflakesDrawing } from "./snowflakes-drawing";
 import { SnowmanDrawing } from "./snowman-drawing";
 import { StockingsDrawing } from "./stockings-drawing";
 
 type SceneDecorationDrawingProps = {
+  nightOpacity?: number;
   reaction?: number;
   object: SceneDecoration;
   projection: IsoProjection;
@@ -27,6 +33,73 @@ type SceneDecorationDrawingProps = {
 export function SceneDecorationDrawing(props: SceneDecorationDrawingProps) {
   const { object, projection, details } = props;
   switch (object.kind) {
+    case "lantern-pair": {
+      const { position, size } = object;
+      return (
+        <g
+          data-lm-decoration={object.id}
+          className="[&_*]:[vector-effect:non-scaling-stroke]"
+        >
+          {[position.x + 0.56, position.x + size.w - 0.54].map((x) => {
+            const center = projectIsoPoint({
+              point: { x, y: position.y + 0.37, z: position.z + 0.79 },
+              projection,
+            });
+            return (
+              <g
+                key={x}
+                transform={`translate(${center.x} ${center.y}) scale(${projection.unit * 0.0086})`}
+              >
+                <SilkLantern nightOpacity={props.nightOpacity ?? 0} />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+    case "goat-cut": {
+      const { position, size } = object;
+      const face = getFacePlane({
+        plane: "side",
+        origin: {
+          x: position.x + size.w,
+          y: position.y + size.d / 2,
+          z: position.z + size.h / 2,
+        },
+        projection,
+      });
+      return (
+        <g
+          data-lm-decoration={object.id}
+          transform={`${face.transform} scale(${(projection.unit * size.d) / 100})`}
+        >
+          <GoatPaperCut />
+        </g>
+      );
+    }
+    case "kumquat": {
+      const { position, size } = object;
+      const center = projectIsoPoint({
+        point: {
+          x: position.x + size.w / 2,
+          y: position.y + size.d / 2,
+          z: position.z,
+        },
+        projection,
+      });
+      return (
+        <g
+          data-lm-decoration={object.id}
+          className="[&_*]:[vector-effect:non-scaling-stroke]"
+          transform={`translate(${center.x} ${center.y}) scale(${(projection.unit * size.h) / 198})`}
+        >
+          <KumquatDrawing
+            reaction={props.reaction}
+            reactionSettings={details.decorationReaction}
+          />
+        </g>
+      );
+    }
     case "ghost":
       return (
         <GhostDrawing

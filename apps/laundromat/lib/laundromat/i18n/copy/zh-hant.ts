@@ -5,6 +5,7 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const zhHant = {
   locale: "zh-Hant",
   decorations: {
+    kumquat: { label: "搖一搖金桔樹" },
     "christmas-tree": { label: "聖誕樹：點亮彩燈" },
     present: { label: "禮物：輕輕搖一搖" },
     stockings: { label: "聖誕襪：搖響鈴鐺" },

@@ -16,9 +16,12 @@ export function hasFlatFront(kind: SceneObject["kind"]) {
     case "cobweb":
     case "christmas-tree":
     case "present":
+    case "lantern-pair":
+    case "goat-cut":
     case "garland":
     case "stockings":
     case "snowflakes":
+    case "kumquat":
     case "poinsettia":
     case "snowman":
     case "holly":

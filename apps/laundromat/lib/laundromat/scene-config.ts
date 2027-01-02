@@ -40,6 +40,9 @@ export type SceneDecoration = Placement & { paintAfter?: string } & (
     | { kind: "cobweb"; plane: "front" | "side" | "corner" }
     | { kind: "christmas-tree"; potted: boolean }
     | { kind: "present"; wrap: "red" | "green" | "cream" }
+    | { kind: "lantern-pair" }
+    | { kind: "goat-cut" }
+    | { kind: "kumquat" }
     | { kind: "garland" }
     | { kind: "stockings" }
     | { kind: "snowflakes" }

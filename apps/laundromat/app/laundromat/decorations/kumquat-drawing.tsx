@@ -1,10 +1,21 @@
+import type { SceneConfig } from "@/lib/laundromat/scene-config";
+
 import { useDecorationPose } from "./use-decoration-pose";
-type KumquatDrawingProps = { reaction?: number; durationMs: number };
+type KumquatDrawingProps = {
+  reaction?: number;
+  reactionSettings: SceneConfig["details"]["decorationReaction"];
+};
 export function KumquatDrawing(props: KumquatDrawingProps) {
-  const { pose, progress, reducedMotion } = useDecorationPose(props);
+  const { pose, progress, reducedMotion } = useDecorationPose({
+    reaction: props.reaction,
+    durationMs: props.reactionSettings.durationMs,
+  });
   const angle = reducedMotion
     ? 0
-    : Math.sin(progress * Math.PI * 3) * pose * 12;
+    : Math.sin(progress * Math.PI * 3) *
+      pose *
+      props.reactionSettings.strength *
+      12;
 
   return (
     <g

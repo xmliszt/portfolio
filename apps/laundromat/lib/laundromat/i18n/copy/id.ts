@@ -10,6 +10,7 @@ type Machine = { kind: MachineKind; number: number };
 export const id = {
   locale: "id",
   decorations: {
+    kumquat: { label: "Goyangkan pohon kumkuat" },
     "christmas-tree": { label: "Pohon Natal: nyalakan lampunya" },
     present: { label: "Kado: goyangkan sedikit" },
     stockings: { label: "Kaus kaki Natal: bunyikan loncengnya" },
