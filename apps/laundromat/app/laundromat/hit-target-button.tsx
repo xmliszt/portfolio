@@ -27,7 +27,11 @@ export function HitTargetButton(props: HitTargetButtonProps) {
       data-hit-target={props.laidOut.object.id}
       aria-label={props.label}
       aria-pressed={props.pressed}
-      className="absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+      className={
+        props.laidOut.object.kind === "kumquat"
+          ? "absolute cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-[var(--lm-ink-hi)] focus-visible:[clip-path:none!important]"
+          : "absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+      }
       style={{
         left: bounds.x,
         top: bounds.y,

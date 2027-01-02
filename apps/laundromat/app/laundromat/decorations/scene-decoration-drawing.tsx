@@ -40,17 +40,20 @@ export function SceneDecorationDrawing(props: SceneDecorationDrawingProps) {
           data-lm-decoration={object.id}
           className="[&_*]:[vector-effect:non-scaling-stroke]"
         >
-          {[position.x + 0.56, position.x + size.w - 0.54].map((x) => {
+          {[position.x + 1.17, position.x + size.w - 0.14].map((x, index) => {
             const center = projectIsoPoint({
-              point: { x, y: position.y + 0.37, z: position.z + 0.79 },
+              point: { x, y: position.y + 0.32, z: position.z + 0.7 },
               projection,
             });
             return (
               <g
                 key={x}
-                transform={`translate(${center.x} ${center.y}) scale(${projection.unit * 0.0086})`}
+                transform={`translate(${center.x} ${center.y}) scale(${projection.unit * 0.0078})`}
               >
-                <SilkLantern nightOpacity={props.nightOpacity ?? 0} />
+                <SilkLantern
+                  overhang={index === 0}
+                  nightOpacity={props.nightOpacity ?? 0}
+                />
               </g>
             );
           })}

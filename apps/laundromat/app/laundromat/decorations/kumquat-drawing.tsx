@@ -96,15 +96,20 @@ export function KumquatDrawing(props: KumquatDrawingProps) {
         [-40, -117, 10],
         [38, -116, -13],
       ].map(([x, y, a]) => (
-        <g key={x} transform={`translate(${x} ${y}) rotate(${a + angle})`}>
-          <path d="M-7 16L0 0L7 16" fill="none" stroke="#ebaf50" />
-          <path d="M-10 16H10V49H-10Z" fill="#df3626" stroke="#98241f" />
-          <path d="M-10 16Q0 30 10 16" fill="#f85238" stroke="#ffa85a" />
-          <path
-            d="M0 26L6 32L0 38L-6 32Z"
-            fill={pose > 0 ? "#fff4c1" : "#ffd074"}
-            stroke="none"
-          />
+        <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
+          <g
+            className="motion-reduce:transform-none"
+            transform={`rotate(${angle})`}
+          >
+            <path d="M-7 16L0 0L7 16" fill="none" stroke="#ebaf50" />
+            <path d="M-10 16H10V49H-10Z" fill="#df3626" stroke="#98241f" />
+            <path d="M-10 16Q0 30 10 16" fill="#f85238" stroke="#ffa85a" />
+            <path
+              d="M0 26L6 32L0 38L-6 32Z"
+              fill={pose > 0 ? "#fff4c1" : "#ffd074"}
+              stroke="none"
+            />
+          </g>
         </g>
       ))}
     </g>

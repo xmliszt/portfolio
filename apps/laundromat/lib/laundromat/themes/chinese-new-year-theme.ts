@@ -53,8 +53,8 @@ export const chineseNewYearTheme = {
   objects: [
     {
       id: "new-year-pair",
-      position: { x: 1.2, y: 0.02, z: 6.1 },
-      size: { w: 3.1, d: 0.78, h: 1.85 },
+      position: { x: 6.93, y: 0.02, z: 6.1 },
+      size: { w: 2.61, d: 0.78, h: 1.85 },
       kind: "lantern-pair",
     },
     {
@@ -76,8 +76,8 @@ export const chineseNewYearTheme = {
       {
         kind: "kumquat",
         id: "new-year-bedroom-tree",
-        position: { x: 3, y: 0.4, z: 0 },
-        size: { w: 0.7, d: 0.7, h: 1.03 },
+        position: { x: 2.96, y: 0.36, z: 0 },
+        size: { w: 0.78, d: 0.78, h: 1.03 },
       },
     ],
   },
