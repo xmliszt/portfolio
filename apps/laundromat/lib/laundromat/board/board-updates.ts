@@ -1,4 +1,5 @@
 export const BOARD_UPDATE_IDS = [
+  "chinese-new-year-station",
   "chinese-new-year",
   "christmas-theme",
   "visitor-bookshelf",
@@ -50,6 +51,7 @@ export type BoardTag = (typeof BOARD_TAGS)[number];
 
 /** Every change the board can show, newest first, with its tag and the day it shipped as `YYYY-MM-DD`. */
 export const BOARD_UPDATES = [
+  { id: "chinese-new-year-station", tag: "tv", date: "2027-01-02" },
   { id: "chinese-new-year", tag: "room", date: "2027-01-02" },
   { id: "christmas-theme", tag: "room", date: "2026-11-17" },
   { id: "visitor-bookshelf", tag: "room", date: "2026-11-13" },

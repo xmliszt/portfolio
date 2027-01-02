@@ -1,7 +1,15 @@
 import { useId } from "react";
 
+import { HOOK_Y } from "@/lib/laundromat/decorations/get-lantern-centers";
 import { mixHexColors } from "@/lib/laundromat/mix-hex-colors";
-type SilkLanternProps = { id: string; overhang: boolean; nightOpacity: number };
+import type { ScreenPoint } from "@/lib/laundromat/project-iso-point";
+
+type SilkLanternProps = {
+  id: string;
+  anchor: ScreenPoint;
+  nightOpacity: number;
+};
+
 export function SilkLantern(props: SilkLanternProps) {
   const id = useId();
 
@@ -32,23 +40,17 @@ export function SilkLantern(props: SilkLanternProps) {
         </radialGradient>
       </defs>
       <path
-        d={props.overhang ? "M-31 -138v-16L0 -99" : "M39 -104v-16L0 -99"}
+        d={`M0 ${HOOK_Y}L${props.anchor.x} ${props.anchor.y}v16Z`}
         stroke="#b78c56"
         fill="none"
         strokeWidth="1.1"
       />
-      <path
-        d={props.overhang ? "M-31 -138L0 -99" : "M39 -106L0 -99"}
-        stroke="#b78c56"
-      />
-      <circle
-        cx={props.overhang ? -31 : 39}
-        cy={props.overhang ? -154 : -119}
-        r="3"
-        fill="#dca755"
-      />
-      <g data-lm-lantern={props.id} style={{ transformOrigin: "0px -99px" }}>
-        <path d="M0 -99v23" stroke="#b78c56" strokeWidth="1.1" />
+      <circle cx={props.anchor.x} cy={props.anchor.y} r="3" fill="#dca755" />
+      <g
+        data-lm-lantern={props.id}
+        style={{ transformOrigin: `0px ${HOOK_Y}px` }}
+      >
+        <path d={`M0 ${HOOK_Y}V-76`} stroke="#b78c56" strokeWidth="1.1" />
         <circle
           opacity={props.nightOpacity}
           r="111"

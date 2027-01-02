@@ -1,4 +1,7 @@
-import { getLanternCenters } from "@/lib/laundromat/decorations/get-lantern-centers";
+import {
+  getLanternCenters,
+  LANTERN_SCALE,
+} from "@/lib/laundromat/decorations/get-lantern-centers";
 import { getFacePlane } from "@/lib/laundromat/get-face-plane";
 import type { IsoProjection } from "@/lib/laundromat/project-iso-point";
 import { projectIsoPoint } from "@/lib/laundromat/project-iso-point";
@@ -41,15 +44,15 @@ export function SceneDecorationDrawing(props: SceneDecorationDrawingProps) {
           data-lm-decoration={object.id}
           className="[&_*]:[vector-effect:non-scaling-stroke]"
         >
-          {centers.map((center, index) => {
+          {centers.map((center) => {
             return (
               <g
                 key={center.id}
-                transform={`translate(${center.x} ${center.y}) scale(${projection.unit * 0.0078})`}
+                transform={`translate(${center.x} ${center.y}) scale(${projection.unit * LANTERN_SCALE})`}
               >
                 <SilkLantern
                   id={center.id}
-                  overhang={index === 0}
+                  anchor={center.anchor}
                   nightOpacity={props.nightOpacity ?? 0}
                 />
               </g>

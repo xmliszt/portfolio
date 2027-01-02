@@ -443,6 +443,10 @@ export const it = {
       board: "bacheca",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio del Capodanno cinese",
+        body: "Con il tema Capodanno cinese, accendi la TV per ascoltare i ritmi lo-fi di hanamoni.",
+      },
       "chinese-new-year": {
         title: "capodanno cinese",
         body: "Scegli il tema Capodanno cinese e tocca il kumquat per far oscillare le buste rosse. Tocca la capra di carta sulla finestra per sentirla belare.",
@@ -617,6 +621,7 @@ export const it = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Capodanno cinese",
       halloween: "halloween",
       christmas: "natale",
       "rainy-cafe": "caffè sotto la pioggia",

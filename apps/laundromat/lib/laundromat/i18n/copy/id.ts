@@ -437,6 +437,10 @@ export const id = {
       board: "papan",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio Tahun Baru Imlek",
+        body: "Nyalakan TV di tema Tahun Baru Imlek untuk mendengarkan musik lo-fi dari hanamoni.",
+      },
       "chinese-new-year": {
         title: "tahun baru imlek",
         body: "Pilih tema Tahun Baru Imlek dan ketuk pohon kumkuat untuk menggoyangkan angpau. Ketuk kambing kertas di jendela untuk mendengar embikannya.",
@@ -611,6 +615,7 @@ export const id = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Tahun Baru Imlek",
       halloween: "halloween",
       christmas: "natal",
       "rainy-cafe": "kafe saat hujan",

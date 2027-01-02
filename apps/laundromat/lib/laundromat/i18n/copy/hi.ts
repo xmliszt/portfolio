@@ -436,6 +436,10 @@ export const hi = {
       board: "बोर्ड",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "चीनी नव वर्ष का रेडियो",
+        body: "चीनी नव वर्ष थीम में टीवी चालू करके hanamoni. की लो-फ़ाई धुनें सुनें।",
+      },
       "chinese-new-year": {
         title: "चीनी नव वर्ष",
         body: "चीनी नव वर्ष थीम चुनकर लाल लिफ़ाफ़े हिलाने के लिए कुमक्वाट के पेड़ पर टैप करें। खिड़की पर लगी कागज़ की बकरी को छूकर उसकी मिमियाहट सुनें।",
@@ -610,6 +614,7 @@ export const hi = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "चीनी नव वर्ष",
       halloween: "हैलोवीन",
       christmas: "क्रिसमस",
       "rainy-cafe": "बारिश वाला कैफ़े",

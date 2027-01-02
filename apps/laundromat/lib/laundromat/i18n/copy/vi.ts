@@ -425,6 +425,10 @@ export const vi = {
       board: "bảng tin",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio Tết Nguyên đán Trung Quốc",
+        body: "Bật TV trong chủ đề Tết Nguyên đán Trung Quốc để nghe nhạc lo-fi của hanamoni.",
+      },
       "chinese-new-year": {
         title: "tết nguyên đán trung quốc",
         body: "Chọn chủ đề Tết Nguyên đán Trung Quốc và chạm vào cây quất để các bao lì xì đung đưa. Chạm vào chú dê giấy trên cửa sổ để nghe tiếng kêu.",
@@ -599,6 +603,7 @@ export const vi = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Tết Nguyên đán Trung Quốc",
       halloween: "halloween",
       christmas: "giáng sinh",
       "rainy-cafe": "quán cà phê ngày mưa",

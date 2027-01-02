@@ -399,6 +399,10 @@ export const tr = {
       board: "pano",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "Çin Yeni Yılı radyosu",
+        body: "Çin Yeni Yılı temasında televizyonu açıp hanamoni. imzalı lo-fi müziği dinleyin.",
+      },
       "chinese-new-year": {
         title: "çin yeni yılı",
         body: "Çin Yeni Yılı temasını seç ve kırmızı zarfları sallamak için kamkat ağacına dokun. Melemesini duymak için camdaki kâğıt keçiye dokun.",
@@ -573,6 +577,7 @@ export const tr = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Çin Yeni Yılı",
       halloween: "cadılar bayramı",
       christmas: "yılbaşı",
       "rainy-cafe": "yağmurlu kafe",
