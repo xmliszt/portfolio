@@ -42,6 +42,8 @@ export function parseThemeSchedule(value: unknown): ThemeSchedule | undefined {
       startYear > 9999)
   )
     return undefined;
+  if (value.themeId === "chinese-new-year" && startYear === undefined)
+    return undefined;
   try {
     new Intl.DateTimeFormat("en", { timeZone: value.timeZone });
   } catch {

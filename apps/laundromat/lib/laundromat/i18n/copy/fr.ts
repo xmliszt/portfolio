@@ -441,6 +441,10 @@ export const fr = {
       board: "panneau",
     },
     updates: {
+      "chinese-new-year": {
+        title: "nouvel an chinois",
+        body: "Choisissez le thème Nouvel An chinois et touchez le kumquat pour faire bouger les enveloppes rouges.",
+      },
       "christmas-theme": {
         title: "noël dans les pièces",
         body: "Choisissez Noël dans les thèmes ou activez le mode saisonnier pour suivre les occasions. Avec le thème Noël, allumez la télé pour une cheminée de Noël en direct ; touchez le sapin, les cadeaux et les chaussettes pour une petite surprise.",

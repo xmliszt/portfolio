@@ -1,6 +1,6 @@
 # Laundromat themes
 
-Themes live in `apps/laundromat/lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`) and Christmas (`christmas`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
+Themes live in `apps/laundromat/lib/laundromat/themes/themes.ts`. The registry supplies the picker, runtime configuration and lab choices. Default (`classic`), Linen (`light`), Halloween (`halloween`), Christmas (`christmas`) and Chinese New Year (`chinese-new-year`) are shipped themes. Stored IDs are retained for existing preferences. Halloween is scheduled for October 15 through November 2, UTC. Christmas is scheduled for December 1 through January 6, UTC.
 
 `ThemeDefinition` contains a thumbnail, color scheme, dialog shadows, token, lighting and object-detail overrides, additional scene objects and hamper-room overrides. `applySceneTheme` composes these with `sceneConfig` and `bedroomConfig`. Nested bedroom fields replace that whole field; spread the base field when changing just one property. Additional objects cannot replace existing object IDs, so a theme cannot replace a washer that is running.
 
@@ -18,7 +18,7 @@ Preferences synchronize across tabs. Unrecognized saved IDs use Seasonal. Storag
 
 Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS. The app reads schedules as `laundro_cafe_app` through `APP_DATABASE_URL`. Administrators manage schedules through SQL.
 
-Apply `20270102090000_laundromat_theme_start_year.sql` before deploying the reader that selects `start_year`. A null year repeats annually. Set a year to run once, starting in that year and ending in the next year if the period crosses January. Deploy the reader before enabling dated rows.
+Apply `20270102090000_laundromat_theme_start_year.sql` before deploying the reader that selects `start_year`. A null year repeats annually except for Chinese New Year, which requires a year. Set a year to run once, starting in that year and ending in the next year if the period crosses January. For a staged rollout, run the first database push from the release before the dated seed (779cdf13). Deploy the reader before enabling dated rows. Disable dated rows before rolling back to an annual-only reader.
 
 The migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
 
@@ -54,3 +54,5 @@ In the lab, Time of day → Override controls both lighting and the toy-box sche
 A toy box already shown to a visitor plays its full exit animation when that visitor returns after closing time, including after midnight. Hidden tabs pause the exit animation. Fresh visits outside the delivery window start without a box. Departure has ignition, hover and launch sound cues through the existing sound board, including mute support.
 
 Tap or keyboard-activate Halloween decorations: the skeleton holds a shy pose, pumpkins wobble and brighten, and the ghost flutters with a surprised mouth. The hamper-room lantern also reacts. Each uses a generated sound through the existing sound board and master mute, with a synthesized fallback while samples load. Objects → Decoration reaction controls duration, strength and sound volume. Reactions stop when the tab is hidden; reduced motion uses a held pose without interpolation. Decorations have accessible button labels and no hover tooltips.
+
+Chinese New Year (`chinese-new-year`) adds two lanterns over the dryers and a paper goat on the window. Tap either room’s kumquat to swing the packets and hear the leaves rustle. Reduced motion highlights the seals instead. After deploying the picker and dated schedule reader, apply `20270102093000_laundromat_chinese_new_year.sql` for February 5 through 20, 2027 UTC. Later lunar years need separate dates and artwork.

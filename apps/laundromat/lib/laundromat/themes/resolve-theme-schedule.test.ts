@@ -230,3 +230,10 @@ test("invalid years cannot turn a dated event into an annual one", () => {
       undefined
     );
 });
+
+test("Chinese New Year cannot repeat when an older server omits the year", () => {
+  const annual = buildSchedule({ themeId: "chinese-new-year" });
+  assert.equal(parseThemeSchedule(annual), undefined);
+  const dated = { ...annual, startYear: 2027 };
+  assert.deepEqual(parseThemeSchedule(dated), dated);
+});

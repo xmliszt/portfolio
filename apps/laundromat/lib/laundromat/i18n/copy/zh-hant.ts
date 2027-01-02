@@ -393,6 +393,10 @@ export const zhHant = {
       board: "告示板",
     },
     updates: {
+      "chinese-new-year": {
+        title: "春節",
+        body: "在主題中選擇「春節」，輕點金桔樹，看紅包擺動。",
+      },
       "christmas-theme": {
         title: "房間裡的聖誕節",
         body: "點開主題按鈕選擇聖誕節，或開啟季節模式，讓主題隨節日變化。使用聖誕節主題時，打開電視就能看到聖誕壁爐直播，點一點聖誕樹、禮物和聖誕襪，發現小驚喜。",

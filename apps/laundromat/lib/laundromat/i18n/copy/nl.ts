@@ -403,6 +403,10 @@ export const nl = {
       board: "bord",
     },
     updates: {
+      "chinese-new-year": {
+        title: "chinees nieuwjaar",
+        body: "Kies het thema Chinees Nieuwjaar en tik op de kumquatboom om de rode enveloppen te laten schommelen.",
+      },
       "christmas-theme": {
         title: "kerst in beide kamers",
         body: "Kies Kerst via de themaknop of zet Seizoensgebonden aan om speciale gelegenheden te volgen. Zet met het Kerst-thema de tv aan voor een live kerstopenhaard; tik op de boom, de cadeaus en de sokken voor een kleine verrassing.",

@@ -1,3 +1,4 @@
+import { hitTargetClasses } from "@/app/laundromat/hit-target-classes";
 import type { LaidOutObject } from "@/lib/laundromat/build-scene-layout";
 import { toClipPath } from "@/lib/laundromat/to-clip-path";
 
@@ -29,8 +30,8 @@ export function HitTargetButton(props: HitTargetButtonProps) {
       aria-pressed={props.pressed}
       className={
         props.laidOut.object.kind === "kumquat"
-          ? "absolute cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-[var(--lm-ink-hi)] focus-visible:[clip-path:none!important]"
-          : "absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+          ? hitTargetClasses.kumquat
+          : hitTargetClasses.default
       }
       style={{
         left: bounds.x,

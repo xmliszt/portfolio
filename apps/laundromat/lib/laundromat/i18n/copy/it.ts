@@ -441,6 +441,10 @@ export const it = {
       board: "bacheca",
     },
     updates: {
+      "chinese-new-year": {
+        title: "capodanno cinese",
+        body: "Scegli il tema Capodanno cinese e tocca il kumquat per far oscillare le buste rosse.",
+      },
       "christmas-theme": {
         title: "natale nelle stanze",
         body: "Scegli Natale dal pulsante dei temi oppure attiva Stagionale per seguire le ricorrenze. Con il tema Natale, accendi la TV per un camino natalizio in diretta; tocca l'albero, i regali e le calze per una piccola sorpresa.",
