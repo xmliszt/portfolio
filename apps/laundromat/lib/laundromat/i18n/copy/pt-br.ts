@@ -435,6 +435,10 @@ export const ptBR = {
       board: "mural",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "rádio de Ano-Novo Chinês",
+        body: "Ligue a TV no tema Ano-Novo Chinês para ouvir as batidas lo-fi de hanamoni.",
+      },
       "chinese-new-year": {
         title: "ano-novo chinês",
         body: "Escolha o tema Ano-Novo Chinês e toque na árvore de kumquat para balançar os envelopes vermelhos. Toque na cabra de papel na janela para ouvi-la balir.",
@@ -609,6 +613,7 @@ export const ptBR = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Ano-Novo Chinês",
       halloween: "halloween",
       christmas: "natal",
       "rainy-cafe": "café na chuva",

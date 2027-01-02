@@ -421,6 +421,10 @@ export const ja = {
       board: "掲示板",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "春節のラジオ",
+        body: "春節のテーマでテレビをつけると、hanamoni. のローファイビートが流れます。",
+      },
       "chinese-new-year": {
         title: "春節",
         body: "テーマで「春節」を選び、キンカンの木をタップすると赤いお年玉袋が揺れます。窓の切り絵のヤギをタップすると鳴き声が聞こえます。",
@@ -595,6 +599,7 @@ export const ja = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "春節",
       halloween: "ハロウィン",
       christmas: "クリスマス",
       "rainy-cafe": "雨のカフェ",

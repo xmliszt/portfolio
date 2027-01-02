@@ -443,6 +443,10 @@ export const fr = {
       board: "panneau",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio du Nouvel An chinois",
+        body: "Avec le thème Nouvel An chinois, allume la télé pour écouter les rythmes lo-fi de hanamoni.",
+      },
       "chinese-new-year": {
         title: "nouvel an chinois",
         body: "Choisissez le thème Nouvel An chinois et touchez le kumquat pour faire bouger les enveloppes rouges. Touchez la chèvre en papier sur la vitre pour l’entendre bêler.",
@@ -618,6 +622,7 @@ export const fr = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Nouvel An chinois",
       halloween: "halloween",
       christmas: "noël",
       "rainy-cafe": "café sous la pluie",

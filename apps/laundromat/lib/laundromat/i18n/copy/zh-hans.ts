@@ -396,6 +396,10 @@ export const zhHans = {
       board: "告示板",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "春节电台",
+        body: "在春节主题下打开电视，听听 hanamoni. 的低保真音乐。",
+      },
       "chinese-new-year": {
         title: "春节",
         body: "在主题中选择「春节」，轻点金桔树，看红包摆动。轻点窗上的剪纸羊，听它咩咩叫。",
@@ -570,6 +574,7 @@ export const zhHans = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "春节",
       halloween: "万圣节",
       christmas: "圣诞节",
       "rainy-cafe": "雨天咖啡馆",

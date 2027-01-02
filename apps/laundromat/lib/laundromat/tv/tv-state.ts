@@ -23,6 +23,7 @@ export const TV_STATION_IDS = [
   "dreamcore",
   "halloween",
   "christmas",
+  "chinese-new-year",
 ] as const;
 
 export type TvStationId = (typeof TV_STATION_IDS)[number];

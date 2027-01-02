@@ -417,6 +417,10 @@ export const pl = {
       board: "tablica",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio na Chiński Nowy Rok",
+        body: "Włącz telewizor w motywie Chiński Nowy Rok, by posłuchać muzyki lo-fi od hanamoni.",
+      },
       "chinese-new-year": {
         title: "chiński nowy rok",
         body: "Wybierz motyw Chiński Nowy Rok i dotknij kumkwatu, by poruszyć czerwonymi kopertami. Dotknij papierowej kozy na szybie, by usłyszeć jej meczenie.",
@@ -594,6 +598,7 @@ export const pl = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Chiński Nowy Rok",
       halloween: "halloween",
       christmas: "boże narodzenie",
       "rainy-cafe": "deszczowa kawiarnia",

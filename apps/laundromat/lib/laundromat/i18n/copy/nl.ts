@@ -405,6 +405,10 @@ export const nl = {
       board: "bord",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "radio voor Chinees Nieuwjaar",
+        body: "Zet de tv aan in het thema Chinees Nieuwjaar en luister naar de lo-fi beats van hanamoni.",
+      },
       "chinese-new-year": {
         title: "chinees nieuwjaar",
         body: "Kies het thema Chinees Nieuwjaar en tik op de kumquatboom om de rode enveloppen te laten schommelen. Tik op de papieren geit op het raam om haar te horen mekkeren.",
@@ -579,6 +583,7 @@ export const nl = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Chinees Nieuwjaar",
       halloween: "halloween",
       christmas: "kerst",
       "rainy-cafe": "regenachtig café",

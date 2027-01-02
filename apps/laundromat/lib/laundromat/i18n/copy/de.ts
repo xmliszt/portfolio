@@ -441,6 +441,10 @@ export const de = {
       board: "aushang",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "Radio zum chinesischen Neujahr",
+        body: "Schalte im Design „Chinesisches Neujahr“ den Fernseher ein, um Lo-Fi-Beats von hanamoni. zu hören.",
+      },
       "chinese-new-year": {
         title: "chinesisches neujahr",
         body: "Wähle das Thema Chinesisches Neujahr und tippe auf den Kumquatbaum, um die roten Umschläge zu bewegen. Tippe auf die Papierziege am Fenster, um sie meckern zu hören.",
@@ -615,6 +619,7 @@ export const de = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "Chinesisches Neujahr",
       halloween: "halloween",
       christmas: "weihnachten",
       "rainy-cafe": "café im regen",
