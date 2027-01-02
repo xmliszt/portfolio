@@ -10,15 +10,17 @@ The themed entry keeps its React identity when the theme changes. Its laundry, n
 
 The top-right theme button opens a Seasonal switch followed by the theme cards. The active theme is always selected in the cards. Seasonal uses the active supported schedule, or Default when none applies. Missing backend configuration, invalid responses and network failures also use Default.
 
-Turning Seasonal off stores the currently active theme in `laundromat:theme`. Choosing any theme card also turns Seasonal off and stores that choice, including clicking the already selected card. Turning Seasonal on removes the stored choice; its internal preference kind remains `automatic`. It follows annual schedules, never the time of day or system light/dark mode.
+Turning Seasonal off stores the currently active theme in `laundromat:theme`. Choosing any theme card also turns Seasonal off and stores that choice, including clicking the already selected card. Turning Seasonal on removes the stored choice; its internal preference kind remains `automatic`. It follows theme schedules, never the time of day or system light/dark mode.
 
 Preferences synchronize across tabs. Unrecognized saved IDs use Seasonal. Storage failures leave the current choice usable for the session. Manual choices take precedence over all schedule and backend fallbacks.
 
-## Annual schedules
+## Annual and one-time schedules
 
 Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS. The app reads schedules as `laundro_cafe_app` through `APP_DATABASE_URL`. Administrators manage schedules through SQL.
 
-The following migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
+Apply `20270102090000_laundromat_theme_start_year.sql` before deploying the reader that selects `start_year`. A null year repeats annually. Set a year to run once, starting in that year and ending in the next year if the period crosses January. Deploy the reader before enabling dated rows.
+
+The migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
 
 ```sql
 update laundro_cafe.theme_schedules
