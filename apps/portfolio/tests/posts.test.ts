@@ -16,8 +16,7 @@ const server = createServer(app.getRequestHandler());
 
 before(async () => {
   await app.prepare();
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
+  await once(server.listen(0, "127.0.0.1"), "listening");
 });
 
 after(async () => {
@@ -28,9 +27,8 @@ after(async () => {
 async function readDocument(path: string) {
   const address = server.address();
   assert(address && typeof address !== "string");
-  const response = await fetch(`http://127.0.0.1:${address.port}${path}`, {
-    redirect: "error",
-  });
+  const url = `http://127.0.0.1:${address.port}${path}`;
+  const response = await fetch(url, { redirect: "error" });
   assert.equal(response.status, 200, path);
   return parse(await response.text());
 }
@@ -38,10 +36,8 @@ async function readDocument(path: string) {
 async function readPage(path: string) {
   const page = await readDocument(path);
   const canonical = page.querySelectorAll("link[rel=canonical]");
-  assert.deepEqual(
-    canonical.map((link) => link.attributes.href),
-    [site + path]
-  );
+  assert.equal(canonical.length, 1);
+  assert.equal(canonical.at(0)?.attributes.href, site + path);
   return page;
 }
 
@@ -55,29 +51,31 @@ it("keeps the portfolio navigation reachable from the archive", async () => {
 
 for (const post of fixture.posts) {
   it(`preserves the article at ${post.path}`, async () => {
-    const page = await readPage(post.path);
-    const article = page.querySelector("article");
+    const article = (await readPage(post.path)).querySelector("article");
     assert(article);
     assert.equal(article.querySelector("h1")?.text, post.title);
     const date = article.querySelector("time")?.getAttribute("datetime");
     assert.equal(date?.slice(0, 10), post.date);
     assert(article.querySelector("#top"));
-    const paragraphs = article
-      .querySelectorAll("p,li")
-      .map((node) => node.text);
-    const body = paragraphs.join(" ").replace(/\s+/g, " ").trim();
+    const text = article.querySelectorAll("p,li").map((node) => node.text);
+    const body = text.join(" ").replace(/\s+/g, " ").trim();
     const links = article.querySelectorAll("p a").map((a) => a.attributes.href);
     const images = article.querySelectorAll("img");
     const alt = images.map((img) => img.attributes.alt);
-    const digest = createHash("sha256")
-      .update(JSON.stringify({ body, links, alt }))
-      .digest("hex");
+    const content = JSON.stringify({ body, links, alt });
+    const digest = createHash("sha256").update(content).digest("hex");
     assert.equal(digest, post.bodySha256);
-    const anchors = article.querySelectorAll("h2 a[id], h3 a[id]");
-    const headings = anchors.map(
-      (a) => `${a.parentNode?.localName}#${a.id} ${a.text}`
-    );
+    const headings = article.querySelectorAll("h2,h3").map((heading) => {
+      const anchor = heading.querySelector("a[id]");
+      assert(anchor);
+      anchor.remove();
+      assert.equal(heading.text, anchor.text);
+      return `${heading.localName}#${anchor.id} ${heading.text}`;
+    });
     assert.deepEqual(headings, post.headings);
+    for (const h2 of article.querySelectorAll("h2")) {
+      assert(h2.querySelector('a[href="#top"]'));
+    }
     const sources = images.map((img) => img.attributes.src);
     assert.deepEqual(sources, post.images);
     for (const tag of post.tags) {
@@ -100,10 +98,18 @@ for (const tag of [undefined, ...tags]) {
     const links = page.querySelectorAll('article a[href^="/posts/"]');
     const legacy = links.filter((link) => paths.includes(link.attributes.href));
     const matching = fixture.posts.filter((p) => !tag || p.tags.includes(tag));
-    assert.deepEqual(
-      legacy.map((a) => ({ path: a.attributes.href, title: a.text })),
-      matching.map((post) => ({ path: post.path, title: post.title }))
-    );
+    const actual = legacy.map((a) => a.attributes.href);
+    const expected = matching.map((post) => post.path);
+    assert.deepEqual(actual, expected);
+    for (const post of matching) {
+      const link = page.querySelector(`article a[href="${post.path}"]`);
+      assert.equal(link?.text, post.title);
+      const card = link?.closest("article");
+      assert(card);
+      for (const tag of post.tags) {
+        assert.equal(card.querySelector(`a[href="/tags/${tag}"]`)?.text, tag);
+      }
+    }
   });
 }
 
