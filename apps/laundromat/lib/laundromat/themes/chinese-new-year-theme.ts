@@ -53,7 +53,7 @@ export const chineseNewYearTheme = {
   objects: [
     {
       id: "new-year-pair",
-      position: { x: 6.93, y: 0.02, z: 6.1 },
+      position: { x: 7.09, y: 0.02, z: 6.1 },
       size: { w: 2.61, d: 0.78, h: 1.85 },
       kind: "lantern-pair",
     },
