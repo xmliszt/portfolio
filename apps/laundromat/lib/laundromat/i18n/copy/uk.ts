@@ -78,6 +78,7 @@ export const uk = {
     seasonalOff: "Зберігає вибрану тему",
     hint: "Виберіть тему",
     names: {
+      "chinese-new-year": "Китайський Новий рік",
       classic: "типова",
       light: "льон",
       halloween: "гелловін",

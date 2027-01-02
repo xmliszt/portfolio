@@ -70,6 +70,7 @@ export const hi = {
     seasonalOff: "चुनी हुई थीम बनी रहती है",
     hint: "थीम चुनें",
     names: {
+      "chinese-new-year": "चीनी नव वर्ष",
       classic: "डिफ़ॉल्ट",
       light: "लिनन",
       halloween: "हैलोवीन",

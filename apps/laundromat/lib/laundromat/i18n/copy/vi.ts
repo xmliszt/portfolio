@@ -68,6 +68,7 @@ export const vi = {
     seasonalOff: "Giữ chủ đề bạn đã chọn",
     hint: "Chọn chủ đề",
     names: {
+      "chinese-new-year": "Tết Nguyên đán Trung Quốc",
       classic: "mặc định",
       light: "vải lanh",
       halloween: "halloween",

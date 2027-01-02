@@ -66,6 +66,7 @@ export const ptBR = {
     seasonalOff: "Mantém o tema escolhido",
     hint: "Escolha um tema",
     names: {
+      "chinese-new-year": "Ano-Novo Chinês",
       classic: "padrão",
       light: "linho",
       halloween: "halloween",

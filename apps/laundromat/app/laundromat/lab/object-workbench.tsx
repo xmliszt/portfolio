@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
+import { useDecorationReactions } from "@/app/laundromat/decorations/use-decoration-reactions";
 import { HitTargetButton } from "@/app/laundromat/hit-target-button";
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
 import { useLocalWeather } from "@/app/laundromat/local-weather/use-local-weather";
@@ -154,7 +155,9 @@ export function ObjectWorkbench(props: ObjectWorkbenchProps) {
     return { ref, cycle, status, readout };
   })();
 
+  const decorations = useDecorationReactions(config.details);
   const views: SceneViews = {
+    decorationReactions: decorations.reactions,
     machines:
       machine === undefined
         ? {}
@@ -295,6 +298,7 @@ export function ObjectWorkbench(props: ObjectWorkbenchProps) {
   }
 
   function handleObjectActivate() {
+    if (object.kind === "kumquat") decorations.activate(object);
     setHoveredId(object.id);
     if (object.kind === "plant" && roomRef.current !== null) {
       wigglePlant({

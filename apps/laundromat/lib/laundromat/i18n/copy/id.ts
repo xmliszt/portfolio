@@ -68,6 +68,7 @@ export const id = {
     seasonalOff: "Mempertahankan tema pilihanmu",
     hint: "Pilih tema",
     names: {
+      "chinese-new-year": "Tahun Baru Imlek",
       classic: "bawaan",
       light: "linen",
       halloween: "halloween",

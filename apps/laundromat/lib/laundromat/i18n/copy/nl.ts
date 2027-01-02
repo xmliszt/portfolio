@@ -64,6 +64,7 @@ export const nl = {
     seasonalOff: "Behoudt je gekozen thema",
     hint: "Kies een thema",
     names: {
+      "chinese-new-year": "Chinees Nieuwjaar",
       classic: "standaard",
       light: "linnen",
       halloween: "halloween",

@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import { mixHexColors } from "@/lib/laundromat/mix-hex-colors";
-type SilkLanternProps = { nightOpacity: number };
+type SilkLanternProps = { overhang: boolean; nightOpacity: number };
 export function SilkLantern(props: SilkLanternProps) {
   const id = useId();
 
@@ -32,13 +32,21 @@ export function SilkLantern(props: SilkLanternProps) {
         </radialGradient>
       </defs>
       <path
-        d="M39 -104v-16L0 -99v23"
+        d={props.overhang ? "M-31 -138v-16L0 -99v23" : "M39 -104v-16L0 -99v23"}
         stroke="#b78c56"
         fill="none"
         strokeWidth="1.1"
       />
-      <path d="M39 -106L0 -99" stroke="#b78c56" />
-      <circle cx="39" cy="-119" r="3" fill="#dca755" />
+      <path
+        d={props.overhang ? "M-31 -138L0 -99" : "M39 -106L0 -99"}
+        stroke="#b78c56"
+      />
+      <circle
+        cx={props.overhang ? -31 : 39}
+        cy={props.overhang ? -154 : -119}
+        r="3"
+        fill="#dca755"
+      />
       <circle
         opacity={props.nightOpacity}
         r="111"

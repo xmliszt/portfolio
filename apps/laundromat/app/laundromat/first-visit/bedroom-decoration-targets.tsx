@@ -35,7 +35,11 @@ export function BedroomDecorationTargets(props: BedroomDecorationTargetsProps) {
         type="button"
         data-hit-target={object.id}
         aria-label={label}
-        className="absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+        className={
+          object.kind === "kumquat"
+            ? "absolute cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-[var(--lm-ink-hi)] focus-visible:[clip-path:none!important]"
+            : "absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+        }
         style={{
           left: x,
           top: y,
