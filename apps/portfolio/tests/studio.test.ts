@@ -36,6 +36,11 @@ it("exchanges a studio login and signs out the current device", async (t) => {
   const code = url + "&code=test";
   delete process.env.PORTFOLIO_STUDIO_ORIGIN;
   assert.equal((await fetch(studio)).status, 404);
+  const missing = await fetch(studio + "/missing/page?_rsc=test");
+  assert.equal(missing.status, 404);
+  assert.equal(await missing.text(), "");
+  assert.match(missing.headers.get("cache-control") ?? "", /no-store/);
+  assert.match(missing.headers.get("x-robots-tag") ?? "", /noindex/);
   assert.equal((await fetch(code)).status, 400);
   Object.assign(process.env, {
     PORTFOLIO_STUDIO_ORIGIN: origin,
@@ -44,7 +49,11 @@ it("exchanges a studio login and signs out the current device", async (t) => {
     PORTFOLIO_SUPABASE_PUBLISHABLE_KEY: "fixture",
   });
   const post = { method: "POST", redirect: "manual" } satisfies RequestInit;
-  assert.match(await (await fetch(studio)).text(), /action="\/studio\/auth"/);
+  const guest = await fetch(studio);
+  assert.equal(guest.status, 401);
+  const loginPage = await guest.text();
+  assert.match(loginPage, /action="\/studio\/auth"/);
+  assert.doesNotMatch(loginPage, /\/studio\/logout/);
   assert.equal((await fetch(url, post)).status, 403);
   assert.equal((await fetch(url)).status, 400);
   const login = await fetch(url, { ...post, headers: { origin } });
@@ -79,7 +88,20 @@ it("exchanges a studio login and signs out the current device", async (t) => {
     fetch(studio + "/logout", { ...post, headers: { origin, cookie } });
   const home = await page();
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /action="\/studio\/logout"/);
+  const ownerPage = await home.text();
+  assert.match(ownerPage, /action="\/studio\/logout"/);
+  assert(!ownerPage.includes(owner));
+  for (const response of [guest, home]) {
+    assert.match(
+      response.headers.get("cache-control") ?? "",
+      /private, no-store/
+    );
+    assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/);
+  }
+  for (const html of [loginPage, ownerPage]) {
+    assert.match(html, /<title>Writing studio<\/title>/);
+    assert.doesNotMatch(html, /<script|<audio|<footer|<nav|<iframe/i);
+  }
   assert.equal((await fetch(studio + "/logout", post)).status, 403);
   user.id = "other";
   assert.equal((await page()).status, 401);
