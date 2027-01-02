@@ -40,6 +40,13 @@ export const SOUND_SAMPLES = {
     gain: 0.2,
   },
 
+  "lantern-guzheng": {
+    kind: "generated",
+    prompt: "A short, soft chord progression played on a solo Chinese guzheng",
+    durationSeconds: 2.5,
+    promptInfluence: 0.6,
+    gain: 0.35,
+  },
   "sheep-bleat": {
     kind: "generated",
     prompt:

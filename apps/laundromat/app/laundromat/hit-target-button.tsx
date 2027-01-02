@@ -14,6 +14,26 @@ type HitTargetButtonProps = {
 
 export function HitTargetButton(props: HitTargetButtonProps) {
   const { bounds, faces } = props.laidOut;
+  if (props.laidOut.lanterns) {
+    return props.laidOut.lanterns.map((center, index) => (
+      <button
+        key={center.x}
+        type="button"
+        data-hit-target={`${props.laidOut.object.id}-${index + 1}`}
+        aria-label={`${props.label} ${index + 1}`}
+        className={hitTargetClasses.kumquat}
+        style={{
+          left: center.x,
+          top: center.y,
+          width: bounds.width * 0.3,
+          aspectRatio: "1",
+          minWidth: "calc(24px / var(--lm-camera-scale, 1))",
+          transform: "translate(-50%, -50%)",
+        }}
+        onClick={props.onActivate}
+      />
+    ));
+  }
   const isGoat = props.laidOut.object.kind === "goat-cut";
   const clipPath = toClipPath({ outline: faces.outline, bounds });
 

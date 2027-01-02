@@ -18,6 +18,7 @@ function minutesFor(count: number) {
 export const ru = {
   locale: "ru",
   decorations: {
+    "lantern-pair": { label: "Сыграть на гучжэне, фонарик" },
     "goat-cut": { label: "Послушать, как блеет бумажная коза" },
     kumquat: { label: "Потрясти кумкват" },
     "christmas-tree": { label: "Ёлка: зажечь огоньки" },

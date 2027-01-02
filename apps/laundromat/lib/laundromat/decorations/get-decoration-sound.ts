@@ -20,6 +20,8 @@ export function getDecorationSound(
       return "stocking-jingle";
     case "snowflakes":
       return "snowflake-flutter";
+    case "lantern-pair":
+      return "lantern-guzheng";
     case "goat-cut":
       return "sheep-bleat";
     case "kumquat":
@@ -28,7 +30,6 @@ export function getDecorationSound(
     case "snowman":
       return "snowman-wobble";
     case "cobweb":
-    case "lantern-pair":
     case "garland":
     case "holly":
       return undefined;

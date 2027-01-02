@@ -1,4 +1,5 @@
 import type { CoffeeControl } from "./coffee/describe-coffee-switch";
+import { getLanternCenters } from "./decorations/get-lantern-centers";
 import type { MachineControl } from "./laundry/describe-machine-control";
 import type { TvControl } from "./tv/describe-tv-control";
 import { getBoxFaces } from "./get-box-faces";
@@ -180,6 +181,10 @@ export function buildSceneLayout(options: {
         object,
         faces,
         bounds: getBounds(faces.outline),
+        lanterns:
+          object.kind === "lantern-pair"
+            ? getLanternCenters({ object, projection })
+            : undefined,
         face,
         controls: getControls({ objectId: object.id, face }),
       };

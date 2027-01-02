@@ -4,6 +4,7 @@ import type { LaundromatCopy } from "@/lib/laundromat/i18n/laundromat-copy";
 export const tr = {
   locale: "tr",
   decorations: {
+    "lantern-pair": { label: "Guzheng çal, fener" },
     "goat-cut": { label: "Kâğıt keçinin melemesini dinle" },
     kumquat: { label: "Kamkat ağacını salla" },
     "christmas-tree": { label: "Noel ağacı: ışıkları yak" },

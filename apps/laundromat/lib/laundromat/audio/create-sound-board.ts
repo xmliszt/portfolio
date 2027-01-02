@@ -28,7 +28,6 @@ import { playPrinterFeed } from "./sounds/play-printer-feed";
 import { playPumpkinTap } from "./sounds/play-pumpkin-tap";
 import { playRoomDoorOpen } from "./sounds/play-room-door-open";
 import { playSample } from "./sounds/play-sample";
-import { playSheepBleat } from "./sounds/play-sheep-bleat";
 import { playShopBell } from "./sounds/play-shop-bell";
 import { playSkeletonShy } from "./sounds/play-skeleton-shy";
 import { playSlidingDoor } from "./sounds/play-sliding-door";
@@ -72,7 +71,8 @@ const ANALYSER_FFT_SIZE = 512;
 
 const ONE_SHOTS = {
   "ghost-boo": playGhostBoo,
-  "sheep-bleat": playSheepBleat,
+  "sheep-bleat": undefined,
+  "lantern-guzheng": undefined,
   "pumpkin-tap": playPumpkinTap,
   "skeleton-shy": playSkeletonShy,
   "tree-lights": playTreeLights,
@@ -118,7 +118,9 @@ const ONE_SHOTS = {
   "token-drop": playTokenDrop,
   "jar-coin": playJarCoin,
   "tip-chime": playTipChime,
-} satisfies { [name in SoundName]: (options: VoiceOptions) => void };
+} satisfies {
+  [name in SoundName]: ((options: VoiceOptions) => void) | undefined;
+};
 
 const LOOPS = {
   "washer-running": startWasherRunning,
@@ -186,7 +188,7 @@ function readMeter(meter: Meter) {
   return Math.sqrt(sumOfSquares / meter.samples.length);
 }
 
-/** Return a sound board that plays the laundromat's one-shots and loops from recorded samples, synthesizing any sample that is missing, and creates its `AudioContext` and starts fetching samples on the first unmuted `resume`. */
+/** Return a sound board that plays the laundromat's one-shots and loops from recorded samples, using synthesized fallbacks where available, and creates its `AudioContext` and starts fetching samples on the first unmuted `resume`. */
 export function createSoundBoard(
   options: {
     createContext?: () => AudioContext;
@@ -234,6 +236,9 @@ export function createSoundBoard(
     samples: {},
   };
 
+  const pending: { [name: string]: () => void } = {};
+  const playingUntilS: { [name: string]: number } = {};
+
   function requestSamples() {
     if (state.samplesRequested || state.muted || state.disposed) return;
     state.samplesRequested = true;
@@ -270,6 +275,8 @@ export function createSoundBoard(
             gain: getPeakGain(channels) * entry.gain,
             lengthMs: "lengthMs" in entry ? entry.lengthMs : undefined,
           };
+          pending[name]?.();
+          delete pending[name];
           swapInSampleLoop(name);
         })
         .catch(() => undefined);
@@ -379,7 +386,7 @@ export function createSoundBoard(
   }
 
   return {
-    play(
+    play: function play(
       name: SoundName,
       playOptions?: { volume?: number; group?: RoomSoundGroup }
     ) {
@@ -391,16 +398,25 @@ export function createSoundBoard(
         context: graph.context,
         destination: getDestination(graph, playOptions?.group),
       };
+      const fallback = ONE_SHOTS[name];
       if (sample === undefined) {
-        ONE_SHOTS[name]({ ...voice, volume });
+        if (fallback) return fallback({ ...voice, volume });
+        pending[name] = () => {
+          if (!globalThis.document?.hidden) play(name, playOptions);
+        };
         return;
       }
+      if (graph.context.currentTime < (playingUntilS[name] ?? 0)) return;
       playSample({
+        fixedPitch: !fallback,
         ...voice,
         buffer: sample.buffer,
         volume: volume * sample.gain,
         lengthMs: sample.lengthMs,
       });
+      if (!fallback)
+        playingUntilS[name] =
+          graph.context.currentTime + sample.buffer.duration;
     },
     startLoop(name: LoopName, loopOptions?: { group?: RoomSoundGroup }) {
       state.wantedLoops[name] = { group: loopOptions?.group };
@@ -441,6 +457,7 @@ export function createSoundBoard(
     },
     setMuted(muted: boolean) {
       state.muted = muted;
+      if (muted) Object.keys(pending).forEach((name) => delete pending[name]);
       if (state.graph !== undefined) requestSamples();
       const graph = state.graph;
       if (!graph) return;

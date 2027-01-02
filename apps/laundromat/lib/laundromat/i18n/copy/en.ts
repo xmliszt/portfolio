@@ -15,6 +15,7 @@ type Machine = { kind: MachineKind; number: number };
 export const en = {
   locale: "en",
   decorations: {
+    "lantern-pair": { label: "Play the guzheng on lantern" },
     "goat-cut": { label: "Hear the paper goat bleat" },
     kumquat: { label: "Shake the kumquat tree" },
     skeleton: { label: "Skeleton: say hello" },
