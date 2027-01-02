@@ -58,10 +58,17 @@ export type AppData = {
   screenshotGalleries?: ScreenshotGallery[];
   appClipUrl?: string;
   keywords?: string[];
-  ogImages?: string[];
-  ogImagesTwitter?: string[];
+  ogImages?: { url: string; alt: string }[];
+  ogImagesTwitter?: { url: string; alt: string }[];
   productHuntEmbed?: string;
 };
+
+const joodleShareImages = [
+  {
+    url: "https://joodle.liyuxuan.dev/socials/joodle-og-2.16.png",
+    alt: "Joodle: colorful doodles and photo doodles around the app icon",
+  },
+];
 
 const joodleGalleries = [
   {
@@ -74,33 +81,33 @@ const joodleGalleries = [
         alt: "A calendar of daily doodles with a cat entry open",
       },
       {
-        file: "02-moods",
+        file: "02-photos",
+        alt: "An orange dog doodle drawn over a cloud in a photo, with a paper strip below the canvas",
+      },
+      {
+        file: "03-moods",
         alt: "A calendar in mood colors above a film strip set to Good",
       },
       {
-        file: "03-stickers",
+        file: "04-stickers",
         alt: "A Messages conversation with doodles sent as stickers",
       },
-      { file: "04-drawing", alt: "An orange cat doodle on the drawing canvas" },
+      { file: "05-drawing", alt: "An orange cat doodle on the drawing canvas" },
       {
-        file: "05-auto-trace",
-        alt: "An orange outline traced around a piece of fruit in a photo",
+        file: "06-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a faint photo, with a paper strip below the canvas",
       },
       {
-        file: "06-sticker-pack",
+        file: "07-sticker-pack",
         alt: "A sticker pack with a flower doodle shown as an outlined sticker",
       },
       {
-        file: "07-reminders",
+        file: "08-reminders",
         alt: "A bicycle doodle for 25 December with a countdown and an alarm button",
       },
       {
-        file: "08-widgets",
+        file: "09-widgets",
         alt: "Doodle widgets on the Home Screen, Lock Screen, and StandBy",
-      },
-      {
-        file: "09-rainbow",
-        alt: "A colorful calendar with a purple flower entry open",
       },
       {
         file: "10-share",
@@ -118,35 +125,39 @@ const joodleGalleries = [
         alt: "A calendar of daily doodles beside an open cat entry",
       },
       {
-        file: "02-moods",
+        file: "02-photos",
+        alt: "An orange dog doodle drawn over a cloud in a photo, with a paper strip beside the canvas",
+      },
+      {
+        file: "03-moods",
         alt: "A calendar in mood colors beside a cat entry and a film strip set to Good",
       },
       {
-        file: "03-drawing",
+        file: "04-drawing",
         alt: "An orange cat doodle on the expanded drawing canvas",
       },
       {
-        file: "04-auto-trace",
-        alt: "An orange outline traced around a piece of fruit in a photo",
+        file: "05-auto-trace",
+        alt: "An orange outline traced around a piece of fruit in a faint photo, with a paper strip beside the canvas",
       },
       {
-        file: "05-sticker-pack",
+        file: "06-sticker-pack",
         alt: "A sticker pack beside a flower doodle shown as an outlined sticker",
       },
       {
-        file: "06-reminders",
+        file: "07-reminders",
         alt: "A calendar beside a bicycle doodle for 25 December with a countdown and an alarm button",
       },
       {
-        file: "07-widgets",
+        file: "08-widgets",
         alt: "Doodle widgets on the Home Screen and Lock Screen",
       },
       {
-        file: "08-rainbow",
+        file: "09-rainbow",
         alt: "A colorful calendar beside an open purple flower entry",
       },
       {
-        file: "09-share",
+        file: "10-share",
         alt: "The Share screen with Day, Week, Month, and Year options and a preview of a bicycle doodle",
       },
     ],
@@ -163,7 +174,7 @@ const joodleGalleries = [
       { file: "02-canvas", alt: "An orange cat doodle on the drawing canvas" },
       {
         file: "03-trace",
-        alt: "An orange outline traced over a coffee cup in a photo",
+        alt: "An orange outline traced over a coffee cup in a photo, with a paper strip beside the canvas",
       },
       {
         file: "04-moods",
@@ -258,9 +269,9 @@ const apps: Record<string, AppData> = {
       "Mood Tracking: Give today or any past day a mood, from Awful to Great, and your doodle takes on its color. Always optional, and free for everyone.",
       "Your Year in Moods: Switch your calendar to mood view, then share a day, week, month, or year as doodles colored by mood or as mood faces. Mood share cards are free.",
       "Doodle Stickers: Turn any doodle into a still or animated sticker with a bold outline or a shiny finish, and send it from the emoji keyboard or in iMessage.",
-      "Trace from a Photo: Use a photo as a drawing reference, or let Auto Trace with Joodle Pro turn it into an outline you can make your own.",
+      "Doodles on Photos: Draw on a photo and keep both as one picture, or trace it and keep only your lines. Auto Trace with Joodle Pro can draw the outline for you.",
       "Year-at-a-Glance Memory Grid: Revisit your drawings in a year grid and bring it to life with color.",
-      "Your Journal, Your Space: Your entries are stored on your devices. Turn on iCloud sync to keep them available across your devices.",
+      "Your Journal, Your Space: Your entries and photos are stored on your devices. Turn on iCloud sync to keep them available across your devices.",
       "Widgets Everywhere: With Joodle Pro, choose from Home Screen and Lock Screen widgets on iPhone and iPad, plus StandBy widgets on iPhone. Mood widgets show today, a week, a month, or a year.",
       "Countdowns & Reminders: Plan ahead for birthdays, anniversaries, and other days that matter.",
       "Share Thoughtfully: Share a selected day, week, month, or year from one Share button, or keep everything private.",
@@ -271,7 +282,7 @@ const apps: Record<string, AppData> = {
       ({ device, folder, aspectRatio, screenshots }) => ({
         device,
         screenshots: screenshots.map(({ file, alt, ...screenshot }) => ({
-          url: `/apps/joodle/store/2.15/${folder}/${file}.webp`,
+          url: `/apps/joodle/store/2.16/${folder}/${file}.webp`,
           alt: `${alt} on ${device}`,
           aspectRatio,
           ...screenshot,
@@ -318,13 +329,8 @@ const apps: Record<string, AppData> = {
         },
       ],
     },
-    ogImages: [
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG%20-%20Linkedin.jpg",
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG.jpg",
-    ],
-    ogImagesTwitter: [
-      "https://joodle.liyuxuan.dev/socials/Joodle%20OG%20-%20Twitter.jpg",
-    ],
+    ogImages: joodleShareImages,
+    ogImagesTwitter: joodleShareImages,
     productHuntEmbed: `<a href="https://www.producthunt.com/products/joodle-journaling-with-doodle?embed=true&amp;utm_source=badge-top-post-badge&amp;utm_medium=badge&amp;utm_campaign=badge-joodle" target="_blank" rel="noopener noreferrer"><img alt="Joodle - Turn years of memories into personal doodles | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1058014&amp;theme=light&amp;period=daily&amp;t=1767600498155"></a>`,
   },
 };

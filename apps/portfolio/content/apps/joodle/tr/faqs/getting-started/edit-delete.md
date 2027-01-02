@@ -9,13 +9,14 @@ order: 3
 1. Düzenlemek istediğin gün kaydına dokun.
 2. Çizimi değiştirmek için sağ üst köşedeki **karalama simgesine** dokun.
 3. Tuvali açmak için doğrudan karalamaya da dokunabilirsin.
-4. Kaydetmek için **onay işaretine** dokun.
-5. Notu düzenlemek için metin alanına dokunman yeterli.
+4. Bir fotoğrafın üzerinden çizdiysen, fotoğrafı geri getirmek için kâğıt şeridi aşağı çek.
+5. Kaydetmek için **onay işaretine** dokun.
+6. Notu düzenlemek için metin alanına dokunman yeterli.
 
 **Bir çizimi temizlemek için**:
 
 1. Çizim tuvalini aç.
-2. Tuvali temizlemek için **çöp kutusu simgesine** dokun.
+2. Çizgilerini temizlemek için **çöp kutusu simgesine** dokun. Ardından **onay işaretine** dokunursan karalama, fotoğrafıyla birlikte silinir.
 
 **Metni silmek için**: Metin alanındaki metni seçip sil, hepsi bu.
 

@@ -10,8 +10,10 @@ order: 0
 2. O günde bir çizim veya not olduğundan emin ol.
 3. Başlıktaki **paylaşım simgesine** (↑) dokun.
 4. Farklı kart stillerine göz atmak için sola/sağa kaydır.
-5. **Paylaşım kartı**'na dokun.
+5. **Paylaş**'a dokun.
 6. Nerede paylaşacağını seç (Mesajlar, Instagram, Fotoğraflar'a Kaydet vb.).
+
+Bütün bir haftayı, ayı veya yılı paylaşmak için paylaşım ekranında **Hafta**, **Ay** veya **Yıl**'ı seç. O hafta veya ay içinde fotoğraflı çizimlerin varsa son kart olan **Film rulosu** bunları film şeridi olarak gösterir. Bir günde birden fazla çizim varsa diğer haftalık ve aylık kartlarda o günü yukarı ya da aşağı kaydır ve paylaşacağını seç.
 
 **Kullanılabilir kart stilleri:**
 

@@ -9,7 +9,7 @@ order: 0
 1. Uygulamayı aç - ızgara görünümünü göreceksin.
 2. Bir kayıt seçmek için herhangi bir güne (noktaya) dokun.
 3. Çizim tuvalini açmak için sağ üst köşedeki **karalama simgesine** dokun.
-4. Parmağınla karalamanı çiz.
+4. Parmağınla karalamanı çiz. Bir fotoğrafın üzerine çizmek için fotoğraf çek veya seç. Tuvalin altındaki kâğıt şeridi aşağı çekersen fotoğraf resimde kalır, sonuna kadar geri itersen yalnızca çizgilerin kalır.
 5. Kaydetmek için **onay işaretine** dokun.
 6. Zaten karalaması olan bir kayıtta, tuvali açmak için doğrudan karalamaya dokunabilirsin.
 

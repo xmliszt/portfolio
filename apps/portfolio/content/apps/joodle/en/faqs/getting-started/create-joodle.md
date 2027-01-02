@@ -9,7 +9,7 @@ order: 0
 1. Open the app - you'll see the grid view.
 2. Tap on any day (dot) to select an entry.
 3. Tap the **scribble icon** on top right corner to open the drawing canvas.
-4. Draw your doodle using your finger.
+4. Draw your doodle using your finger. To draw on a photo, take or pick one. Pull the paper strip below the canvas down to keep the photo, or push it back up to keep only your lines.
 5. Tap **tick** to save.
 6. For entry with existing doodle, you can tap the doodle itself to open the canvas.
 

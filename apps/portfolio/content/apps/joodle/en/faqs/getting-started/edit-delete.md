@@ -9,13 +9,14 @@ order: 3
 1. Tap on the day entry you want to edit.
 2. Tap the **scribble icon** on top right corner to modify the drawing.
 3. You can also tap on the doodle itself to open the canvas.
-4. Tap the **tick** to save.
-5. To edit note, just tap the text area to edit your note.
+4. If you traced a photo, pull the paper strip down to bring it back.
+5. Tap the **tick** to save.
+6. To edit note, just tap the text area to edit your note.
 
 **To clear a drawing**:
 
 1. Open the drawing canvas.
-2. Tap the **trash icon** to clear the canvas.
+2. Tap the **trash icon** to clear your lines. If you then tap the **tick**, the doodle and its photo are deleted.
 
 **To delete text**: Simply select and delete the text in the text field.
 

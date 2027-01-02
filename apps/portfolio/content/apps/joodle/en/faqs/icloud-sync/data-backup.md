@@ -4,15 +4,16 @@ title: Will I lose my data if I reinstall the app?
 order: 2
 ---
 
-**If you have iCloud Sync enabled**: Your Joodles are safely stored in iCloud and will automatically download when you reinstall the app and sign into the same iCloud account.
+**If you have iCloud Sync enabled**: Your Joodles and their photos are safely stored in iCloud and will automatically download when you reinstall the app and sign into the same iCloud account.
 
-**If you don't have iCloud Sync enabled**: Your Joodles are stored only on your device. Reinstalling the app will delete your data unless you create a backup first.
+**If you don't have iCloud Sync enabled**: Your Joodles and their photos are stored on your device. Reinstalling the app will delete them. You can only get them back from a backup in your iCloud Drive.
 
 **To create a backup**:
 
 1. Go to **Settings** in Joodle.
 2. Tap **General → Backup & Restore**.
-3. Tap **Backup Locally**.
-4. Save the backup file to a safe location.
+3. Tap **Save Backup to iCloud Drive Now**.
 
-You can restore from this backup using the **Restore From Local Backup** option after reinstalling.
+To restore, tap **Manage iCloud Backups** and choose a backup. It replaces all current entries.
+
+A backup holds the photos that belong to a doodle. Photos kept only for tracing are not in it, and a restore removes them.
