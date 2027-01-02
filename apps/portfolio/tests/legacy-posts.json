@@ -1,0 +1,147 @@
+{
+  "navigation": {
+    "/about": "about me",
+    "/apps": "apps",
+    "/projects": "projects",
+    "/playground": "playground",
+    "/craft": "craft",
+    "/hobbies": "hobbies",
+    "/posts": "posts",
+    "/contacts": "contacts"
+  },
+  "posts": [
+    {
+      "path": "/posts/chatgpt-custom-model-and-its-great-potentials-in-personalised-education",
+      "title": "ChatGPT Custom Model and Its Great Potentials in Personalised Education",
+      "date": "2023-11-13",
+      "tags": ["ai", "edtech"],
+      "bodySha256": "5fba5ea37f3eabece297e57770d2298ee0836b273d31d9084172db44841e07dd",
+      "headings": [
+        "h2#anchor:gpt-custom-model GPT Custom Model",
+        "h2#anchor:assistant-api Assistant API",
+        "h2#anchor:conclusion Conclusion"
+      ],
+      "images": [
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-11-13/1.png?raw=true"
+      ]
+    },
+    {
+      "path": "/posts/what-makes-a-good-edtech-game",
+      "title": "What Makes A Good Edtech Game? (In My Opinion)",
+      "date": "2023-11-05",
+      "tags": ["edtech"],
+      "bodySha256": "16aaf58764887840b65f89ed01a32261acf7cf1d2f6053ea57ca958a270610f1",
+      "headings": [
+        "h2#anchor:learning--game Learning + Game?",
+        "h2#anchor:the-fun The Fun",
+        "h3#anchor:competitive Competitive",
+        "h3#anchor:role-play Role Play",
+        "h3#anchor:simple-yet-addictive Simple Yet Addictive",
+        "h3#anchor:immersive Immersive",
+        "h2#anchor:the-learning The Learning",
+        "h3#anchor:climbing-a-mountain Climbing A Mountain",
+        "h3#anchor:complexity Complexity",
+        "h3#anchor:social-proof Social Proof",
+        "h2#anchor:conclusion Conclusion"
+      ],
+      "images": [
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-11-05/2.jpg?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-11-05/3.jpg?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-11-05/1.jpeg?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-11-05/4.jpg?raw=true"
+      ]
+    },
+    {
+      "path": "/posts/learning-with-personalisation-generative-ai-adoption",
+      "title": "Effective Learning with Personalisation: Generative AI Adoption",
+      "date": "2023-10-29",
+      "tags": ["ai", "edtech"],
+      "bodySha256": "bcd56cb9bd515862a0ff5e28448d7fd390117cff5b12d61046c93dd34fa4e78d",
+      "headings": [
+        "h2#anchor:introduction Introduction",
+        "h2#anchor:traditional-english-learning Traditional English Learning",
+        "h2#anchor:ai-tailored-personalised-english-learning AI-Tailored Personalised English Learning",
+        "h2#anchor:challenges-in-implementation Challenges in Implementation",
+        "h2#anchor:conclusion-and-future-prospects Conclusion and Future Prospects"
+      ],
+      "images": [
+        "https://miro.medium.com/v2/resize:fit:720/0*_nXUtQ0b_L2IpDG9",
+        "https://miro.medium.com/v2/resize:fit:720/format:webp/1*JlYPpi18U79PbvWgFszg4w.jpeg",
+        "https://miro.medium.com/v2/resize:fit:720/format:webp/1*oPwcLBsmPsCLN2Ss0tCR3g.jpeg"
+      ]
+    },
+    {
+      "path": "/posts/unlocking-power-memory-strategies-lasting-learning",
+      "title": "Unlocking the Power of Memory: Strategies for Lasting Learning",
+      "date": "2023-10-22",
+      "tags": ["edtech"],
+      "bodySha256": "82679285bb3a078d36e2a5054303f0506103c5cbf3a557dc4e50a5b343b69eda",
+      "headings": [
+        "h2#anchor:introduction Introduction",
+        "h2#anchor:types-of-memory Types of Memory",
+        "h2#anchor:the-power-of-knowledge-association The Power of Knowledge Association",
+        "h2#anchor:the-power-of-immersive-experience The Power of Immersive Experience",
+        "h2#anchor:conclusion Conclusion"
+      ],
+      "images": []
+    },
+    {
+      "path": "/posts/taboo-ai-revolutionizing-english-learning-with-engaging-gameplay",
+      "title": "Taboo AI: Revolutionizing English Learning with Engaging Gameplay",
+      "date": "2023-10-21",
+      "tags": ["edtech", "taboo-ai", "english-learning"],
+      "bodySha256": "817beca46ce8ff24e4f3f7c0aaed4abe42e7d9e64c6173c94f9748e635899a7a",
+      "headings": [
+        "h2#anchor:introduction Introduction",
+        "h2#anchor:what-is-taboo-ai What is Taboo AI?",
+        "h3#anchor:collaborative-topic-contribution-worldwide Collaborative Topic Contribution Worldwide",
+        "h3#anchor:carefully-designed-scoring-system Carefully Designed Scoring System",
+        "h3#anchor:expansive-ai-mode-with-unlimited-topics Expansive AI Mode with Unlimited Topics",
+        "h2#anchor:taboo-ai-and-english-learning Taboo AI and English Learning",
+        "h3#anchor:vocabulary-and-knowledge-expansion Vocabulary and Knowledge Expansion",
+        "h3#anchor:expressions-and-creative-thinking Expressions and Creative Thinking",
+        "h3#anchor:conversational-practice-and-long-term-memory Conversational Practice and Long-Term Memory",
+        "h2#anchor:conclusion Conclusion",
+        "h2#anchor:future-of-taboo-ai Future of Taboo AI",
+        "h3#anchor:scoring-system-with-feedbacks Scoring System with Feedbacks",
+        "h3#anchor:personal-profile-and-flashcard-system Personal Profile and Flashcard System",
+        "h3#anchor:situational-conversation-with-more-fun-engagement Situational Conversation with More Fun Engagement"
+      ],
+      "images": [
+        "https://github.com/xmliszt/resources/blob/main/taboo-ai/images/v300/poster3.0(features).png?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-10-21/topics.png?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-10-21/creativity.png?raw=true"
+      ]
+    },
+    {
+      "path": "/posts/unlocking-learning-potential-the-power-of-epistemic-feedback-in-education",
+      "title": "Unlocking Learning Potential: The Power of Epistemic Feedback in Education",
+      "date": "2023-10-15",
+      "tags": ["edtech"],
+      "bodySha256": "29420bf5471f5b89dd20964b67f2893a5bc5f0d4c19243bf821bcc74002d603e",
+      "headings": [
+        "h2#anchor:introduction Introduction",
+        "h2#anchor:the-speed-and-repetition-of-quizzes The Speed and Repetition of Quizzes",
+        "h2#anchor:optimal-knowledge-retention-establishing-connections-through-associations Optimal Knowledge Retention: Establishing Connections through Associations",
+        "h2#anchor:epistemic-feedback-vs-traditional-feedback Epistemic Feedback vs. Traditional Feedback",
+        "h2#anchor:benefits-of-epistemic-feedback Benefits of Epistemic Feedback",
+        "h2#anchor:designing-an-effective-epistemic-feedback-system Designing an Effective Epistemic Feedback System",
+        "h2#anchor:conclusion Conclusion"
+      ],
+      "images": [
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-10-15/1.jpeg?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-10-15/2.jpeg?raw=true",
+        "https://github.com/xmliszt/resources/blob/main/blogs/2023-10-15/3.jpeg?raw=true"
+      ]
+    },
+    {
+      "path": "/posts/introduction-empowering-learners",
+      "title": "Introduction: Empowering Learners: A Journey in EdTech 🚀",
+      "date": "2023-10-14",
+      "tags": ["edtech"],
+      "bodySha256": "f01ab1bb4a3f827adc2d09d2b8d6e5cff598448d4991eef7e06ce81cb7362ce6",
+      "headings": [],
+      "images": []
+    }
+  ]
+}
