@@ -4,7 +4,7 @@ Migration `20261130120000` creates four server logins without passwords. Each ro
 
 | Login | SQL operations | Shared service |
 | --- | --- | --- |
-| `portfolio_app` | Read the five Portfolio tables. Insert and update post views and ratings. | `portfolio.list_photo_names()` lists up to 100 root objects from the public `photos` bucket in name order. Public `bgm` and photo URLs need no database login. |
+| `portfolio_app` | Read Portfolio tables. Insert and update post views and ratings. Create posts by slug, append revisions and update draft and published pointers. The server must verify the owner before returning drafts. | `portfolio.list_photo_names()` lists up to 100 root objects from the public `photos` bucket in name order. Public `bgm` and photo URLs need no database login. |
 | `laundro_cafe_app` | Read notebooks, entries, translations, reports, books, notes, votes, themes, visits, and tips. Write through the listed invoker routines and table grants. | Browser clients use the existing private `laundromat:room` broadcast and presence policies. |
 | `paws_app` | Read and write cats, membership, join history, and chat status. Call `paws.delete_account_content(user_id uuid)` using the verified request user's ID. | `paws.broadcast_chat(room_id text, message jsonb)` calls Realtime for the private `paws:chat:<room_id>` topic and `chat` event. Send the verified user's UUID in `message.userId`. |
 | `command_center_app` | Manage campaigns, posts, metrics, reminders, notes, keywords, counts, integrations, and Telegram update IDs. Call `reschedule_post`. Read and update the single worker session. | The private `command-center-assets` bucket uses verified Auth JWTs for Storage API requests. |
