@@ -1,3 +1,4 @@
+import { hitTargetClasses } from "@/app/laundromat/hit-target-classes";
 import { useLaundromatCopy } from "@/app/laundromat/i18n/use-laundromat-copy";
 import { describeSceneObject } from "@/lib/laundromat/describe-scene-object";
 import { getBoxFaces } from "@/lib/laundromat/get-box-faces";
@@ -37,8 +38,8 @@ export function BedroomDecorationTargets(props: BedroomDecorationTargetsProps) {
         aria-label={label}
         className={
           object.kind === "kumquat"
-            ? "absolute cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-[var(--lm-ink-hi)] focus-visible:[clip-path:none!important]"
-            : "absolute cursor-pointer bg-transparent outline-none focus-visible:bg-[var(--lm-shade-1)]/20"
+            ? hitTargetClasses.kumquat
+            : hitTargetClasses.default
         }
         style={{
           left: x,

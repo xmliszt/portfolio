@@ -18,7 +18,7 @@ Preferences synchronize across tabs. Unrecognized saved IDs use Seasonal. Storag
 
 Apply `supabase/migrations/20261025120000_laundromat_theme_schedules.sql` before configuring schedules. It creates `laundro_cafe.theme_schedules` with RLS. The app reads schedules as `laundro_cafe_app` through `APP_DATABASE_URL`. Administrators manage schedules through SQL.
 
-Apply `20270102090000_laundromat_theme_start_year.sql` before deploying the reader that selects `start_year`. A null year repeats annually. Set a year to run once, starting in that year and ending in the next year if the period crosses January. Deploy the reader before enabling dated rows.
+Apply `20270102090000_laundromat_theme_start_year.sql` before deploying the reader that selects `start_year`. A null year repeats annually. Set a year to run once, starting in that year and ending in the next year if the period crosses January. For a staged rollout, run the first database push from the schema-only release (779cdf13). Deploy the reader before enabling dated rows. Disable dated rows before rolling back to an annual-only reader.
 
 The migration, `20261025130000_laundromat_halloween_schedule.sql`, seeds Halloween as enabled. Apply it with the Halloween release. `20261117120000_laundromat_christmas_schedule.sql` seeds Christmas the same way; apply it with the Christmas release. It preserves any existing row with the same ID. Manage dates through Supabase SQL or an authenticated administrative script:
 
