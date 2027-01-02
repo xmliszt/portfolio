@@ -44,10 +44,11 @@ export function SceneDecorationDrawing(props: SceneDecorationDrawingProps) {
           {centers.map((center, index) => {
             return (
               <g
-                key={center.x}
+                key={center.id}
                 transform={`translate(${center.x} ${center.y}) scale(${projection.unit * 0.0078})`}
               >
                 <SilkLantern
+                  id={center.id}
                   overhang={index === 0}
                   nightOpacity={props.nightOpacity ?? 0}
                 />

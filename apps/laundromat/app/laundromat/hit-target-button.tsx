@@ -6,7 +6,7 @@ type HitTargetButtonProps = {
   laidOut: LaidOutObject;
   label: string;
   pressed: boolean | undefined;
-  onActivate: () => void;
+  onActivate: (_lanternId?: string) => void;
   onPointerShowTooltip: () => void;
   onKeyboardShowTooltip: () => void;
   onHideTooltip: () => void;
@@ -17,9 +17,9 @@ export function HitTargetButton(props: HitTargetButtonProps) {
   if (props.laidOut.lanterns) {
     return props.laidOut.lanterns.map((center, index) => (
       <button
-        key={center.x}
+        key={center.id}
         type="button"
-        data-hit-target={`${props.laidOut.object.id}-${index + 1}`}
+        data-hit-target={center.id}
         aria-label={`${props.label} ${index + 1}`}
         className={hitTargetClasses.kumquat}
         style={{
@@ -30,7 +30,7 @@ export function HitTargetButton(props: HitTargetButtonProps) {
           minWidth: "calc(24px / var(--lm-camera-scale, 1))",
           transform: "translate(-50%, -50%)",
         }}
-        onClick={props.onActivate}
+        onClick={() => props.onActivate(center.id)}
       />
     ));
   }
@@ -67,7 +67,7 @@ export function HitTargetButton(props: HitTargetButtonProps) {
             }
           : { left: bounds.x, top: bounds.y, clipPath }),
       }}
-      onClick={props.onActivate}
+      onClick={() => props.onActivate()}
       onPointerEnter={props.onPointerShowTooltip}
       onPointerLeave={props.onHideTooltip}
       onFocus={handleFocus}
