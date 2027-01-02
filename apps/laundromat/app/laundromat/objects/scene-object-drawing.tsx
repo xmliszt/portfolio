@@ -55,14 +55,18 @@ export function SceneObjectDrawing(props: SceneObjectDrawingProps) {
     case "cobweb":
     case "christmas-tree":
     case "present":
+    case "lantern-pair":
+    case "goat-cut":
     case "garland":
     case "stockings":
     case "snowflakes":
+    case "kumquat":
     case "poinsettia":
     case "snowman":
     case "holly":
       return (
         <SceneDecorationDrawing
+          nightOpacity={props.timeOfDay?.nightOpacity}
           object={object}
           projection={projection}
           details={details}

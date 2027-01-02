@@ -18,6 +18,7 @@ function minutesFor(count: number) {
 export const pl = {
   locale: "pl",
   decorations: {
+    kumquat: { label: "Potrząśnij kumkwatem" },
     "christmas-tree": { label: "Choinka: zapal lampki" },
     present: { label: "Prezent: potrząśnij lekko" },
     stockings: { label: "Skarpety: zadzwoń dzwoneczkami" },

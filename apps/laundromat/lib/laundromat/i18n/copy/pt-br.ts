@@ -5,6 +5,7 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const ptBR = {
   locale: "pt-BR",
   decorations: {
+    kumquat: { label: "Balançar a árvore de kumquat" },
     "christmas-tree": { label: "Árvore de Natal: acenda as luzes" },
     present: { label: "Presente: dê uma sacudida" },
     stockings: { label: "Meias: faça os sininhos tocarem" },

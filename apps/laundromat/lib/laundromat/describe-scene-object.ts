@@ -144,10 +144,13 @@ export function describeSceneObject(options: {
     case "present":
     case "stockings":
     case "snowflakes":
+    case "kumquat":
     case "poinsettia":
     case "snowman":
       return { label: copy.decorations[object.kind].label, tooltip: undefined };
     case "cobweb":
+    case "lantern-pair":
+    case "goat-cut":
     case "garland":
     case "holly":
     case "window":

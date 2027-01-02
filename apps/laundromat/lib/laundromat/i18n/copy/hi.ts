@@ -10,6 +10,7 @@ type Machine = { kind: MachineKind; number: number };
 export const hi = {
   locale: "hi",
   decorations: {
+    kumquat: { label: "कुमक्वाट का पेड़ हिलाएँ" },
     "christmas-tree": { label: "क्रिसमस ट्री: रोशनी जलाएँ" },
     present: { label: "तोहफ़ा: हल्का हिलाएँ" },
     stockings: { label: "मोज़े: घंटियाँ बजाएँ" },

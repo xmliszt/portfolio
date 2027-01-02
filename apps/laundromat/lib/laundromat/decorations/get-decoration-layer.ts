@@ -4,17 +4,20 @@ import type { SceneDecoration } from "@/lib/laundromat/scene-config";
 export function getDecorationLayer(kind: SceneDecoration["kind"]) {
   switch (kind) {
     case "cobweb":
+    case "lantern-pair":
     case "garland":
     case "holly":
       return "wall";
     case "ghost":
     case "skeleton":
     case "stockings":
+    case "goat-cut":
     case "snowflakes":
       return "hanging";
     case "pumpkin":
     case "christmas-tree":
     case "present":
+    case "kumquat":
     case "poinsettia":
     case "snowman":
       return "floor";

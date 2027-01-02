@@ -4,6 +4,9 @@ import type {
 } from "@/lib/laundromat/scene-config";
 
 const DECORATION_KINDS = {
+  "lantern-pair": true,
+  "goat-cut": true,
+  kumquat: true,
   pumpkin: true,
   ghost: true,
   skeleton: true,

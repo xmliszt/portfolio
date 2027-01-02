@@ -4,6 +4,7 @@ import type { LaundromatCopy } from "@/lib/laundromat/i18n/laundromat-copy";
 export const nl = {
   locale: "nl",
   decorations: {
+    kumquat: { label: "Schud de kumquatboom" },
     "christmas-tree": { label: "Kerstboom: doe de lichtjes aan" },
     present: { label: "Cadeau: schud er even aan" },
     stockings: { label: "Kerstsokken: laat ze rinkelen" },

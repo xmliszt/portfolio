@@ -10,6 +10,7 @@ type Machine = { kind: MachineKind; number: number };
 export const vi = {
   locale: "vi",
   decorations: {
+    kumquat: { label: "Lắc cây quất" },
     "christmas-tree": { label: "Cây thông Noel: bật đèn" },
     present: { label: "Hộp quà: lắc nhẹ" },
     stockings: { label: "Tất Noel: rung chuông" },
