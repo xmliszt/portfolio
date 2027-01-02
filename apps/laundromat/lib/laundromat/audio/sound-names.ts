@@ -2,6 +2,7 @@ export const SOUND_NAMES = [
   "skeleton-shy",
   "pumpkin-tap",
   "ghost-boo",
+  "sheep-bleat",
   "tree-lights",
   "bedroom-tree-chime",
   "present-hop",

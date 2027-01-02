@@ -28,6 +28,7 @@ import { playPrinterFeed } from "./sounds/play-printer-feed";
 import { playPumpkinTap } from "./sounds/play-pumpkin-tap";
 import { playRoomDoorOpen } from "./sounds/play-room-door-open";
 import { playSample } from "./sounds/play-sample";
+import { playSheepBleat } from "./sounds/play-sheep-bleat";
 import { playShopBell } from "./sounds/play-shop-bell";
 import { playSkeletonShy } from "./sounds/play-skeleton-shy";
 import { playSlidingDoor } from "./sounds/play-sliding-door";
@@ -71,6 +72,7 @@ const ANALYSER_FFT_SIZE = 512;
 
 const ONE_SHOTS = {
   "ghost-boo": playGhostBoo,
+  "sheep-bleat": playSheepBleat,
   "pumpkin-tap": playPumpkinTap,
   "skeleton-shy": playSkeletonShy,
   "tree-lights": playTreeLights,

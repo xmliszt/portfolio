@@ -29,6 +29,7 @@ export function isInteractiveSceneObject(object: SceneObject) {
     case "present":
     case "stockings":
     case "snowflakes":
+    case "goat-cut":
     case "kumquat":
     case "poinsettia":
     case "snowman":
@@ -36,7 +37,6 @@ export function isInteractiveSceneObject(object: SceneObject) {
       return true;
     case "cobweb":
     case "lantern-pair":
-    case "goat-cut":
     case "garland":
     case "holly":
     case "window":

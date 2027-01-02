@@ -15,6 +15,7 @@ type Machine = { kind: MachineKind; number: number };
 export const en = {
   locale: "en",
   decorations: {
+    "goat-cut": { label: "Hear the paper goat bleat" },
     kumquat: { label: "Shake the kumquat tree" },
     skeleton: { label: "Skeleton: say hello" },
     pumpkin: {
@@ -438,7 +439,7 @@ export const en = {
     updates: {
       "chinese-new-year": {
         title: "chinese new year",
-        body: "Choose Chinese New Year in themes. Tap the kumquat tree to swing the red packets.",
+        body: "In the Chinese New Year theme, tap the kumquat tree to swing the red packets. Tap the paper goat on the window to hear it bleat.",
       },
       "christmas-theme": {
         title: "christmas in the rooms",

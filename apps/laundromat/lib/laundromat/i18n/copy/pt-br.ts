@@ -5,6 +5,7 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const ptBR = {
   locale: "pt-BR",
   decorations: {
+    "goat-cut": { label: "Ouvir o balido da cabra de papel" },
     kumquat: { label: "Balançar a árvore de kumquat" },
     "christmas-tree": { label: "Árvore de Natal: acenda as luzes" },
     present: { label: "Presente: dê uma sacudida" },
@@ -435,7 +436,7 @@ export const ptBR = {
     updates: {
       "chinese-new-year": {
         title: "ano-novo chinês",
-        body: "Escolha o tema Ano-Novo Chinês e toque na árvore de kumquat para balançar os envelopes vermelhos.",
+        body: "Escolha o tema Ano-Novo Chinês e toque na árvore de kumquat para balançar os envelopes vermelhos. Toque na cabra de papel na janela para ouvi-la balir.",
       },
       "christmas-theme": {
         title: "natal nos dois cômodos",

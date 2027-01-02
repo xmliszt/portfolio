@@ -10,6 +10,7 @@ type Machine = { kind: MachineKind; number: number };
 export const id = {
   locale: "id",
   decorations: {
+    "goat-cut": { label: "Dengarkan embikan kambing kertas" },
     kumquat: { label: "Goyangkan pohon kumkuat" },
     "christmas-tree": { label: "Pohon Natal: nyalakan lampunya" },
     present: { label: "Kado: goyangkan sedikit" },
@@ -437,7 +438,7 @@ export const id = {
     updates: {
       "chinese-new-year": {
         title: "tahun baru imlek",
-        body: "Pilih tema Tahun Baru Imlek. Ketuk pohon kumkuat untuk menggoyangkan angpau.",
+        body: "Pilih tema Tahun Baru Imlek dan ketuk pohon kumkuat untuk menggoyangkan angpau. Ketuk kambing kertas di jendela untuk mendengar embikannya.",
       },
       "christmas-theme": {
         title: "natal di kedua ruangan",

@@ -96,7 +96,12 @@ function isAudioContext(value: unknown): value is AudioContext {
   return typeof value === "object" && value !== null && "createGain" in value;
 }
 
-const LISTED_NAMES = ["done-ding", "knob-click", "washer-running"] as const;
+const LISTED_NAMES = [
+  "done-ding",
+  "knob-click",
+  "washer-running",
+  "sheep-bleat",
+] as const;
 
 function buildBoard(options: {
   sampleNames: (typeof LISTED_NAMES)[number][];
@@ -115,6 +120,22 @@ function buildBoard(options: {
 async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 10));
 }
+
+test("the sheep bleat uses one sample after decoding and stays silent when muted", async () => {
+  const starts: string[] = [];
+  const board = buildBoard({ sampleNames: ["sheep-bleat"], starts });
+  await board.resume();
+  board.play("sheep-bleat");
+  assert.ok(starts.includes("oscillator"));
+  starts.length = 0;
+  await settle();
+  board.play("sheep-bleat");
+  assert.deepEqual(starts, ["buffer-source"]);
+  board.setMuted(true);
+  board.play("sheep-bleat");
+  assert.deepEqual(starts, ["buffer-source"]);
+  board.dispose();
+});
 
 test("a muted board starts no sound until unmuted", async () => {
   const starts: string[] = [];
