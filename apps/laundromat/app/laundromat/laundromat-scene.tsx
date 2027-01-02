@@ -22,6 +22,7 @@ import { describeCoffeeSwitch } from "@/lib/laundromat/coffee/describe-coffee-sw
 import type { Camera, Viewport } from "@/lib/laundromat/compute-camera";
 import { computeCamera } from "@/lib/laundromat/compute-camera";
 import { isSceneDecoration } from "@/lib/laundromat/decorations/is-scene-decoration";
+import { swingLantern } from "@/lib/laundromat/decorations/swing-lantern";
 import { describeSceneObject } from "@/lib/laundromat/describe-scene-object";
 import { getCameraMoveDurationMs } from "@/lib/laundromat/get-camera-move-duration-ms";
 import { getDaylitTokenStyle } from "@/lib/laundromat/get-daylit-token-style";
@@ -1227,14 +1228,14 @@ export function LaundromatScene(props: LaundromatSceneProps) {
     tip.holdToken(undefined);
   }
 
-  function handleActivate(objectId: string) {
-    if (isCoinBusy && objectId !== focusedObjectId) return;
+  function handleActivate(options: { objectId: string; lanternId?: string }) {
+    if (isCoinBusy && options.objectId !== focusedObjectId) return;
     if (tip?.heldTokenCode !== undefined) {
-      dropHeldToken(objectId);
+      dropHeldToken(options.objectId);
       return;
     }
     const isMat = layout.objects.some(
-      ({ object }) => object.id === objectId && object.kind === "mat"
+      ({ object }) => object.id === options.objectId && object.kind === "mat"
     );
     if (isMat) {
       if (focus !== "room") setFocus("room");
@@ -1250,7 +1251,7 @@ export function LaundromatScene(props: LaundromatSceneProps) {
       return;
     }
     const activated = layout.objects.find(
-      ({ object }) => object.id === objectId
+      ({ object }) => object.id === options.objectId
     )?.object;
     const kind = activated?.kind;
     if (activated !== undefined && isSceneDecoration(activated)) {
@@ -1260,6 +1261,14 @@ export function LaundromatScene(props: LaundromatSceneProps) {
       }
       window.clearTimeout(tooltipTimerRef.current);
       setTooltipId(undefined);
+      if (activated.kind === "lantern-pair") {
+        swingLantern({
+          lantern: rootRef.current?.querySelector<SVGGElement>(
+            `[data-lm-lantern="${options.lanternId}"]`
+          ),
+          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
+        });
+      }
       decorations.activate(activated);
       return;
     }
@@ -1323,7 +1332,7 @@ export function LaundromatScene(props: LaundromatSceneProps) {
       }
       return;
     }
-    const target = findFocusTarget({ objectId, config });
+    const target = findFocusTarget({ objectId: options.objectId, config });
     if (
       (target === "shelf" && !shelfDescription.ready) ||
       (target === "bookshelf" && !bookshelfScene.description.ready)
@@ -1787,7 +1796,9 @@ export function LaundromatScene(props: LaundromatSceneProps) {
                 pressed={
                   focusTarget === undefined ? undefined : focusTarget === focus
                 }
-                onActivate={() => handleActivate(id)}
+                onActivate={(lanternId) =>
+                  handleActivate({ objectId: id, lanternId })
+                }
                 onPointerShowTooltip={() =>
                   showTooltip({ objectId: id, source: "pointer" })
                 }
