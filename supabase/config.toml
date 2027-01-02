@@ -59,6 +59,8 @@ schema_paths = [
   "./schemas/runtime_roles.sql",
   "./schemas/portfolio/schema.sql",
   "./schemas/portfolio/bgms.sql",
+  "./schemas/portfolio/posts.sql",
+  "./schemas/portfolio/post_revisions.sql",
   "./schemas/portfolio/post_views.sql",
   "./schemas/portfolio/ratings.sql",
   "./schemas/portfolio/hobby_item_groups.sql",

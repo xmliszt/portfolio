@@ -18,6 +18,18 @@ create policy portfolio_app on portfolio.post_views
 create policy portfolio_app on portfolio.ratings
   to portfolio_app using (true) with check (true);
 
+grant select, insert (slug), update (draft_revision_id, published_revision_id)
+  on portfolio.posts to portfolio_app;
+create policy portfolio_app on portfolio.posts
+  to portfolio_app using (true) with check (true);
+
+grant select, insert (post_id, schema_version, document)
+  on portfolio.post_revisions to portfolio_app;
+create policy portfolio_app on portfolio.post_revisions
+  for select to portfolio_app using (true);
+create policy portfolio_app_insert on portfolio.post_revisions
+  for insert to portfolio_app with check (true);
+
 grant usage on schema laundro_cafe to laundro_cafe_app;
 revoke execute on all functions in schema laundro_cafe from public;
 

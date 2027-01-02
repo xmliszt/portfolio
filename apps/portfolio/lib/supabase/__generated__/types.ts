@@ -113,6 +113,38 @@ export type Database = {
           },
         ]
       }
+      post_revisions: {
+        Row: {
+          created_at: string
+          document: Json
+          id: string
+          post_id: string
+          schema_version: number
+        }
+        Insert: {
+          created_at?: string
+          document: Json
+          id?: string
+          post_id: string
+          schema_version: number
+        }
+        Update: {
+          created_at?: string
+          document?: Json
+          id?: string
+          post_id?: string
+          schema_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_revisions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_views: {
         Row: {
           slug: string
@@ -127,6 +159,48 @@ export type Database = {
           view?: number
         }
         Relationships: []
+      }
+      posts: {
+        Row: {
+          created_at: string
+          draft_revision_id: string | null
+          id: string
+          is_legacy: boolean
+          published_revision_id: string | null
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          draft_revision_id?: string | null
+          id?: string
+          is_legacy?: boolean
+          published_revision_id?: string | null
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          draft_revision_id?: string | null
+          id?: string
+          is_legacy?: boolean
+          published_revision_id?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_id_draft_revision_id_fkey"
+            columns: ["id", "draft_revision_id"]
+            isOneToOne: false
+            referencedRelation: "post_revisions"
+            referencedColumns: ["post_id", "id"]
+          },
+          {
+            foreignKeyName: "posts_id_published_revision_id_fkey"
+            columns: ["id", "published_revision_id"]
+            isOneToOne: false
+            referencedRelation: "post_revisions"
+            referencedColumns: ["post_id", "id"]
+          },
+        ]
       }
       ratings: {
         Row: {
@@ -154,7 +228,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      list_photo_names: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

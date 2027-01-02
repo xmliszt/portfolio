@@ -28,7 +28,7 @@ Set each Vercel project's Root Directory to its workspace directory and enable s
 
 The apps share one Supabase project and use one declarative Postgres schema per app.
 
-- `supabase/schemas/portfolio/` — tables for the personal site (`post_views`, `ratings`, `bgms`, `hobby_*`).
+- `supabase/schemas/portfolio/` — tables for the personal site (`posts`, `post_revisions`, `post_views`, `ratings`, `bgms`, `hobby_*`).
 - `supabase/schemas/laundro_cafe/` — tables and functions for laundro.cafe.
 - `supabase/schemas/paws/` — cats, room membership, and chat delivery tracking.
 - `supabase/schemas/command_center/` — planning, publishing, reminders, and integrations.
