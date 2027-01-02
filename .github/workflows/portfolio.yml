@@ -1,0 +1,28 @@
+name: Portfolio
+
+on:
+  pull_request:
+    paths:
+      - "apps/portfolio/**"
+      - "packages/**"
+      - "package*.json"
+      - ".nvmrc"
+      - "eslint.config.cjs"
+      - ".github/workflows/portfolio.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx eslint apps/portfolio
+      - run: npm run build -w @portfolio/portfolio
+      - run: npm test -w @portfolio/portfolio

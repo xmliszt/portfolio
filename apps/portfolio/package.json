@@ -6,6 +6,7 @@
     "dev": "bash -c \"export NEXT_TURBOPACK=1; npm run velite:dev & next dev --webpack\"",
     "build": "node scripts/generate-station-code.js && next build --webpack",
     "start": "next start",
+    "test": "APP_DATABASE_URL='' NEXT_TELEMETRY_DISABLED=1 node --test \"tests/**/*.test.ts\"",
     "velite:build": "velite --clean",
     "velite:dev": "velite --watch",
     "codegen:craft": "node scripts/generate-station-code.js"
@@ -89,6 +90,7 @@
     "dialkit": "^2.0.0",
     "esbuild": "^0.25.0",
     "husky": "^9.0.11",
+    "node-html-parser": "^9.1.0",
     "postcss": "^8",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.7.2",
