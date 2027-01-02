@@ -4,6 +4,8 @@ import type { LaundromatCopy } from "@/lib/laundromat/i18n/laundromat-copy";
 export const tr = {
   locale: "tr",
   decorations: {
+    "lantern-pair": { label: "Guzheng çal, fener" },
+    "goat-cut": { label: "Kâğıt keçinin melemesini dinle" },
     kumquat: { label: "Kamkat ağacını salla" },
     "christmas-tree": { label: "Noel ağacı: ışıkları yak" },
     present: { label: "Hediye: hafifçe salla" },
@@ -399,7 +401,7 @@ export const tr = {
     updates: {
       "chinese-new-year": {
         title: "çin yeni yılı",
-        body: "Çin Yeni Yılı temasını seç. Kırmızı zarfları sallamak için kamkat ağacına dokun.",
+        body: "Çin Yeni Yılı temasını seç ve kırmızı zarfları sallamak için kamkat ağacına dokun. Melemesini duymak için camdaki kâğıt keçiye dokun.",
       },
       "christmas-theme": {
         title: "odalarda yılbaşı",

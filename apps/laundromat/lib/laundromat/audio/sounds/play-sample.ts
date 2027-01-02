@@ -4,15 +4,19 @@ import type { VoiceOptions } from "./voice-options";
 const PLAYBACK_RATE_JITTER = 0.03;
 const FADE_FROM_RATIO = 0.4;
 
-/** Play `buffer` once at `volume`, slightly varying its pitch so repeats do not sound identical, and when `lengthMs` is set fade it out and stop it at that length. */
+/** Play `buffer` once at `volume`, varying its pitch unless fixed, and when `lengthMs` is set fade it out and stop it at that length. */
 export function playSample(
-  options: VoiceOptions & { buffer: AudioBuffer; lengthMs?: number }
+  options: VoiceOptions & {
+    buffer: AudioBuffer;
+    lengthMs?: number;
+    fixedPitch?: boolean;
+  }
 ) {
   const source = options.context.createBufferSource();
   source.buffer = options.buffer;
   source.playbackRate.value = jitter({
     value: 1,
-    amount: PLAYBACK_RATE_JITTER,
+    amount: options.fixedPitch ? 0 : PLAYBACK_RATE_JITTER,
   });
   const gain = options.context.createGain();
   const startS = options.context.currentTime;

@@ -5,6 +5,8 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const ko = {
   locale: "ko",
   decorations: {
+    "lantern-pair": { label: "구정 연주하기, 등롱" },
+    "goat-cut": { label: "종이 염소 울음소리 듣기" },
     kumquat: { label: "금귤나무 흔들기" },
     "christmas-tree": { label: "크리스마스트리: 불 켜기" },
     present: { label: "선물: 살짝 흔들기" },
@@ -420,7 +422,7 @@ export const ko = {
     updates: {
       "chinese-new-year": {
         title: "중국 설날",
-        body: "테마에서 중국 설날을 선택하세요. 금귤나무를 누르면 빨간 봉투가 흔들려요.",
+        body: "테마에서 중국 설날을 선택하고 금귤나무를 누르면 빨간 봉투가 흔들려요. 창문의 종이 염소를 누르면 울음소리가 들려요.",
       },
       "christmas-theme": {
         title: "방에 찾아온 크리스마스",

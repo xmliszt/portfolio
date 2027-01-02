@@ -29,14 +29,14 @@ export function isInteractiveSceneObject(object: SceneObject) {
     case "present":
     case "stockings":
     case "snowflakes":
+    case "lantern-pair":
+    case "goat-cut":
     case "kumquat":
     case "poinsettia":
     case "snowman":
     case "bookshelf":
       return true;
     case "cobweb":
-    case "lantern-pair":
-    case "goat-cut":
     case "garland":
     case "holly":
     case "window":

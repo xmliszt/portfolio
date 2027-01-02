@@ -40,6 +40,21 @@ export const SOUND_SAMPLES = {
     gain: 0.2,
   },
 
+  "lantern-guzheng": {
+    kind: "generated",
+    prompt: "A short, soft chord progression played on a solo Chinese guzheng",
+    durationSeconds: 2.5,
+    promptInfluence: 0.6,
+    gain: 0.35,
+  },
+  "sheep-bleat": {
+    kind: "generated",
+    prompt:
+      "Dry close field recording, a single gentle real sheep bleating baa, nasal and quavering, immediately begins, one short distinct baa with a descending pitch and natural soft tail. Fully isolated in silence, no other sounds, no speech or music.",
+    durationSeconds: 1.1,
+    promptInfluence: 0.6,
+    gain: 0.32,
+  },
   "tree-lights": {
     kind: "generated",
     prompt:

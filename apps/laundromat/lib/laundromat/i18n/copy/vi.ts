@@ -10,6 +10,8 @@ type Machine = { kind: MachineKind; number: number };
 export const vi = {
   locale: "vi",
   decorations: {
+    "lantern-pair": { label: "Chơi đàn cổ tranh với đèn lồng" },
+    "goat-cut": { label: "Nghe dê giấy kêu" },
     kumquat: { label: "Lắc cây quất" },
     "christmas-tree": { label: "Cây thông Noel: bật đèn" },
     present: { label: "Hộp quà: lắc nhẹ" },
@@ -425,7 +427,7 @@ export const vi = {
     updates: {
       "chinese-new-year": {
         title: "tết nguyên đán trung quốc",
-        body: "Chọn chủ đề Tết Nguyên đán Trung Quốc. Chạm vào cây quất để các bao lì xì đung đưa.",
+        body: "Chọn chủ đề Tết Nguyên đán Trung Quốc và chạm vào cây quất để các bao lì xì đung đưa. Chạm vào chú dê giấy trên cửa sổ để nghe tiếng kêu.",
       },
       "christmas-theme": {
         title: "giáng sinh trong hai căn phòng",

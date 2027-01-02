@@ -939,6 +939,7 @@ export function LaundromatScene(props: LaundromatSceneProps) {
       layout,
       config,
     });
+    scene.style.setProperty("--lm-camera-scale", String(camera.scale));
     const previous = previousCameraRef.current;
     previousCameraRef.current = {
       camera,

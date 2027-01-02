@@ -7,20 +7,20 @@ import { isInteractiveSceneObject } from "@/lib/laundromat/is-interactive-scene-
 import { parseThemePreference } from "./parse-theme-preference";
 import { themes } from "./themes";
 
-test("only kumquats take input and rustle in the New Year rooms", () => {
+test("the lanterns play guzheng, the goat bleats and both kumquats rustle", () => {
   const theme = themes["chinese-new-year"];
-  for (const objects of [theme.objects, theme.bedroom.decorations]) {
-    assert.equal(objects.filter(isInteractiveSceneObject).length, 1);
-    for (const object of objects) {
-      const tree = object.kind === "kumquat";
-      assert.equal(isInteractiveSceneObject(object), tree);
-      assert.equal(
-        getDecorationSound(object),
-        tree ? "poinsettia-rustle" : undefined
-      );
-    }
-  }
+  assert.deepEqual(theme.objects.map(getDecorationSound), [
+    "lantern-guzheng",
+    "sheep-bleat",
+    "poinsettia-rustle",
+  ]);
+  assert.deepEqual(theme.bedroom.decorations.map(getDecorationSound), [
+    "poinsettia-rustle",
+  ]);
+  assert.ok(theme.objects.every(isInteractiveSceneObject));
+  assert.ok(theme.bedroom.decorations.every(isInteractiveSceneObject));
 });
+
 test("a saved New Year selection stays manual", () => {
   assert.deepEqual(parseThemePreference("chinese-new-year"), {
     kind: "manual",

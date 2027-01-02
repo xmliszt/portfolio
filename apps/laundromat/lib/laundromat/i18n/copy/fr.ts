@@ -5,6 +5,8 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const fr = {
   locale: "fr",
   decorations: {
+    "lantern-pair": { label: "Jouer du guzheng avec la lanterne" },
+    "goat-cut": { label: "Écouter la chèvre en papier bêler" },
     kumquat: { label: "Secouer le kumquat" },
     "christmas-tree": { label: "Sapin de Noël : allume-le" },
     present: { label: "Cadeau : secoue-le un peu" },
@@ -443,7 +445,7 @@ export const fr = {
     updates: {
       "chinese-new-year": {
         title: "nouvel an chinois",
-        body: "Choisissez le thème Nouvel An chinois et touchez le kumquat pour faire bouger les enveloppes rouges.",
+        body: "Choisissez le thème Nouvel An chinois et touchez le kumquat pour faire bouger les enveloppes rouges. Touchez la chèvre en papier sur la vitre pour l’entendre bêler.",
       },
       "christmas-theme": {
         title: "noël dans les pièces",

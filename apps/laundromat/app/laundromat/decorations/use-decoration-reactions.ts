@@ -22,6 +22,8 @@ export function useDecorationReactions(details: SceneConfig["details"]) {
       now < (busyUntilRef.current[object.id] ?? 0)
     )
       return;
+    if (object.kind === "lantern-pair" || object.kind === "goat-cut")
+      return sound?.play(soundName, { volume: settings.soundVolume });
     busyUntilRef.current[object.id] =
       now +
       (object.kind === "pumpkin"

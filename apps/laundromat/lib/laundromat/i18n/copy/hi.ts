@@ -10,6 +10,8 @@ type Machine = { kind: MachineKind; number: number };
 export const hi = {
   locale: "hi",
   decorations: {
+    "lantern-pair": { label: "गुझेंग बजाएँ, लालटेन" },
+    "goat-cut": { label: "कागज़ की बकरी की मिमियाहट सुनें" },
     kumquat: { label: "कुमक्वाट का पेड़ हिलाएँ" },
     "christmas-tree": { label: "क्रिसमस ट्री: रोशनी जलाएँ" },
     present: { label: "तोहफ़ा: हल्का हिलाएँ" },
@@ -436,7 +438,7 @@ export const hi = {
     updates: {
       "chinese-new-year": {
         title: "चीनी नव वर्ष",
-        body: "चीनी नव वर्ष थीम चुनें। लाल लिफ़ाफ़े हिलाने के लिए कुमक्वाट के पेड़ पर टैप करें।",
+        body: "चीनी नव वर्ष थीम चुनकर लाल लिफ़ाफ़े हिलाने के लिए कुमक्वाट के पेड़ पर टैप करें। खिड़की पर लगी कागज़ की बकरी को छूकर उसकी मिमियाहट सुनें।",
       },
       "christmas-theme": {
         title: "कमरों में क्रिसमस",

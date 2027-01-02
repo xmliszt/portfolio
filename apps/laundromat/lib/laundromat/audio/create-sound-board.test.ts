@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createSoundBoard } from "./create-sound-board";
+import type { LoopName, SoundName } from "./sound-names";
 
 function buildParam(options: { value: number }) {
   const targets: number[] = [];
@@ -96,24 +97,67 @@ function isAudioContext(value: unknown): value is AudioContext {
   return typeof value === "object" && value !== null && "createGain" in value;
 }
 
-const LISTED_NAMES = ["done-ding", "knob-click", "washer-running"] as const;
-
 function buildBoard(options: {
-  sampleNames: (typeof LISTED_NAMES)[number][];
+  sampleNames: (SoundName | LoopName)[];
   starts: string[];
+  context?: ReturnType<typeof buildFakeContext>;
 }) {
-  const context = buildFakeContext({ starts: options.starts });
+  const context =
+    options.context ?? buildFakeContext({ starts: options.starts });
   assert.ok(isAudioContext(context));
   return createSoundBoard({
     createContext: () => context,
-    fetchIndex: async () =>
-      LISTED_NAMES.filter((name) => options.sampleNames.includes(name)),
+    fetchIndex: async () => options.sampleNames,
     fetchSample: async () => new ArrayBuffer(8),
   });
 }
 
 async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 10));
+}
+
+for (const name of ["sheep-bleat", "lantern-guzheng"] as const) {
+  test(`${name} plays once on first activation while loading and cannot overlap`, async (t) => {
+    const starts: string[] = [];
+    const context = buildFakeContext({ starts });
+    const source = context.createBufferSource();
+    t.mock.method(Math, "random", () => 0);
+    t.mock.method(context, "createBufferSource", () => source, { times: 1 });
+    const board = buildBoard({ context, sampleNames: [name], starts });
+    await board.resume();
+    board.play(name);
+    board.play(name);
+    await settle();
+    assert.equal(source.playbackRate.value, 1);
+    assert.deepEqual(starts, ["buffer-source"]);
+    board.play(name);
+    assert.deepEqual(starts, ["buffer-source"]);
+    context.currentTime = 1;
+    board.play(name);
+    assert.deepEqual(starts, ["buffer-source", "buffer-source"]);
+    board.dispose();
+  });
+}
+
+for (const reason of ["muted", "hidden"]) {
+  test(`a pending lantern tap stays silent when ${reason}`, async (t) => {
+    const starts: string[] = [];
+    const board = buildBoard({ sampleNames: ["lantern-guzheng"], starts });
+    await board.resume();
+    board.play("lantern-guzheng");
+    if (reason === "muted") {
+      board.setMuted(true);
+      board.setMuted(false);
+    } else {
+      Object.assign(globalThis, { document: { hidden: true } });
+      t.after(() => {
+        Reflect.deleteProperty(globalThis, "document");
+      });
+    }
+    await settle();
+    assert.deepEqual(starts, []);
+    board.dispose();
+  });
 }
 
 test("a muted board starts no sound until unmuted", async () => {
@@ -126,7 +170,10 @@ test("a muted board starts no sound until unmuted", async () => {
   assert.deepEqual(starts, [], "nothing plays while muted");
   board.setMuted(false);
   board.play("knob-click");
-  assert.ok(starts.length > 0, "the click plays once unmuted");
+  board.play("knob-click");
+  assert.deepEqual(starts, ["buffer-source", "buffer-source"]);
+  board.play("ghost-boo");
+  assert.equal(starts.at(-1), "oscillator");
   board.dispose();
 });
 

@@ -5,6 +5,8 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const de = {
   locale: "de",
   decorations: {
+    "lantern-pair": { label: "Guzheng spielen mit Laterne" },
+    "goat-cut": { label: "Die Papierziege meckern hören" },
     kumquat: { label: "Kumquatbaum schütteln" },
     "christmas-tree": { label: "Weihnachtsbaum: Lichter an" },
     present: { label: "Geschenk: kurz schütteln" },
@@ -441,7 +443,7 @@ export const de = {
     updates: {
       "chinese-new-year": {
         title: "chinesisches neujahr",
-        body: "Wähle das Thema Chinesisches Neujahr. Tippe auf den Kumquatbaum, um die roten Umschläge zu bewegen.",
+        body: "Wähle das Thema Chinesisches Neujahr und tippe auf den Kumquatbaum, um die roten Umschläge zu bewegen. Tippe auf die Papierziege am Fenster, um sie meckern zu hören.",
       },
       "christmas-theme": {
         title: "weihnachten in den räumen",

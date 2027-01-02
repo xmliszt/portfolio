@@ -5,6 +5,8 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const zhHans = {
   locale: "zh-Hans",
   decorations: {
+    "lantern-pair": { label: "弹奏古筝，灯笼" },
+    "goat-cut": { label: "听剪纸羊叫" },
     kumquat: { label: "摇一摇金桔树" },
     "christmas-tree": { label: "圣诞树：点亮彩灯" },
     present: { label: "礼物：轻轻摇一摇" },
@@ -396,7 +398,7 @@ export const zhHans = {
     updates: {
       "chinese-new-year": {
         title: "春节",
-        body: "在主题中选择「春节」，轻点金桔树，看红包摆动。",
+        body: "在主题中选择「春节」，轻点金桔树，看红包摆动。轻点窗上的剪纸羊，听它咩咩叫。",
       },
       "christmas-theme": {
         title: "房间里的圣诞节",

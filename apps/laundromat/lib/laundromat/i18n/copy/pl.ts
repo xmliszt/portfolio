@@ -18,6 +18,8 @@ function minutesFor(count: number) {
 export const pl = {
   locale: "pl",
   decorations: {
+    "lantern-pair": { label: "Zagraj na guzheng, lampion" },
+    "goat-cut": { label: "Posłuchaj meczenia papierowej kozy" },
     kumquat: { label: "Potrząśnij kumkwatem" },
     "christmas-tree": { label: "Choinka: zapal lampki" },
     present: { label: "Prezent: potrząśnij lekko" },
@@ -417,7 +419,7 @@ export const pl = {
     updates: {
       "chinese-new-year": {
         title: "chiński nowy rok",
-        body: "Wybierz motyw Chiński Nowy Rok. Dotknij kumkwatu, by poruszyć czerwonymi kopertami.",
+        body: "Wybierz motyw Chiński Nowy Rok i dotknij kumkwatu, by poruszyć czerwonymi kopertami. Dotknij papierowej kozy na szybie, by usłyszeć jej meczenie.",
       },
       "christmas-theme": {
         title: "boże narodzenie w obu pokojach",

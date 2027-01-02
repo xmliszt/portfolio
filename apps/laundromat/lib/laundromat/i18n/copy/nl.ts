@@ -4,6 +4,8 @@ import type { LaundromatCopy } from "@/lib/laundromat/i18n/laundromat-copy";
 export const nl = {
   locale: "nl",
   decorations: {
+    "lantern-pair": { label: "Speel guzheng met lampion" },
+    "goat-cut": { label: "Hoor de papieren geit mekkeren" },
     kumquat: { label: "Schud de kumquatboom" },
     "christmas-tree": { label: "Kerstboom: doe de lichtjes aan" },
     present: { label: "Cadeau: schud er even aan" },
@@ -405,7 +407,7 @@ export const nl = {
     updates: {
       "chinese-new-year": {
         title: "chinees nieuwjaar",
-        body: "Kies het thema Chinees Nieuwjaar en tik op de kumquatboom om de rode enveloppen te laten schommelen.",
+        body: "Kies het thema Chinees Nieuwjaar en tik op de kumquatboom om de rode enveloppen te laten schommelen. Tik op de papieren geit op het raam om haar te horen mekkeren.",
       },
       "christmas-theme": {
         title: "kerst in beide kamers",

@@ -5,6 +5,8 @@ import type { MachineKind } from "@/lib/laundromat/scene-config";
 export const ja = {
   locale: "ja",
   decorations: {
+    "lantern-pair": { label: "古筝を鳴らす提灯" },
+    "goat-cut": { label: "切り絵のヤギの鳴き声を聞く" },
     kumquat: { label: "キンカンの木を揺らす" },
     "christmas-tree": { label: "クリスマスツリー：明かりをつける" },
     present: { label: "プレゼント：軽く振る" },
@@ -421,7 +423,7 @@ export const ja = {
     updates: {
       "chinese-new-year": {
         title: "春節",
-        body: "テーマで「春節」を選び、キンカンの木をタップすると赤いお年玉袋が揺れます。",
+        body: "テーマで「春節」を選び、キンカンの木をタップすると赤いお年玉袋が揺れます。窓の切り絵のヤギをタップすると鳴き声が聞こえます。",
       },
       "christmas-theme": {
         title: "お部屋もクリスマスに",
