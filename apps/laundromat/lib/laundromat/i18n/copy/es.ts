@@ -432,6 +432,10 @@ export const es = {
       board: "tablón",
     },
     updates: {
+      "chinese-new-year": {
+        title: "año nuevo chino",
+        body: "Elige el tema Año Nuevo chino y toca el kumquat para mover los sobres rojos.",
+      },
       "christmas-theme": {
         title: "navidad en las habitaciones",
         body: "Elige Navidad en el botón de temas o activa Temporada para seguir la celebración. Con Navidad seleccionado, enciende la tele para ver una chimenea navideña en directo; toca el árbol, los regalos y los calcetines para descubrir una pequeña sorpresa.",

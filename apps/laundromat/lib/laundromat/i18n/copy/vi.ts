@@ -423,6 +423,10 @@ export const vi = {
       board: "bảng tin",
     },
     updates: {
+      "chinese-new-year": {
+        title: "tết nguyên đán trung quốc",
+        body: "Chọn chủ đề Tết Nguyên đán Trung Quốc. Chạm vào cây quất để các bao lì xì đung đưa.",
+      },
       "christmas-theme": {
         title: "giáng sinh trong hai căn phòng",
         body: "Chọn Giáng sinh từ nút chủ đề hoặc bật Theo mùa để chủ đề thay đổi theo dịp lễ. Khi chọn chủ đề Giáng sinh, bật TV để xem lò sưởi Giáng sinh phát trực tiếp; chạm vào cây thông, hộp quà và tất để nhận bất ngờ nho nhỏ.",

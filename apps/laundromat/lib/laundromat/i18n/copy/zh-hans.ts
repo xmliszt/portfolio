@@ -394,6 +394,10 @@ export const zhHans = {
       board: "告示板",
     },
     updates: {
+      "chinese-new-year": {
+        title: "春节",
+        body: "在主题中选择「春节」，轻点金桔树，看红包摆动。",
+      },
       "christmas-theme": {
         title: "房间里的圣诞节",
         body: "点开主题按钮选择圣诞节，或开启季节模式，让主题随节日变化。使用圣诞节主题时，打开电视就能看到圣诞壁炉直播，点一点圣诞树、礼物和圣诞袜，发现小惊喜。",

@@ -397,6 +397,10 @@ export const tr = {
       board: "pano",
     },
     updates: {
+      "chinese-new-year": {
+        title: "çin yeni yılı",
+        body: "Çin Yeni Yılı temasını seç. Kırmızı zarfları sallamak için kamkat ağacına dokun.",
+      },
       "christmas-theme": {
         title: "odalarda yılbaşı",
         body: "Tema düğmesinden Yılbaşı’nı seçin veya özel günleri takip etmek için Mevsimsel seçeneğini açın. Yılbaşı teması seçiliyken televizyonu açarak canlı yılbaşı şöminesini izleyin; küçük bir sürpriz için ağaca, hediyelere ve çoraplara dokunun.",

@@ -435,6 +435,10 @@ export const id = {
       board: "papan",
     },
     updates: {
+      "chinese-new-year": {
+        title: "tahun baru imlek",
+        body: "Pilih tema Tahun Baru Imlek. Ketuk pohon kumkuat untuk menggoyangkan angpau.",
+      },
       "christmas-theme": {
         title: "natal di kedua ruangan",
         body: "Pilih Natal dari tombol tema, atau aktifkan Musiman untuk mengikuti perayaan. Saat tema Natal dipilih, nyalakan TV untuk siaran langsung perapian Natal; ketuk pohon, kado, dan kaus kakinya untuk kejutan kecil.",

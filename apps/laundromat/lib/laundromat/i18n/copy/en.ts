@@ -436,6 +436,10 @@ export const en = {
       board: "board",
     } satisfies { [tag in BoardTag]: string },
     updates: {
+      "chinese-new-year": {
+        title: "chinese new year",
+        body: "Choose Chinese New Year in themes. Tap the kumquat tree to swing the red packets.",
+      },
       "christmas-theme": {
         title: "christmas in the rooms",
         body: "Choose Christmas from the theme button, or turn on Seasonal to follow the occasion. With Christmas selected, turn on the TV for a live Christmas fireplace station; tap the tree, presents and stockings for a little surprise.",

@@ -415,6 +415,10 @@ export const pl = {
       board: "tablica",
     },
     updates: {
+      "chinese-new-year": {
+        title: "chiński nowy rok",
+        body: "Wybierz motyw Chiński Nowy Rok. Dotknij kumkwatu, by poruszyć czerwonymi kopertami.",
+      },
       "christmas-theme": {
         title: "boże narodzenie w obu pokojach",
         body: "Wybierz Boże Narodzenie przyciskiem motywów lub włącz tryb sezonowy, aby motyw zmieniał się na specjalne okazje. Z motywem Boże Narodzenie włącz telewizor, aby oglądać świąteczny kominek na żywo; dotknij choinki, prezentów i skarpet, by odkryć małą niespodziankę.",

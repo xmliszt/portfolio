@@ -439,6 +439,10 @@ export const de = {
       board: "aushang",
     },
     updates: {
+      "chinese-new-year": {
+        title: "chinesisches neujahr",
+        body: "Wähle das Thema Chinesisches Neujahr. Tippe auf den Kumquatbaum, um die roten Umschläge zu bewegen.",
+      },
       "christmas-theme": {
         title: "weihnachten in den räumen",
         body: "Wähle Weihnachten über die Themen-Schaltfläche oder aktiviere Saisonal für den passenden Anlass. Mit dem Weihnachts-Thema startet der Fernseher mit einem Live-Kaminsender zu Weihnachten; tippe auf Baum, Geschenke und Strümpfe für eine kleine Überraschung.",

@@ -433,6 +433,10 @@ export const ptBR = {
       board: "mural",
     },
     updates: {
+      "chinese-new-year": {
+        title: "ano-novo chinês",
+        body: "Escolha o tema Ano-Novo Chinês e toque na árvore de kumquat para balançar os envelopes vermelhos.",
+      },
       "christmas-theme": {
         title: "natal nos dois cômodos",
         body: "Escolha Natal no botão de temas ou ative Sazonal para acompanhar as comemorações. Com o tema Natal, ligue a TV para ver uma lareira de Natal ao vivo; toque na árvore, nos presentes e nas meias para uma pequena surpresa.",
