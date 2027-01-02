@@ -6,7 +6,7 @@
     "dev": "bash -c \"export NEXT_TURBOPACK=1; npm run velite:dev & next dev --webpack\"",
     "build": "node scripts/generate-station-code.js && next build --webpack",
     "start": "next start",
-    "test": "APP_DATABASE_URL='' NEXT_TELEMETRY_DISABLED=1 node --test \"tests/**/*.test.ts\"",
+    "test": "APP_DATABASE_URL='' NEXT_TELEMETRY_DISABLED=1 node --test \"tests/**/*.test.ts\" \"worker/*.test.ts\"",
     "velite:build": "velite --clean",
     "velite:dev": "velite --watch",
     "codegen:craft": "node scripts/generate-station-code.js"
