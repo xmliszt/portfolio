@@ -1,6 +1,15 @@
 import type { ThemeDefinition } from "./theme-definition";
 
 export const chineseNewYearTheme = {
+  tvStations: [
+    {
+      id: "chinese-new-year",
+      videoId: "PwVJoCx-4tg",
+      lengthSeconds: 9118,
+      channel: "hanamoni.",
+      placeholder: false,
+    },
+  ],
   tokens: {
     glow: "#ffc56b",
     glowHi: "#ffe7b0",

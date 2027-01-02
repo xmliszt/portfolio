@@ -438,6 +438,10 @@ export const en = {
       board: "board",
     } satisfies { [tag in BoardTag]: string },
     updates: {
+      "chinese-new-year-station": {
+        title: "chinese new year radio",
+        body: "Turn on the TV in the Chinese New Year theme to hear lo-fi beats by hanamoni.",
+      },
       "chinese-new-year": {
         title: "chinese new year",
         body: "In the Chinese New Year theme, tap the kumquat tree to swing the red packets. Tap the paper goat on the window to hear it bleat.",
@@ -612,6 +616,7 @@ export const en = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "chinese new year",
       halloween: "halloween",
       christmas: "christmas",
       "rainy-cafe": "rainy café",

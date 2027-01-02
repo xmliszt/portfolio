@@ -395,6 +395,10 @@ export const zhHant = {
       board: "告示板",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "春節電台",
+        body: "在春節主題下打開電視，聽聽 hanamoni. 的低傳真音樂。",
+      },
       "chinese-new-year": {
         title: "春節",
         body: "在主題中選擇「春節」，輕點金桔樹，看紅包擺動。輕點窗上的剪紙羊，聽牠咩咩叫。",
@@ -569,6 +573,7 @@ export const zhHant = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "春節",
       halloween: "萬聖節",
       christmas: "聖誕節",
       "rainy-cafe": "雨天咖啡館",

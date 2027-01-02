@@ -420,6 +420,10 @@ export const ko = {
       board: "게시판",
     },
     updates: {
+      "chinese-new-year-station": {
+        title: "중국 설날 라디오",
+        body: "중국 설날 테마에서 TV를 켜고 hanamoni.의 로파이 비트를 들어 보세요.",
+      },
       "chinese-new-year": {
         title: "중국 설날",
         body: "테마에서 중국 설날을 선택하고 금귤나무를 누르면 빨간 봉투가 흔들려요. 창문의 종이 염소를 누르면 울음소리가 들려요.",
@@ -594,6 +598,7 @@ export const ko = {
   },
   tv: {
     stations: {
+      "chinese-new-year": "중국 설날",
       halloween: "할로윈",
       christmas: "크리스마스",
       "rainy-cafe": "비 오는 카페",
