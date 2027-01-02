@@ -19,10 +19,8 @@ before(async () => {
   await once(server.listen(0, "127.0.0.1"), "listening");
 });
 
-after(async () => {
-  await server[Symbol.asyncDispose]();
-  await app.close();
-});
+after(() => app.close());
+after(() => (server.listening ? server[Symbol.asyncDispose]() : undefined));
 
 async function readDocument(path: string) {
   const address = server.address();
@@ -51,7 +49,8 @@ it("keeps the portfolio navigation reachable from the archive", async () => {
 
 for (const post of fixture.posts) {
   it(`preserves the article at ${post.path}`, async () => {
-    const article = (await readPage(post.path)).querySelector("article");
+    const page = await readPage(post.path);
+    const article = page.querySelector("article");
     assert(article);
     assert.equal(article.querySelector("h1")?.text, post.title);
     const date = article.querySelector("time")?.getAttribute("datetime");
@@ -65,17 +64,16 @@ for (const post of fixture.posts) {
     const content = JSON.stringify({ body, links, alt });
     const digest = createHash("sha256").update(content).digest("hex");
     assert.equal(digest, post.bodySha256);
-    const headings = article.querySelectorAll("h2,h3").map((heading) => {
-      const anchor = heading.querySelector("a[id]");
+    const headings = article.querySelectorAll("h2,h3").map((node) => {
+      const anchor = node.querySelector('a[id][data-toc-anchor="true"]');
       assert(anchor);
+      assert.equal(page.querySelectorAll(`[id="${anchor.id}"]`).length, 1);
+      if (node.localName === "h2") assert(node.querySelector('a[href="#top"]'));
       anchor.remove();
-      assert.equal(heading.text, anchor.text);
-      return `${heading.localName}#${anchor.id} ${heading.text}`;
+      assert.equal(node.text, anchor.text);
+      return `${node.localName}#${anchor.id} ${node.text}`;
     });
     assert.deepEqual(headings, post.headings);
-    for (const h2 of article.querySelectorAll("h2")) {
-      assert(h2.querySelector('a[href="#top"]'));
-    }
     const sources = images.map((img) => img.attributes.src);
     assert.deepEqual(sources, post.images);
     for (const tag of post.tags) {
@@ -96,16 +94,18 @@ for (const tag of [undefined, ...tags]) {
   it(`lists the matching legacy articles newest first on ${path}`, async () => {
     const page = await readPage(path);
     const links = page.querySelectorAll('article a[href^="/posts/"]');
-    const legacy = links.filter((link) => paths.includes(link.attributes.href));
     const matching = fixture.posts.filter((p) => !tag || p.tags.includes(tag));
-    const actual = legacy.map((a) => a.attributes.href);
+    const actual = links.map((a) => a.attributes.href);
     const expected = matching.map((post) => post.path);
-    assert.deepEqual(actual, expected);
+    const legacy = actual.filter((path) => paths.includes(path));
+    assert.deepEqual(legacy, expected);
     for (const post of matching) {
       const link = page.querySelector(`article a[href="${post.path}"]`);
       assert.equal(link?.text, post.title);
       const card = link?.closest("article");
       assert(card);
+      const badges = card.querySelectorAll('a[href^="/tags/"]');
+      assert.equal(badges.length, post.tags.length);
       for (const tag of post.tags) {
         assert.equal(card.querySelector(`a[href="/tags/${tag}"]`)?.text, tag);
       }
