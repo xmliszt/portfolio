@@ -63,6 +63,7 @@ export const zhHans = {
     seasonalOff: "保留你选择的主题",
     hint: "选择主题",
     names: {
+      "chinese-new-year": "春节",
       classic: "默认",
       light: "亚麻",
       halloween: "万圣节",

@@ -63,6 +63,7 @@ export const ja = {
     seasonalOff: "選んだテーマを維持します",
     hint: "テーマを選ぶ",
     names: {
+      "chinese-new-year": "春節",
       classic: "標準",
       light: "リネン",
       halloween: "ハロウィン",

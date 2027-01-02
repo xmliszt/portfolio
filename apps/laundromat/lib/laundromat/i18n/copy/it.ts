@@ -65,6 +65,7 @@ export const it = {
     seasonalOff: "Mantiene il tema scelto",
     hint: "Scegli un tema",
     names: {
+      "chinese-new-year": "Capodanno cinese",
       classic: "predefinito",
       light: "lino",
       halloween: "halloween",

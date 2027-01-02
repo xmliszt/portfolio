@@ -62,6 +62,7 @@ export const zhHant = {
     seasonalOff: "保留你選擇的主題",
     hint: "選擇主題",
     names: {
+      "chinese-new-year": "春節",
       classic: "預設",
       light: "亞麻",
       halloween: "萬聖節",

@@ -80,6 +80,7 @@ export const pl = {
     seasonalOff: "Zachowuje wybrany motyw",
     hint: "Wybierz motyw",
     names: {
+      "chinese-new-year": "Chiński Nowy Rok",
       classic: "domyślny",
       light: "len",
       halloween: "halloween",

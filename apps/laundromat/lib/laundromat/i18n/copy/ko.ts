@@ -63,6 +63,7 @@ export const ko = {
     seasonalOff: "선택한 테마를 유지해요",
     hint: "테마를 선택하세요",
     names: {
+      "chinese-new-year": "중국 설날",
       classic: "기본",
       light: "리넨",
       halloween: "할로윈",

@@ -63,6 +63,7 @@ export const es = {
     seasonalOff: "Conserva el tema elegido",
     hint: "Elige un tema",
     names: {
+      "chinese-new-year": "Año Nuevo chino",
       classic: "predeterminado",
       light: "lino",
       halloween: "halloween",

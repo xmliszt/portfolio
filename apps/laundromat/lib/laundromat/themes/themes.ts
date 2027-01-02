@@ -1,5 +1,6 @@
 import { bedroomConfig } from "@/lib/laundromat/first-visit/bedroom-config";
 
+import { chineseNewYearTheme } from "./chinese-new-year-theme";
 import { christmasTheme } from "./christmas-theme";
 import { halloweenTheme } from "./halloween-theme";
 import type { ThemeDefinition } from "./theme-definition";
@@ -94,6 +95,7 @@ export const themes = {
   },
   halloween: halloweenTheme,
   christmas: christmasTheme,
+  "chinese-new-year": chineseNewYearTheme,
 } satisfies { [id: string]: ThemeDefinition };
 
 export type ThemeId = keyof typeof themes;

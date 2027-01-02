@@ -64,6 +64,7 @@ export const tr = {
     seasonalOff: "Seçtiğin temayı korur",
     hint: "Bir tema seç",
     names: {
+      "chinese-new-year": "Çin Yeni Yılı",
       classic: "varsayılan",
       light: "keten",
       halloween: "cadılar bayramı",
