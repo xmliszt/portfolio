@@ -398,6 +398,7 @@ export type Database = {
           priority: number;
           start_day: number;
           start_month: number;
+          start_year: number | null;
           theme_id: string;
           time_zone: string;
         };
@@ -409,6 +410,7 @@ export type Database = {
           priority?: number;
           start_day: number;
           start_month: number;
+          start_year?: number | null;
           theme_id: string;
           time_zone?: string;
         };
@@ -420,6 +422,7 @@ export type Database = {
           priority?: number;
           start_day?: number;
           start_month?: number;
+          start_year?: number | null;
           theme_id?: string;
           time_zone?: string;
         };
