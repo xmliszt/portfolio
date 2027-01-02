@@ -5,6 +5,7 @@ const appSecurityHeaders = [
 ];
 
 const path = require("node:path");
+const requiresNetwork = require("./worker/requires-network");
 
 const isDevelopment = process.env.NODE_ENV === "development";
 
@@ -12,6 +13,21 @@ const withPWA = require("next-pwa")({
   dest: "public",
   register: true,
   skipWaiting: true,
+  runtimeCaching: [
+    {
+      urlPattern: requiresNetwork,
+      handler: "NetworkOnly",
+      options: {
+        plugins: [
+          {
+            requestWillFetch: async ({ request }) =>
+              new Request(request, { cache: "no-store" }),
+          },
+        ],
+      },
+    },
+    ...require("next-pwa/cache"),
+  ],
   disable: isDevelopment,
 });
 
