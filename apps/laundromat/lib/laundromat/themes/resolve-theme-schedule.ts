@@ -60,6 +60,25 @@ export function resolveThemeSchedule(options: {
     const today = date.month * 100 + date.day;
     const start = schedule.startMonth * 100 + schedule.startDay;
     const end = schedule.endMonth * 100 + schedule.endDay;
+    if (schedule.startYear !== undefined) {
+      const from = getBoundaryMs({
+        year: schedule.startYear,
+        month: schedule.startMonth,
+        day: schedule.startDay,
+        formatter,
+      });
+      const until = getBoundaryMs({
+        year: schedule.startYear + Number(start > end),
+        month: schedule.endMonth,
+        day: schedule.endDay,
+        formatter,
+      });
+      return {
+        schedule,
+        active: from <= options.nowMs && options.nowMs < until,
+        boundaries: [from, until].filter((atMs) => atMs > options.nowMs),
+      };
+    }
     const active =
       start < end
         ? today >= start && today < end

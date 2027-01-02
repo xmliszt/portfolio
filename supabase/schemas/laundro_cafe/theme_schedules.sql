@@ -2,6 +2,7 @@ create table "laundro_cafe"."theme_schedules" (
   "id" text primary key check (length("id") between 1 and 100),
   "theme_id" text not null check ("theme_id" ~ '^[a-z][a-z0-9-]{0,63}$'),
   "enabled" boolean not null default false,
+  "start_year" integer check (start_year between 1000 and 9999),
   "start_month" integer not null check ("start_month" between 1 and 12),
   "start_day" integer not null check ("start_day" between 1 and 31),
   "end_month" integer not null check ("end_month" between 1 and 12),

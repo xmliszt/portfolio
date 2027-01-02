@@ -180,3 +180,53 @@ test("invalid dates, empty periods, timezones and payloads are rejected", () => 
     { nowMs: 0, schedules: [buildSchedule()] }
   );
 });
+
+test("dated schedules survive the API round trip and expire without recurring", () => {
+  const schedule = buildSchedule({
+    startYear: 2027,
+    startMonth: 2,
+    startDay: 5,
+    endMonth: 2,
+    endDay: 21,
+  });
+  const from = Date.UTC(2027, 1, 5);
+  const until = Date.UTC(2027, 1, 21);
+  for (const [nowMs, themeId, nextChangeAtMs] of [
+    [Date.UTC(2026, 1, 6), "classic", from],
+    [from - 1, "classic", from],
+    [from, "halloween", until],
+    [until - 1, "halloween", until],
+    [until, "classic", undefined],
+    [Date.UTC(2028, 1, 6), "classic", undefined],
+  ] as const) {
+    const body = parseThemeSchedulesBody({ nowMs, schedules: [schedule] });
+    assert.ok(body);
+    assert.deepEqual(
+      resolveThemeSchedule({ ...body, availableThemeIds: ["halloween"] }),
+      { themeId, nextChangeAtMs }
+    );
+  }
+});
+
+test("a dated period can end in the following local year", () => {
+  const schedules = [
+    buildSchedule({
+      startYear: 2026,
+      endMonth: 1,
+      endDay: 2,
+      timeZone: "Asia/Kuala_Lumpur",
+    }),
+  ];
+  assert.deepEqual(resolve({ schedules, date: "2027-01-01T15:59:59.999Z" }), {
+    themeId: "halloween",
+    nextChangeAtMs: Date.parse("2027-01-01T16:00:00Z"),
+  });
+});
+
+test("invalid years cannot turn a dated event into an annual one", () => {
+  for (const startYear of [null, "2027", 2027.5, 999, 10000])
+    assert.equal(
+      parseThemeSchedule({ ...buildSchedule(), startYear }),
+      undefined
+    );
+});
