@@ -26,6 +26,7 @@ export async function getThemeSchedules(): Promise<ThemeSchedule[]> {
         {
           id: string;
           theme_id: string;
+          start_year: number | null;
           start_month: number;
           start_day: number;
           end_month: number;
@@ -34,7 +35,7 @@ export async function getThemeSchedules(): Promise<ThemeSchedule[]> {
           priority: number;
         }[]
       >`
-        select id, theme_id, start_month, start_day, end_month, end_day, time_zone, priority
+        select id, theme_id, start_year, start_month, start_day, end_month, end_day, time_zone, priority
         from laundro_cafe.theme_schedules
         where enabled
       `;
@@ -52,6 +53,7 @@ export async function getThemeSchedules(): Promise<ThemeSchedule[]> {
       const schedule = parseThemeSchedule({
         id: row.id,
         themeId: row.theme_id,
+        startYear: row.start_year ?? undefined,
         startMonth: row.start_month,
         startDay: row.start_day,
         endMonth: row.end_month,

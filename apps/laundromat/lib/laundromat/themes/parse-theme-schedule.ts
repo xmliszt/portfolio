@@ -33,6 +33,15 @@ export function parseThemeSchedule(value: unknown): ThemeSchedule | undefined {
     (value.startMonth === value.endMonth && value.startDay === value.endDay)
   )
     return undefined;
+  const startYear = "startYear" in value ? value.startYear : undefined;
+  if (
+    startYear !== undefined &&
+    (typeof startYear !== "number" ||
+      !Number.isInteger(startYear) ||
+      startYear < 1000 ||
+      startYear > 9999)
+  )
+    return undefined;
   try {
     new Intl.DateTimeFormat("en", { timeZone: value.timeZone });
   } catch {
@@ -40,6 +49,7 @@ export function parseThemeSchedule(value: unknown): ThemeSchedule | undefined {
   }
   return {
     id: value.id,
+    ...(startYear === undefined ? {} : { startYear }),
     themeId: value.themeId,
     startMonth: value.startMonth,
     startDay: value.startDay,
