@@ -75,6 +75,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: "/studio/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "same-origin" },
+        ],
+      },
+      {
         // Apply these headers to all routes in your application.
         source: "/:path*",
         headers: appSecurityHeaders,
